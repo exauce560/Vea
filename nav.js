@@ -10,7 +10,7 @@
       svg: '<circle cx="12" cy="12" r="9" stroke-dasharray="3.2 3.2"/><path d="M13 7l-4 6h3l-1 4 4-6h-3z"/>' },
     { href: "abonnement.html", label: "Abonnements",
       svg: '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.67 2.67 0 0 0 5.33 0 2.67 2.67 0 0 0 5.34 0A2.67 2.67 0 0 0 20 9"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4h4v4"/>' },
-    { href: "premium.html", label: "Premium",
+    { href: "premium.html", label: "Premium", seller: true,
       svg: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>' }
   ];
 
@@ -54,10 +54,29 @@
   const nav = document.createElement("nav");
   nav.id = "veaNav";
   nav.setAttribute("aria-label", "Navigation principale");
-  nav.innerHTML = ITEMS.map((it) => {
-    const on = it.href === page;
-    return `<a href="${it.href}" class="${on ? "on" : ""}"${on ? ' aria-current="page"' : ""}>
-      <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${it.svg}</svg></span>${it.label}</a>`;
-  }).join("");
   document.body.appendChild(nav);
+
+  function lireRole() {
+    try {
+      const c = JSON.parse(localStorage.getItem("vea_profil_cache"));
+      return (c && c.role) || "";
+    } catch (_) { return ""; }
+  }
+
+  function dessiner() {
+    const role = lireRole();
+    const estVendeur = role === "vendeurs" || role === "vendeurs_clients";
+    nav.innerHTML = ITEMS.filter((it) => !it.seller || estVendeur).map((it) => {
+      const on = it.href === page;
+      return `<a href="${it.href}" class="${on ? "on" : ""}"${on ? ' aria-current="page"' : ""}>
+        <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${it.svg}</svg></span>${it.label}</a>`;
+    }).join("");
+  }
+
+  dessiner();
+  // Le profil se charge après l'affichage : on se met à jour quand il change
+  window.addEventListener("storage", dessiner);
+  window.addEventListener("pageshow", dessiner);
+  let dernier = lireRole();
+  setInterval(() => { const r = lireRole(); if (r !== dernier) { dernier = r; dessiner(); } }, 1500);
 })();
