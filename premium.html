@@ -693,6 +693,88 @@
   .ub-thumb { height: 130px; }
   .ub-btn:hover { filter: brightness(1.12); }
 }
+.pp-notif{display:none;margin:12px 0 16px;padding:12px;border-radius:14px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);font-size:.8rem;gap:10px;align-items:center}
+.pp-notif button{margin-left:auto;border:0;border-radius:10px;padding:8px 12px;font-weight:800;background:#38bdf8;color:#0b0f19}
+.pub-promo{margin:26px 0 10px}
+.pp-hero{position:relative;border-radius:22px;overflow:hidden;min-height:230px;background:#1e293b url(habit.jpg) center/cover}
+.pp-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,15,25,.15),rgba(11,15,25,.92))}
+.pp-hero-in{position:relative;padding:22px 18px;display:flex;flex-direction:column;justify-content:flex-end;min-height:230px;gap:8px}
+.pp-kicker{font-size:.7rem;font-weight:800;letter-spacing:.08em;color:#f472b6;text-transform:uppercase}
+.pp-hero h2{font-size:1.4rem;line-height:1.2;font-weight:800}
+.pp-hero p{font-size:.85rem;color:#cbd5e1}
+.pp-actions{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.pp-btn{border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:.85rem;cursor:pointer;color:#fff;background:linear-gradient(135deg,#a855f7,#ec4899)}
+.pp-btn.ghost{background:rgba(255,255,255,.16)}
+.pp-btn:disabled{opacity:.5}
+.pp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.pp-stat{background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:12px 6px;text-align:center}
+.pp-stat b{display:block;font-size:1.15rem}
+.pp-stat span{font-size:.68rem;color:var(--text-muted)}
+.pp-h{font-size:1rem;font-weight:800;margin:20px 0 8px}
+.pp-steps{display:grid;gap:8px}
+.pp-step{display:flex;gap:12px;align-items:center;background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:12px}
+.pp-step i{flex:0 0 38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(168,85,247,.16);color:#c084fc}
+.pp-step div{font-size:.8rem;color:var(--text-muted)}
+.pp-step strong{display:block;color:#fff;font-size:.9rem}
+.pp-ex{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pp-ex::-webkit-scrollbar{display:none}
+.pp-ex div{flex:0 0 82%;scroll-snap-align:center;aspect-ratio:16/9;border-radius:16px;background:#1e293b center/cover;position:relative}
+.pp-ex span{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:10px}
+.pp-tabs{display:flex;gap:6px}
+.pp-tab{flex:1;border:1px solid var(--card-border);background:var(--card-bg);color:var(--text-muted);border-radius:14px;padding:0;overflow:hidden;cursor:pointer;font-weight:700;font-size:.78rem}
+.pp-tab .im{height:56px;background:#1e293b center/cover}
+.pp-tab em{display:block;padding:7px 2px;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-tab.on{border-color:#ec4899;color:#fff}
+.pp-prices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pp-price{position:relative;text-align:left;background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:12px;color:#fff;cursor:pointer}
+.pp-price.on{border-color:#ec4899;background:rgba(236,72,153,.08)}
+.pp-price b{font-size:1.15rem;display:block}
+.pp-price small{color:var(--text-muted);font-size:.7rem}
+.pp-price i{position:absolute;top:-8px;right:8px;background:#ec4899;color:#fff;font-style:normal;font-size:.58rem;font-weight:800;padding:2px 7px;border-radius:8px}
+.pp-places{margin-top:10px;font-size:.78rem;color:#fbbf24;text-align:center;min-height:1em}
+.pp-guar{display:grid;gap:6px}
+.pp-guar div{font-size:.8rem;color:var(--text-muted)}
+.pp-guar i{color:#34d399;margin-right:8px}
+.pp-cta{width:100%;margin-top:14px;padding:15px;font-size:.95rem}
+.pv{border-radius:16px;overflow:hidden;background:var(--bg-main);border:1px solid var(--card-border)}
+.pv-img{aspect-ratio:16/9;background:#1e293b center/cover;position:relative}
+.pv-img span{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:10px}
+.pv-b{padding:10px 12px}
+.pv-b strong{display:block;font-size:.95rem}
+.pv-b p{font-size:.78rem;color:var(--text-muted);margin:2px 0 8px}
+.pv-b em{font-style:normal;display:inline-block;background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;font-size:.74rem;font-weight:800;padding:6px 12px;border-radius:10px}
+.pw-steps{display:flex;gap:5px;margin:12px 0}
+.pw-steps i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.12)}
+.pw-steps i.on{background:#ec4899}
+.pw-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.pw-thumbs div{aspect-ratio:1;border-radius:10px;background:#1e293b center/cover;position:relative}
+.pw-thumbs b{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-size:.7rem;display:flex;align-items:center;justify-content:center}
+.pw-row{display:flex;gap:8px;margin-top:14px}
+.pw-row .pp-btn{flex:1}
+.pw-total{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 0;font-size:.85rem;color:var(--text-muted)}
+.pw-total b{font-size:1.3rem;color:#fff}
+.pw-field{display:block;margin-top:10px;font-size:.78rem;color:var(--text-muted)}
+.pw-field input,.pw-field select,.pw-field textarea{width:100%;margin-top:4px;background:var(--bg-main);border:1px solid var(--card-border);color:#fff;border-radius:12px;padding:11px;font-size:.9rem}
+.pw-note{font-size:.75rem;color:var(--text-muted);margin-top:8px}
+.demo{position:fixed;inset:0;z-index:3000;background:#000;display:none}
+.demo.on{display:block}
+.demo-img{position:absolute;inset:0;background:#000 center/cover no-repeat}
+.demo-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 25%,rgba(0,0,0,0) 45%,rgba(0,0,0,.88) 100%)}
+.demo-bars{position:absolute;top:0;left:0;right:0;display:flex;gap:3px;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 8px;pointer-events:none}
+.demo-bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}
+.demo-bars i b{display:block;height:100%;width:0;background:#fff}
+.demo-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 22px);right:14px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;z-index:2}
+.demo-over{position:absolute;left:0;right:0;bottom:0;padding:20px 20px calc(env(safe-area-inset-bottom,0px) + 28px);color:#fff;pointer-events:none;z-index:1}
+.demo-tag{display:inline-block;background:rgba(236,72,153,.9);font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:10px}
+.demo-titre{font-size:1.5rem;font-weight:800;line-height:1.2;margin-top:10px}
+.demo-texte{font-size:.95rem;color:#e2e8f0;margin-top:6px}
+.demo-cta{display:none;margin-top:16px;width:100%;padding:15px;font-size:1rem;pointer-events:auto}
+
+/* PC : la section pub reste lisible */
+@media (min-width: 768px) {
+  .pub-promo { max-width: 760px; margin-left: auto; margin-right: auto; }
+}
+
   </style>
 
 <meta name="mobile-web-app-capable" content="yes">
@@ -817,12 +899,127 @@
       </button>
     </div>
   </div>
+  <!-- ================= PUBLICITÉ ================= -->
+  <section class="pub-promo" id="pub">
+    <div class="pp-hero"><div class="pp-hero-in">
+      <div class="pp-kicker">Nouveau · Publicité</div>
+      <h2>Vos articles devant les clients de <span id="ppCity">votre ville</span></h2>
+      <p>Votre pub s'affiche directement dans le fil d'accueil, entre les articles que les acheteurs parcourent.</p>
+      <div class="pp-actions">
+        <button class="pp-btn" onclick="ouvrirDemo()"><i class="fa-solid fa-play"></i> Voir la démo</button>
+        <button class="pp-btn ghost" onclick="ouvrirPubWizard()">Créer ma pub</button>
+      </div>
+    </div></div>
 
+    <div class="pp-stats">
+      <div class="pp-stat"><b id="ppStatArt">–</b><span>articles publiés</span></div>
+      <div class="pp-stat"><b id="ppStatLibre">–</b><span id="ppStatLibreLbl">places libres</span></div>
+      <div class="pp-stat"><b>7–60</b><span>jours de diffusion</span></div>
+    </div>
+
+    <div class="pp-h">Comment ça marche</div>
+    <div class="pp-steps">
+      <div class="pp-step"><i class="fa-solid fa-images"></i><div><strong>1. Vos photos et votre message</strong>3 à 10 photos, un titre, un bouton WhatsApp ou lien.</div></div>
+      <div class="pp-step"><i class="fa-solid fa-location-dot"></i><div><strong>2. Vous choisissez qui voir</strong>Votre ville, votre province ou tout le pays.</div></div>
+      <div class="pp-step"><i class="fa-solid fa-mobile-screen"></i><div><strong>3. Vous payez, c'est en ligne</strong>Mobile Money. Suivez vues et clics ici même.</div></div>
+    </div>
+
+    <div class="pp-h">Exemples de pubs</div>
+    <div class="pp-ex" id="ppEx"></div>
+
+    <div class="pp-h" id="ppPrix">Choisissez votre audience</div>
+    <div class="pp-tabs">
+      <button class="pp-tab on" data-s="ville" onclick="ppScopeSet('ville')"><div class="im" style="background-image:url(k-goma.jpg)"></div><em id="ppTabVille">Ma ville</em></button>
+      <button class="pp-tab" data-s="province" onclick="ppScopeSet('province')"><div class="im" style="background-image:url(goma-1.jpg)"></div><em id="ppTabProv">Ma province</em></button>
+      <button class="pp-tab" data-s="pays" onclick="ppScopeSet('pays')"><div class="im" style="background-image:url(goma-2.jpg)"></div><em>Tout le pays</em></button>
+    </div>
+    <div class="pp-prices">
+      <button class="pp-price" data-d="7" onclick="ppDureeSet(7)">7 jours<b></b><small></small></button>
+      <button class="pp-price" data-d="15" onclick="ppDureeSet(15)">15 jours<b></b><small></small></button>
+      <button class="pp-price on" data-d="30" onclick="ppDureeSet(30)"><i>Le plus choisi</i>30 jours<b></b><small></small></button>
+      <button class="pp-price" data-d="60" onclick="ppDureeSet(60)">60 jours<b></b><small></small></button>
+    </div>
+    <div class="pp-places" id="ppPlaces"></div>
+
+    <div class="pp-h">Nos engagements</div>
+    <div class="pp-guar">
+      <div><i class="fa-solid fa-circle-check"></i>Pub non conforme : retirée et remboursée</div>
+      <div><i class="fa-solid fa-circle-check"></i>Vues et clics suivis en direct sur cette page</div>
+      <div><i class="fa-solid fa-circle-check"></i>Paiement sécurisé par Mobile Money</div>
+    </div>
+    <button class="pp-btn pp-cta" onclick="ouvrirPubWizard()">Créer ma pub</button>
+  </section>
   <div class="trust-footer" style="flex-direction: column; gap: 4px;">
     <div><i class="fa-solid fa-lock"></i> Transactions sécurisées par Mobile Money (M-Pesa, Airtel, Orange)</div>
     <div style="font-size: 0.7rem; color: #94A3B8;">
       Note : Des frais d'opérateur Mobile Money s'ajoutent au montant (ex: 5.15$ pour 5$).
       En poursuivant, vous acceptez nos <a href="conditions.html" target="_blank" style="color: #38BDF8; text-decoration: underline;">Conditions Générales</a>.
+    </div>
+  </div>
+
+  <!-- Démo plein écran -->
+  <div class="demo" id="demo">
+    <div class="demo-img" id="demoImg" onclick="demoTap(event)"></div>
+    <div class="demo-bars" id="demoBars"></div>
+    <button class="demo-x" onclick="fermerDemo()"><i class="fa-solid fa-xmark"></i></button>
+    <div class="demo-over">
+      <span class="demo-tag" id="demoTag"></span>
+      <div class="demo-titre" id="demoTitre"></div>
+      <div class="demo-texte" id="demoTexte"></div>
+      <button class="pp-btn demo-cta" id="demoCta" onclick="demoCreer()">Créer ma pub</button>
+    </div>
+  </div>
+
+  <!-- Assistant de création de pub -->
+  <div class="modal pw-modal" id="pubModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Créer ma pub</div>
+        <button class="close-btn" onclick="fermerPubWizard()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="pv">
+        <div class="pv-img" id="pvImg"><span>Sponsorisé</span></div>
+        <div class="pv-b"><strong id="pvTitre">Votre titre ici</strong><p id="pvTexte">Votre texte apparaîtra ici.</p><em id="pvBtn">Voir</em></div>
+      </div>
+      <div class="pw-steps" id="pwSteps"><i></i><i></i><i></i><i></i></div>
+
+      <div class="pw-pane" data-p="1">
+        <label class="pw-field">Photos (3 à 10), recadrées automatiquement en 16/9
+          <input type="file" id="pwFiles" accept="image/*" multiple onchange="pwAjouterPhotos(this)">
+        </label>
+        <div class="pw-thumbs" id="pwThumbs"></div>
+        <div class="pw-row"><button class="pp-btn ghost" onclick="pwAnnuler()">Tout effacer</button><button class="pp-btn" onclick="pwGo(2)">Suivant</button></div>
+      </div>
+
+      <div class="pw-pane" data-p="2" style="display:none">
+        <label class="pw-field">Titre (40 caractères max)<input id="pwTitre" maxlength="40" oninput="pvMaj()" placeholder="ex: Grande vente de chaussures"></label>
+        <label class="pw-field">Texte (120 caractères max)<textarea id="pwTexte" maxlength="120" rows="2" oninput="pvMaj()" placeholder="ex: -20% cette semaine à Goma"></textarea></label>
+        <label class="pw-field">Bouton
+          <select id="pwAction" onchange="pvMaj()"><option value="whatsapp">Écrire sur WhatsApp</option><option value="appel">Appeler</option><option value="lien">Voir le site / la page</option></select>
+        </label>
+        <label class="pw-field">Numéro (ou lien commençant par https://)<input id="pwContact" oninput="pvMaj()" placeholder="ex: 0812345678"></label>
+        <div class="pw-row"><button class="pp-btn ghost" onclick="pwGo(1)">Retour</button><button class="pp-btn" onclick="pwGo(3)">Suivant</button></div>
+      </div>
+
+      <div class="pw-pane" data-p="3" style="display:none">
+        <label class="pw-field">Audience
+          <select id="pwScope" onchange="ppScopeSet(this.value)"><option value="ville">Une ville</option><option value="province">Une province</option><option value="pays">Tout le pays</option></select>
+        </label>
+        <label class="pw-field">Ville<input id="pwVille" oninput="ppPlaces()"></label>
+        <label class="pw-field">Province<input id="pwProvince" oninput="ppPlaces()"></label>
+        <label class="pw-field">Pays<input id="pwPays" oninput="ppPlaces()"></label>
+        <label class="pw-field">Durée
+          <select id="pwDuree" onchange="ppDureeSet(+this.value)"><option value="7">7 jours</option><option value="15">15 jours</option><option value="30" selected>30 jours</option><option value="60">60 jours</option></select>
+        </label>
+        <div class="pp-places" id="pwPlaces"></div>
+        <div class="pw-row"><button class="pp-btn ghost" onclick="pwGo(2)">Retour</button><button class="pp-btn" onclick="pwGo(4)">Suivant</button></div>
+      </div>
+      <div class="pw-pane" data-p="4" style="display:none">
+        <div class="pw-note" id="pwRecap"></div>
+        <div class="pw-total"><span>Total</span><b id="pwTotal">0 $</b></div>
+        <div class="pw-note">Des frais d'opérateur Mobile Money peuvent s'ajouter. La pub passe en ligne dès la confirmation du paiement.</div>
+        <div class="pw-row"><button class="pp-btn ghost" onclick="pwGo(3)">Retour</button><button class="pp-btn" id="pwPayBtn" onclick="pwPayer()">Payer</button></div>
+      </div>
     </div>
   </div>
 
@@ -918,7 +1115,9 @@
     collection,
     query,
     where,
-    getDocs
+    getDocs,
+    addDoc,
+    getCountFromServer
   } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
   import {
@@ -1063,8 +1262,10 @@
     if (type === "success") icon = "fa-check-circle";
     if (type === "error") icon = "fa-exclamation-circle";
 
-    toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
-    container.appendChild(toast);
+    toast.innerHTML = `<i class="fa-solid ${icon}"></i>`;
+    const span = document.createElement("span");
+    span.textContent = message;
+    toast.appendChild(span);
 
     setTimeout(() => {
       toast.style.opacity = "0";
@@ -1151,6 +1352,8 @@
   let selectedOperator = "airtel";
   let productsUnsubscribe = null;
   let boostedProductsData = {};
+  let myPubsData = [];
+  let unsubPubs = null;
 
   // ============================================================
   // AUTHENTIFICATION
@@ -1205,6 +1408,8 @@
       }
 
       listenToBoostedArticles();
+      listenToMyPubs();
+      ppMajGeo();
     } catch (error) {
       console.error("Erreur chargement profil :", error);
     }
@@ -1291,7 +1496,8 @@ async function createRealPayment(params) {
         mobilemoney: phone,                             // "mobilemoney" au lieu de "phone"
         devise: "USD",                                  // Devise obligatoire ("USD" ou "CDF")
         serviceType: type,                              // "serviceType" au lieu de "type"
-        articleId: articleId
+        articleId: articleId,
+        pubDraft: params.pubDraft || null
       })
     });
 
@@ -1369,11 +1575,14 @@ async function checkRealPayment(refTransa) {
   async function waitForPaymentConfirmation(refTransa) {
     const startTime = Date.now();
     while (Date.now() - startTime < PAYMENT_TIMEOUT) {
-      await new Promise(resolve => setTimeout(resolve, 3000));
-      const status = await checkRealPayment(refTransa);
-
-      if (status.completed) return { success: true, status: "completed", refTransa };
-      if (status.failed) return { success: false, status: "failed", refTransa, raw: status.raw };
+      await new Promise((r) => setTimeout(r, 3000));
+      try {
+        const status = await checkRealPayment(refTransa);
+        if (status.completed) return { success: true, status: "completed", refTransa };
+        if (status.failed) return { success: false, status: "failed", refTransa, raw: status.raw };
+      } catch (e) {
+        console.warn("Statut paiement, nouvel essai :", e.message);
+      }
     }
     return { success: false, status: "timeout", refTransa };
   }
@@ -1557,11 +1766,12 @@ async function checkRealPayment(refTransa) {
       timerInterval = null;
     }
 
-    const hasVip = Boolean(userData && userData.isPremium && userData.premiumUntil);
+    const hasVip = Boolean(userData && userData.vip && userData.vipUntil);
     const hasBoosts = Object.values(boostedProductsData).some(
       (p) => p.isBoosted === true && toMillis(p.boostUntil) > 0
     );
-    if (!hasVip && !hasBoosts) return;
+    const hasPubs = myPubsData.some((p) => p.statut === "active" && toMillis(p.endAt) > Date.now());
+    if (!hasVip && !hasBoosts && !hasPubs) return;
 
     const updateClocks = () => {
       const now = Date.now();
@@ -1626,7 +1836,27 @@ async function checkRealPayment(refTransa) {
             <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
           </div>`;
       }
-
+      // Pubs actives
+      for (const p of myPubsData) {
+        if (p.statut !== "active") continue;
+        const diff = toMillis(p.endAt) - now;
+        if (diff <= 0) continue;
+        const pct = Math.max(0, Math.min(100, (diff / ((p.jours || 30) * 86400000)) * 100));
+        const img = Array.isArray(p.images) && p.images[0] ? p.images[0] : "";
+        const imgHtml = img ? `<img src="${escapeHtml(img)}" alt="" style="width:40px;height:40px;border-radius:8px;object-fit:cover;">` : "";
+        html += `
+          <div class="status-card">
+            <div class="status-header" style="display:flex;align-items:center;gap:10px;">
+              ${imgHtml}
+              <div style="flex:1;min-width:0;">
+                <div class="status-title" style="color:#ec4899;"><i class="fa-solid fa-rectangle-ad"></i> Pub en cours</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.titre || "")} · 👁 ${p.vues || 0} · 👆 ${p.clics || 0}</div>
+              </div>
+              <div class="status-timer">${formatTimeLeft(diff)}</div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#a855f7,#ec4899)"></div></div>
+          </div>`;
+      }
       container.innerHTML = html;
     };
 
@@ -1774,13 +2004,18 @@ async function checkRealPayment(refTransa) {
           if (confirmButton) confirmButton.disabled = false;
         };
 
-        card.innerHTML = `
-          <img src="${imgUrl}" alt="${item.nom || "Article"}">
-          <div class="article-item-info">
-            <div class="article-item-title">${item.nom || "Sans nom"}</div>
-            <div class="article-item-price">${item.prix ?? ""} ${item.devise || "$"}</div>
-          </div>
-        `;
+        const img = document.createElement("img");
+        img.src = imgUrl; img.alt = "";
+        const info = document.createElement("div");
+        info.className = "article-item-info";
+        const titre = document.createElement("div");
+        titre.className = "article-item-title";
+        titre.textContent = item.nom || "Sans nom";
+        const prix = document.createElement("div");
+        prix.className = "article-item-price";
+        prix.textContent = `${item.prix ?? ""} ${item.devise || "$"}`;
+        info.append(titre, prix);
+        card.append(img, info);
         listContainer.appendChild(card);
       });
     } catch (error) {
@@ -1826,13 +2061,13 @@ window.closePhonePaymentModal = () => {
   if (modal) modal.style.display = "none";
 };
 
-window.payService = async (serviceType, cost, durationDays, articleId = null, articleImg = null) => {
+window.payService = async (serviceType, cost, durationDays, articleId = null, articleImg = null, extra = {}) => {
   if (!currentUser) {
     window.showToast("Vous devez être connecté.", "error");
     return;
   }
 
-  const serviceName = serviceType === "vip_subscription" ? window.getTranslation("vip_title") : window.getTranslation("item_boost_title");
+  const serviceName = serviceType === "vip_subscription" ? window.getTranslation("vip_title") : serviceType === "ad_campaign" ? "Publicité" : window.getTranslation("item_boost_title");
   const confirmed = await window.customConfirm(window.getTranslation("confirm_purchase", { cost: Number(cost).toFixed(2), service: serviceName }));
 
   if (!confirmed) return;
@@ -1886,32 +2121,360 @@ window.payService = async (serviceType, cost, durationDays, articleId = null, ar
 
   try {
     window.showToast("Préparation du paiement Mobile Money...", "info");
-    const payment = await createRealPayment({ type: serviceType, amount: Number(cost), phone, articleId });
+    const payment = await createRealPayment({ type: serviceType, amount: Number(cost), phone, articleId, pubDraft: extra.pubDraft });
     const refTransa = payment.refTransa;
 
     window.showToast("Demande envoyée. Validez le paiement sur votre téléphone.", "info");
     const finalStatus = await waitForPaymentConfirmation(refTransa);
 
-    if (finalStatus.success && finalStatus.status === "completed") {
+    if (finalStatus.status === "completed" && finalStatus.success) {
       await loadUserData();
       window.showToast(window.getTranslation("purchase_success", { service: serviceName }), "success");
-      return;
+      return { status: "completed", refTransa };
     }
-
     if (finalStatus.status === "failed") {
       window.showToast("Le paiement a échoué ou a été refusé.", "error");
-      return;
+      return { status: "failed", refTransa };
     }
-
     window.showToast("Paiement toujours en attente de confirmation.", "info");
+    return { status: "timeout", refTransa };
   } catch (error) {
     console.error("Erreur achat :", error);
     window.showToast(error.message || window.getTranslation("transaction_error"), "error");
+    return { status: "error" };
   }
 };
 
+  // ============================================================
+  // PUBLICITÉ : tarifs, quotas, assistant de création, démo
+  // ============================================================
+  const PUB_TARIFS = { ville: { 7: 3, 15: 5, 30: 9, 60: 15 }, province: { 7: 5, 15: 9, 30: 15, 60: 26 }, pays: { 7: 8, 15: 14, 30: 25, 60: 42 } };
+  const PUB_QUOTAS = { ville: 10, province: 15, pays: 20 };
+  const CLOUDINARY_CLOUD = "t7p90uie";
+  const CLOUDINARY_PRESET = "vea-upload";
+  const qid = (id) => document.getElementById(id);
+  const norm = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  let ppScope = "ville", ppDuree = 30, pwStep = 1, pwFiles = [], statArtFait = false;
+  let pubPaye = null;
+
+  function profilGeo() {
+    const a = (userData && userData.address) || {};
+    return {
+      ville: a.city || userData?.city || userData?.ville || "",
+      province: a.province || userData?.province || "",
+      pays: a.country || userData?.country || userData?.pays || ""
+    };
+  }
+  function pwGeo() {
+    return { ville: qid("pwVille").value.trim(), province: qid("pwProvince").value.trim(), pays: qid("pwPays").value.trim() };
+  }
+  function cleScope(g, scope) { return norm(scope === "ville" ? g.ville : scope === "province" ? g.province : g.pays); }
+
+  function listenToMyPubs() {
+    if (unsubPubs || !currentUser) return;
+    unsubPubs = onSnapshot(
+      query(collection(db, "pubs"), where("ownerId", "==", currentUser.uid)),
+      (snap) => { myPubsData = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderTimers(); },
+      (e) => console.error("pubs :", e)
+    );
+  }
+
+  async function placesLibres(scope, cle) {
+    const champ = scope === "ville" ? "audience.villeKey" : scope === "province" ? "audience.provinceKey" : "audience.paysKey";
+    const snap = await getDocs(query(collection(db, "pubs"), where("statut", "==", "active"), where("audience.type", "==", scope), where(champ, "==", cle)));
+    const actives = snap.docs.filter((d) => toMillis(d.data().endAt) > Date.now()).length;
+    return Math.max(0, PUB_QUOTAS[scope] - actives);
+  }
+
+  async function ppPlaces() {
+    const g = qid("pubModal").style.display === "flex" ? pwGeo() : profilGeo();
+    const cle = cleScope(g, ppScope);
+    const nom = ppScope === "ville" ? g.ville : ppScope === "province" ? g.province : g.pays;
+    const cibles = [qid("ppPlaces"), qid("pwPlaces")];
+    if (!cle) { cibles.forEach((e) => { e.textContent = ""; }); return; }
+    try {
+      const libres = await placesLibres(ppScope, cle);
+      const txt = libres > 0 ? `🔥 ${libres} place(s) libre(s) sur ${PUB_QUOTAS[ppScope]} · ${nom}` : `Complet pour ${nom}. Revenez bientôt.`;
+      cibles.forEach((e) => { e.textContent = txt; });
+      qid("ppStatLibre").textContent = libres;
+      qid("ppStatLibreLbl").textContent = "places libres · " + nom;
+    } catch (e) { console.error("places :", e); }
+  }
+
+  function ppRender() {
+    document.querySelectorAll(".pp-tab").forEach((b) => b.classList.toggle("on", b.dataset.s === ppScope));
+    document.querySelectorAll(".pp-price").forEach((b) => {
+      const d = +b.dataset.d, p = PUB_TARIFS[ppScope][d];
+      b.classList.toggle("on", d === ppDuree);
+      b.querySelector("b").textContent = p + " $";
+      b.querySelector("small").textContent = (p / d).toFixed(2) + " $ / jour";
+    });
+    qid("pwScope").value = ppScope;
+    qid("pwDuree").value = String(ppDuree);
+    qid("pwTotal").textContent = PUB_TARIFS[ppScope][ppDuree] + " $";
+    ppPlaces();
+  }
+  window.ppScopeSet = (s) => { ppScope = s; ppRender(); };
+  window.ppDureeSet = (d) => { ppDuree = d; ppRender(); };
+  window.ppPlaces = ppPlaces;
+
+  function ppMajGeo() {
+    const g = profilGeo();
+    qid("ppCity").textContent = g.ville || "votre ville";
+    qid("ppTabVille").textContent = g.ville || "Ma ville";
+    qid("ppTabProv").textContent = g.province || "Ma province";
+    if (!statArtFait) {
+      statArtFait = true;
+      getCountFromServer(collection(db, "produits")).then((r) => { qid("ppStatArt").textContent = r.data().count; }).catch(() => {});
+    }
+    ppRender();
+  }
+
+  // ----- Aperçu en direct -----
+  const boutonLabel = (t) => t === "whatsapp" ? "Écrire sur WhatsApp" : t === "appel" ? "Appeler" : "Voir plus";
+  window.pvMaj = () => {
+    qid("pvTitre").textContent = qid("pwTitre").value.trim() || "Votre titre ici";
+    qid("pvTexte").textContent = qid("pwTexte").value.trim() || "Votre texte apparaîtra ici.";
+    qid("pvBtn").textContent = boutonLabel(qid("pwAction").value);
+    qid("pvImg").style.backgroundImage = pwFiles[0] ? `url(${pwFiles[0].url})` : "";
+  };
+
+  // ----- Photos : recadrage 16/9, 1080 px, JPEG léger -----
+  function compresser(file) {
+    return new Promise((ok, ko) => {
+      const u = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const W = 1080, H = 608, r = Math.max(W / img.width, H / img.height), sw = W / r, sh = H / r;
+        const c = document.createElement("canvas"); c.width = W; c.height = H;
+        c.getContext("2d").drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, W, H);
+        URL.revokeObjectURL(u);
+        c.toBlob((b) => b ? ok(b) : ko(new Error("compression")), "image/jpeg", 0.8);
+      };
+      img.onerror = () => ko(new Error("image illisible"));
+      img.src = u;
+    });
+  }
+  window.pwAjouterPhotos = async (input) => {
+    const liste = Array.from(input.files || []);
+    input.value = "";
+    for (const f of liste) {
+      if (pwFiles.length >= 10) { window.showToast("10 photos maximum.", "info"); break; }
+      try { const blob = await compresser(f); pwFiles.push({ blob, url: URL.createObjectURL(blob) }); }
+      catch (e) { window.showToast("Photo ignorée : " + e.message, "error"); }
+    }
+    pwThumbs(); pvMaj();
+  };
+  function pwThumbs() {
+    qid("pwThumbs").innerHTML = pwFiles.map((f, i) => `<div style="background-image:url(${f.url})"><b onclick="pwRetirer(${i})">×</b></div>`).join("");
+  }
+  window.pwRetirer = (i) => { pwFiles.splice(i, 1); pwThumbs(); pvMaj(); };
+
+  async function envoyerCloudinary(blob) {
+    const fd = new FormData();
+    fd.append("file", blob); fd.append("upload_preset", CLOUDINARY_PRESET); fd.append("folder", "pubs");
+    const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/image/upload`, { method: "POST", body: fd });
+    const j = await r.json();
+    if (!r.ok || !j.secure_url) throw new Error(j.error?.message || "Envoi de la photo échoué.");
+    return j.secure_url;
+  }
+
+  // ----- Assistant -----
+  window.ouvrirPubWizard = () => {
+    if (!currentUser) { window.showToast("Vous devez être connecté.", "error"); return; }
+    const g = profilGeo();
+    if (!pubPaye) { qid("pwVille").value = g.ville; qid("pwProvince").value = g.province; qid("pwPays").value = g.pays; }
+    qid("pubModal").style.display = "flex";
+    pwGo(pubPaye ? 4 : 1); ppRender(); pvMaj();
+  };
+  window.fermerPubWizard = () => { qid("pubModal").style.display = "none"; };
+
+  function contactValide() {
+    const t = qid("pwAction").value, v = qid("pwContact").value.trim();
+    return t === "lien" ? /^https?:\/\/\S+\.\S+/.test(v) : v.replace(/\D/g, "").length >= 9;
+  }
+  window.pwGo = (n) => {
+    if (n > pwStep) {
+      if (pwStep === 1 && pwFiles.length < 3) { window.showToast("Ajoutez au moins 3 photos.", "error"); return; }
+      if (pwStep === 2) {
+        if (qid("pwTitre").value.trim().length < 3) { window.showToast("Ajoutez un titre.", "error"); return; }
+        if (!contactValide()) { window.showToast("Numéro ou lien invalide.", "error"); return; }
+      }
+      if (pwStep === 3 && !cleScope(pwGeo(), ppScope)) { window.showToast("Renseignez la zone ciblée.", "error"); return; }
+    }
+    pwStep = n;
+    document.querySelectorAll(".pw-pane").forEach((p) => { p.style.display = +p.dataset.p === n ? "block" : "none"; });
+    document.querySelectorAll("#pwSteps i").forEach((b, i) => b.classList.toggle("on", i < n));
+    if (n === 4) {
+      const g = pwGeo(), zone = ppScope === "ville" ? g.ville : ppScope === "province" ? g.province : g.pays;
+      qid("pwRecap").textContent = `${pwFiles.length} photos · ${ppScope === "pays" ? "Tout le pays : " : ""}${zone} · ${ppDuree} jours`;
+      qid("pwPayBtn").textContent = pubPaye ? "Terminer ma pub (déjà payé)" : `Payer ${PUB_TARIFS[ppScope][ppDuree]} $`;
+    }
+  };
+
+  function pwReset() {
+    pwFiles.forEach((f) => URL.revokeObjectURL(f.url));
+    pwFiles = []; pubPaye = null;
+    ["pwTitre", "pwTexte", "pwContact"].forEach((i) => { qid(i).value = ""; });
+    pwThumbs(); pvMaj();
+  }
+  window.pwAnnuler = () => {
+    if (pubPaye) { window.showToast("Votre paiement est déjà fait : terminez votre pub.", "info"); return; }
+    pwReset(); fermerPubWizard();
+  };
+
+  window.pwPayer = async () => {
+    const btn = qid("pwPayBtn"), txt = btn.textContent;
+    btn.disabled = true;
+    try {
+      if (!pubPaye) {
+        const g = pwGeo(), cle = cleScope(g, ppScope);
+        if ((await placesLibres(ppScope, cle)) <= 0) throw new Error("Plus de place disponible pour cette audience.");
+        const prix = PUB_TARIFS[ppScope][ppDuree];
+        const r = (await window.payService("ad_campaign", prix, ppDuree, null, null,
+          { pubDraft: { scope: ppScope, jours: ppDuree, zoneKey: cle } })) || {};
+        if (r.status !== "completed") return;
+        pubPaye = { refTransa: r.refTransa, scope: ppScope, jours: ppDuree, g, prix, pubId: null };
+        try { localStorage.setItem("pub_payee_non_terminee", r.refTransa); } catch (_) {}
+      }
+
+      btn.textContent = "Envoi des photos...";
+      const urls = [];
+      for (const f of pwFiles) {
+        if (!f.cloudUrl) f.cloudUrl = await envoyerCloudinary(f.blob);
+        urls.push(f.cloudUrl);
+      }
+
+      const type = qid("pwAction").value;
+      let valeur = qid("pwContact").value.trim();
+      if (type !== "lien") { valeur = valeur.replace(/\D/g, ""); if (valeur.startsWith("0")) valeur = "243" + valeur.slice(1); }
+      const p = pubPaye, g = p.g;
+
+      if (!p.pubId) {
+        const ref = await addDoc(collection(db, "pubs"), {
+          ownerId: currentUser.uid,
+          titre: qid("pwTitre").value.trim(), texte: qid("pwTexte").value.trim(),
+          bouton: boutonLabel(type), action: { type, valeur },
+          images: urls,
+          audience: { type: p.scope, ville: g.ville, province: g.province, pays: g.pays, villeKey: norm(g.ville), provinceKey: norm(g.province), paysKey: norm(g.pays) },
+          jours: p.jours, prix: p.prix, refTransa: p.refTransa,
+          statut: "en_attente_paiement", vues: 0, clics: 0, createdAt: new Date().toISOString()
+        });
+        p.pubId = ref.id;
+      }
+
+      btn.textContent = "Activation...";
+      const rep = await fetch(`${PAYMENT_WORKER_URL}/api/pub/activer`, {
+        method: "POST",
+        headers: await getFirebaseAuthHeaders(),
+        body: JSON.stringify({ pubId: p.pubId, refTransa: p.refTransa })
+      });
+      const j = await rep.json().catch(() => ({}));
+      if (!rep.ok || !j.success) throw new Error(j.error || "Activation impossible pour le moment.");
+
+      try { localStorage.removeItem("pub_payee_non_terminee"); } catch (_) {}
+      pwReset(); fermerPubWizard();
+      window.showToast("Votre pub est en ligne ! 🎉", "success");
+    } catch (e) {
+      console.error("pub :", e);
+      window.showToast((e.message || "Erreur.") + (pubPaye ? " Votre paiement est enregistré : appuyez sur « Terminer ma pub »." : ""), "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = pubPaye ? "Terminer ma pub (déjà payé)" : txt;
+    }
+  };
+
+  // ============================================================
+  // PHOTOS DE LA SECTION PUB
+  // ============================================================
+  const IMG = (n) => `${n}.jpg`;
+  const PHOTOS = {
+    hero: "mannequin",
+    audience: { ville: "goma-1", province: "k-goma", pays: "goma-2" },
+    exemples: [
+      ["habit", "Mode"], ["chaussure-1", "Chaussures"], ["cosmet", "Cosmétiques"],
+      ["electro-1", "Électronique"], ["sacs", "Sacs"], ["meubles-1", "Maison"]
+    ]
+  };
+
+  function appliquerPhotosPub() {
+    const hero = document.querySelector(".pp-hero");
+    if (hero) hero.style.backgroundImage = `url(${IMG(PHOTOS.hero)})`;
+    ["ville", "province", "pays"].forEach((s) => {
+      const el = document.querySelector(`.pp-tab[data-s="${s}"] .im`);
+      if (el) el.style.backgroundImage = `url(${IMG(PHOTOS.audience[s])})`;
+    });
+    const ex = qid("ppEx");
+    if (ex) ex.innerHTML = PHOTOS.exemples.map(([n, label]) =>
+      `<div style="background-image:url(${IMG(n)})"><span>Exemple · ${label}</span></div>`).join("");
+  }
+
+  // ----- Démo plein écran -----
+  const prixMin = Math.min(...Object.values(PUB_TARIFS.ville));
+  const DEMO_SLIDES = [
+    { img: "mannequin",   tag: "Publicité",               titre: "Votre pub dans le fil d'accueil", texte: "Voici ce que vos futurs clients verront sur Vea Market." },
+    { img: "habit",       tag: "Sponsorisé · Mode",        titre: "Entre les articles, pas à côté", texte: "Votre pub apparaît dans le fil que tous les acheteurs parcourent." },
+    { img: "chaussure-1", tag: "Sponsorisé · Chaussures",  titre: "Des photos qui donnent envie", texte: "Jusqu'à 10 photos qui défilent d'un glissement de doigt." },
+    { img: "chaussure-2", tag: "Sponsorisé · Chaussures",  titre: "Un message court et clair", texte: "Un titre et une phrase : dites pourquoi venir chez vous." },
+    { img: "sacs",        tag: "Sponsorisé · Sacs",        titre: "Un bouton pour vous contacter", texte: "WhatsApp, appel ou lien : le client vous joint en un toucher." },
+    { img: "cosmet",      tag: "Sponsorisé · Beauté",      titre: "Pour tous les commerces", texte: "Mode, beauté, électronique, maison... il y a une place pour vous." },
+    { img: "electro-1",   tag: "Sponsorisé · Électronique",titre: "Vos résultats en direct", texte: "Vues et clics suivis dans la page Premium." },
+    { img: "electro",     tag: "Sponsorisé · Électronique",titre: "Une étiquette honnête", texte: "« Sponsorisé » : les clients savent que c'est une offre à découvrir." },
+    { img: "meubles-1",   tag: "Sponsorisé · Maison",      titre: "Vous choisissez la durée", texte: "7, 15, 30 ou 60 jours. Pas d'abonnement caché." },
+    { img: "meubles-2",   tag: "Sponsorisé · Maison",      titre: "Places limitées", texte: "10 pubs maximum par ville : la vôtre reste bien visible." },
+    { img: "goma-1",      tag: "Ciblage",                  titre: "Touchez votre ville", texte: "Votre pub s'affiche d'abord aux acheteurs de votre ville." },
+    { img: "k-goma",      tag: "Ciblage",                  titre: "Ou toute votre province", texte: "Élargissez votre audience pour un petit supplément." },
+    { img: "goma-2",      tag: "Ciblage",                  titre: "Ou tout le pays", texte: "Pour les marques qui veulent être vues partout." },
+    { img: "mannequin",   tag: "À vous de jouer",          titre: "Lancez votre pub", texte: `Dès ${prixMin} $ pour 7 jours dans votre ville.` }
+  ];
+  const DEMO_MS = 3200;
+  let demoI = 0, demoT = null, demoAudio = null;
+
+  function demoAfficher() {
+    const s = DEMO_SLIDES[demoI], dernier = demoI === DEMO_SLIDES.length - 1;
+    qid("demoImg").style.backgroundImage = `url(${IMG(s.img)})`;
+    qid("demoTag").textContent = s.tag;
+    qid("demoTitre").textContent = s.titre;
+    qid("demoTexte").textContent = s.texte;
+    qid("demoCta").style.display = dernier ? "block" : "none";
+    Array.from(qid("demoBars").children).forEach((bar, k) => {
+      const b = bar.firstChild;
+      b.style.transition = "none";
+      b.style.width = (k < demoI || (dernier && k === demoI)) ? "100%" : "0";
+    });
+    clearTimeout(demoT);
+    if (!dernier) {
+      const b = qid("demoBars").children[demoI].firstChild;
+      setTimeout(() => { b.style.transition = `width ${DEMO_MS}ms linear`; b.style.width = "100%"; }, 30);
+      demoT = setTimeout(() => { demoI++; demoAfficher(); }, DEMO_MS);
+    }
+  }
+
+  window.ouvrirDemo = () => {
+    demoI = 0;
+    DEMO_SLIDES.forEach((s) => { new Image().src = IMG(s.img); });
+    qid("demoBars").innerHTML = DEMO_SLIDES.map(() => "<i><b></b></i>").join("");
+    qid("demo").classList.add("on");
+    try { demoAudio = new Audio("musique-1.mp3"); demoAudio.loop = true; demoAudio.volume = 0.7; demoAudio.play().catch(() => {}); } catch (_) {}
+    demoAfficher();
+  };
+  window.demoTap = (e) => {
+    const suivant = e.clientX > window.innerWidth / 2;
+    demoI = Math.max(0, Math.min(DEMO_SLIDES.length - 1, demoI + (suivant ? 1 : -1)));
+    demoAfficher();
+  };
+  window.fermerDemo = () => {
+    clearTimeout(demoT);
+    qid("demo").classList.remove("on");
+    if (demoAudio) { demoAudio.pause(); demoAudio = null; }
+  };
+  window.demoCreer = () => { fermerDemo(); ouvrirPubWizard(); };
+  window.addEventListener("pagehide", () => window.fermerDemo());
+
   document.addEventListener("DOMContentLoaded", () => {
     applyTranslations();
+    appliquerPhotosPub();
+    ppRender();
+    if (location.hash === "#pub") setTimeout(() => qid("pub").scrollIntoView(), 300);
   });
 </script>
 </body>
