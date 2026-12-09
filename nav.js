@@ -27,17 +27,59 @@
   #veaNav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;text-decoration:none;
     color:${MUT};font:600 .66rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
     -webkit-tap-highlight-color:transparent}
-  #veaNav .ic{width:46px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+  #veaNav .ic{width:46px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .15s}
   #veaNav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   #veaNav a.on{color:#0284c7}
   #veaNav a.on .ic{background:rgba(2,132,199,.14)}
   #veaNav a.on svg{stroke-width:2.3}
 
+  /* ===== Petit écran : barre flottante en verre (style iOS) ===== */
   @media (max-width:999px){
-    html{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
-    .add-product-btn{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
-    .reseau-toast,.toast-notification,.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+    #veaNav{
+      left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));
+      padding:6px;border-radius:26px;overflow:hidden;
+      background:rgba(255,255,255,.55);
+      border:1px solid rgba(255,255,255,.65);
+      /* !important + id : passe au-dessus du "backdrop-filter:none !important" global des pages */
+      -webkit-backdrop-filter:blur(22px) saturate(180%)!important;
+      backdrop-filter:blur(22px) saturate(180%)!important;
+      box-shadow:0 10px 30px rgba(15,23,42,.16),
+                 inset 0 1px 0 rgba(255,255,255,.9),
+                 inset 0 -1px 0 rgba(255,255,255,.2);
+    }
+    /* Reflet : lumière douce sur le haut de la barre */
+    #veaNav::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+      background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.08) 50%,rgba(255,255,255,0) 100%)}
+    #veaNav a{position:relative;z-index:1;font-size:.62rem;padding:3px 0}
+    #veaNav a:active .ic{transform:scale(.88)}
+    #veaNav a.on .ic{background:rgba(2,132,199,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 8px rgba(2,132,199,.18)}
+
+    [data-theme="dark"] #veaNav{
+      background:rgba(15,23,42,.5);
+      border-color:rgba(255,255,255,.12);
+      box-shadow:0 10px 30px rgba(0,0,0,.45),
+                 inset 0 1px 0 rgba(255,255,255,.14),
+                 inset 0 -1px 0 rgba(255,255,255,.04);
+    }
+    [data-theme="dark"] #veaNav::before{
+      background:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.02) 50%,rgba(255,255,255,0) 100%)}
+    [data-theme="dark"] #veaNav a.on{color:#38bdf8}
+    [data-theme="dark"] #veaNav a.on .ic{background:rgba(56,189,248,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+
+    html{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+    .add-product-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+    .reseau-toast,.toast-notification,.toast{bottom:calc(94px + env(safe-area-inset-bottom,0px))!important}
   }
+
+  /* Navigateurs sans flou : fond presque opaque pour rester lisible */
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    @media (max-width:999px){
+      #veaNav{background:rgba(255,255,255,.94)}
+      [data-theme="dark"] #veaNav{background:rgba(15,23,42,.94)}
+    }
+  }
+
+  /* ===== Grand écran : inchangé ===== */
   @media (min-width:1000px){
     #veaNav{top:0;bottom:0;right:auto;width:84px;flex-direction:column;justify-content:center;gap:10px;
       padding:16px 6px;border-top:0;border-right:1px solid ${BD}}
