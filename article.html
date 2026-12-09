@@ -631,6 +631,47 @@
 
 .bg-blur { display: none; }
 
+/* ===== Publicité en grand ===== */
+.pub-tag-big {
+  position: absolute; top: 64px; left: 16px; z-index: 10;
+  background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 0.7rem; font-weight: 700;
+  padding: 4px 10px; border-radius: 10px;
+}
+.pub-texte { font-size: 1rem; font-weight: 500; line-height: 1.4; color: #e2e8f0; }
+.pub-action-btn {
+  background: linear-gradient(135deg, #a855f7, #ec4899);
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.35);
+}
+
+.pub-action-btn:active { background: linear-gradient(135deg, #9333ea, #db2777); }
+/* Pub façon vidéo : défilement automatique, zoom lent, barres de progression */
+.image-carousel.pub-stage { display: block; overflow: hidden; scroll-snap-type: none; }
+.pub-slide {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity 0.6s ease;
+}
+.pub-slide.on { opacity: 1; animation: pubZoom 4.5s ease-out forwards; }
+@keyframes pubZoom { from { transform: scale(1); } to { transform: scale(1.12); } }
+
+.pub-bars { position: absolute; top: 8px; left: 12px; right: 12px; display: flex; gap: 4px; z-index: 5; }
+.pub-bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.3); overflow: hidden; position: relative; }
+.pub-bars i::after { content: ""; position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: left; }
+.pub-bars i.done::after { transform: scaleX(1); }
+.pub-bars i.cur::after { animation: pubBar 3.5s linear forwards; }
+@keyframes pubBar { to { transform: scaleX(1); } }
+
+.pub-sound-btn {
+  position: absolute; top: 16px; right: 16px; z-index: 10; width: 36px; height: 36px;
+  border-radius: 50%; border: none; background: rgba(0, 0, 0, 0.35); color: #fff;
+  font-size: 1rem; cursor: pointer;
+}
+@media (min-width: 1000px) {
+  .pub-sound-btn {
+    top: 72px; right: auto; left: calc(60% - 58px); width: 40px; height: 40px;
+    background: rgba(10, 12, 16, 0.7); border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+}
+
 @media (min-width: 1000px) {
   .bg-blur {
     display: block; position: fixed; inset: -60px; z-index: 0;
@@ -704,6 +745,7 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const initialProductId = urlParams.get('id');
+    const initialPubId = urlParams.get('pub');
 
     let currentUser = null;
     let userRole = "acheteur";
@@ -738,7 +780,7 @@ const PAGE_FEED = 12;   // nombre d'articles chargés à la fois
 const DOC_ROOT = `projects/${firebaseConfig.projectId}/databases/(default)/documents`;
 const REST_URL = `https://firestore.googleapis.com/v1/${DOC_ROOT}`;
 // Le vendeur est lu SANS sa photo (en base64 elle pèse très lourd) : la photo vient plus tard
-const CHAMPS_VENDEUR = ["shopName", "nom", "address", "country", "pays", "city", "ville", "isPremium", "premiumUntil", "telephone", "phone", "whatsapp"];
+const CHAMPS_VENDEUR = ["shopName", "nom", "address", "country", "pays", "city", "ville", "vip", "vipUntil", "telephone", "phone", "whatsapp"];
 
 const vendeurCache = new Map();
 const photoCache = new Map();
@@ -834,7 +876,7 @@ function remplirVendeur(card, product) {
   card.querySelector(".vendor-name").textContent = v.shopName || v.nom || "Boutique";
 
   // Compte boosté = abonnement VIP encore valide (même règle que l'accueil)
-  const compteBoost = v.isPremium === true && !!v.premiumUntil && new Date(v.premiumUntil) > new Date();
+  const compteBoost = v.vip === true && !!v.vipUntil && new Date(v.vipUntil) > new Date();
   if (compteBoost) {
     card.classList.add("boosted-account");
     const c = card.querySelector(".account-boost-badge-container");
@@ -865,6 +907,7 @@ let dernierVendeur = null;
 
 function lireOrdreAccueil() {
   try {
+    if (initialPubId) return [];   // venu d'une pub : le fil repart des articles récents
     const o = JSON.parse(localStorage.getItem("vea_feed_ordre"));
     if (!o || !Array.isArray(o.ids) || Date.now() - o.t > 30 * 60 * 1000) return [];
     if (initialProductId && o.ids[0] !== initialProductId) return [];
@@ -1006,6 +1049,16 @@ async function loadFeedData() {
         loading.style.display = "none";
       }
     }
+    if (initialPubId) {
+      // La pub demandée s'affiche en premier
+      const pub = await chargerPub(initialPubId);
+      if (pub) {
+        ajouterCartePub(pub);
+        loading.style.display = "none";
+      } else {
+        showToast("Cette publicité n'est plus disponible.");
+      }
+    }
     ajouterCartes(await pagePromise);
     if (!idsAffiches.size) { loading.textContent = "Aucun produit disponible."; return; }
     loading.style.display = "none";
@@ -1042,6 +1095,176 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); goFeed(1); }
   else if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); goFeed(-1); }
 });
+
+    // ----- Publicité en grand (article.html?pub=ID) -----
+    const msDe = (v) => !v ? 0 : (v.toMillis ? v.toMillis() : new Date(v).getTime());
+
+    async function chargerPub(id) {
+      try {
+        const snap = await getDoc(doc(db, "pubs", id));
+        if (!snap.exists()) return null;
+        const pub = { id: snap.id, ...snap.data() };
+        const now = Date.now();
+        // Seulement une pub active, déjà commencée et pas terminée
+        if (pub.statut !== "active") return null;
+        if (msDe(pub.startAt) > now || msDe(pub.endAt) <= now) return null;
+        return pub;
+      } catch (e) {
+        console.error("Erreur chargement pub :", e);
+        return null;
+      }
+    }
+
+    // ----- Musiques de pub (fichiers dans l'application, aucun stockage Firebase) -----
+    const PUB_MUSIQUES = [
+      "musique-1.mp3",
+      "musique-2.mp3",
+      "musique-3.mp3"
+    ];
+    const PUB_SLIDE_MS = 3500;   // durée d'une photo (même valeur que dans le CSS : pubBar 3.5s)
+    let pubAudio = null, pubMuet = false, pubCourante = null;
+
+    function pubJouerMusique(src) {
+      if (pubMuet) return;
+      if (!pubAudio || pubAudio._src !== src) {
+        if (pubAudio) pubAudio.pause();
+        pubAudio = new Audio(src);
+        pubAudio._src = src;
+        pubAudio.loop = true;
+        pubAudio.volume = 0.7;
+      }
+      pubAudio.play().catch(() => {
+        // Lecture bloquée : elle démarre au premier toucher de l'écran
+        document.addEventListener("pointerdown", () => {
+          if (!pubMuet && pubAudio) pubAudio.play().catch(() => {});
+        }, { once: true });
+      });
+    }
+    function pubPauseMusique() { if (pubAudio) pubAudio.pause(); }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!pubCourante) return;
+      if (document.visibilityState === "hidden") { pubCourante.stop(); pubPauseMusique(); }
+      else pubCourante.play();
+    });
+
+    function buildPubCard(pub) {
+      const card = document.createElement("div");
+      card.className = "product-view";
+      card.dataset.vendeurId = pub.ownerId || "";
+
+      const imgs = (Array.isArray(pub.images) ? pub.images : []).slice(0, 10);
+      const slidesHTML = imgs.map((u, i) =>
+        `<img class="bg-image pub-slide ${i === 0 ? 'on' : ''}" src="${esc(u)}" alt="${esc(pub.titre || 'Publicité')}" ${i === 0 ? 'fetchpriority="high"' : 'loading="eager"'} decoding="async">`
+      ).join("");
+      const barsHTML = imgs.length > 1
+        ? '<div class="pub-bars">' + imgs.map(() => "<i></i>").join("") + "</div>"
+        : "";
+
+      card.innerHTML = `
+        <div class="image-carousel pub-stage">${slidesHTML}${barsHTML}</div>
+        <div class="overlay-gradient"></div>
+        <span class="pub-tag-big">Sponsorisé</span>
+        <button class="pub-sound-btn" aria-label="Son">🔊</button>
+
+        <div class="vendor-header">
+          <a class="vendor-link" href="visit-visit-v.html?vendeurId=${esc(pub.ownerId || '')}">
+            <img class="vendor-avatar" src="${DEFAULT_AVATAR}" alt="Annonceur">
+            <div class="vendor-info">
+              <div class="vendor-name-wrapper">
+                <span class="vendor-name">---</span>
+                <span class="account-boost-badge-container"></span>
+              </div>
+              <span class="vendor-location">
+                <span class="v-country">---</span>, <span class="v-city">---</span>
+              </span>
+            </div>
+          </a>
+          <div class="vendor-flag-container vendor-flag">🌐</div>
+        </div>
+
+        <div class="product-details">
+          <div class="product-price">${esc(pub.titre || "")}</div>
+          ${pub.texte ? `<p class="pub-texte">${esc(pub.texte)}</p>` : ""}
+          <button class="whatsapp-btn pub-action-btn">${esc(pub.bouton || "Voir")}</button>
+        </div>
+      `;
+
+      // ----- Défilement automatique + musique -----
+      const slides = card.querySelectorAll(".pub-slide");
+      const bars = card.querySelectorAll(".pub-bars i");
+      const musique = PUB_MUSIQUES[Math.floor(Math.random() * PUB_MUSIQUES.length)];
+      let idx = 0, timer = null;
+
+      function show(k) {
+        idx = k;
+        slides.forEach((s, j) => s.classList.toggle("on", j === k));
+        bars.forEach((b, j) => { b.className = j < k ? "done" : ""; });
+        if (bars[k]) { void bars[k].offsetWidth; bars[k].className = "cur"; }
+      }
+      function stop() { clearTimeout(timer); timer = null; }
+      function play() {
+        stop();
+        show(idx);
+        if (slides.length > 1) {
+          const next = () => { show((idx + 1) % slides.length); timer = setTimeout(next, PUB_SLIDE_MS); };
+          timer = setTimeout(next, PUB_SLIDE_MS);
+        }
+        pubCourante = { play, stop };
+        pubJouerMusique(musique);
+      }
+
+      // La pub ne joue (image + son) que lorsqu'elle est bien à l'écran
+      new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting && e.intersectionRatio >= 0.6) play();
+          else {
+            stop();
+            if (pubCourante && pubCourante.play === play) { pubCourante = null; pubPauseMusique(); }
+          }
+        });
+      }, { threshold: [0.6] }).observe(card);
+
+      // Bouton son
+      const soundBtn = card.querySelector(".pub-sound-btn");
+      soundBtn.addEventListener("click", () => {
+        pubMuet = !pubMuet;
+        soundBtn.textContent = pubMuet ? "🔇" : "🔊";
+        if (pubMuet) pubPauseMusique(); else pubJouerMusique(musique);
+      });
+
+      // Bouton d'action : WhatsApp, appel ou lien
+      card.querySelector(".pub-action-btn").addEventListener("click", () => {
+        const a = pub.action || {};
+        const v = String(a.valeur || "").trim();
+        const chiffres = v.replace(/\D/g, "");
+        if (a.type === "whatsapp" && chiffres) {
+          const msg = encodeURIComponent(`Bonjour, j'ai vu votre publicité "${pub.titre || ""}" sur Vea Market.`);
+          window.open(`https://wa.me/${chiffres}?text=${msg}`, "_blank");
+        } else if (a.type === "appel" && chiffres) {
+          window.location.href = `tel:+${chiffres}`;
+        } else if (a.type === "lien" && /^https?:\/\//i.test(v)) {
+          window.open(v, "_blank", "noopener");
+        } else {
+          showToast("Contact indisponible pour cette publicité.");
+        }
+      });
+
+      return card;
+    }
+
+    function ajouterCartePub(pub) {
+      const feed = document.getElementById("feedContainer");
+      idsAffiches.add("pub:" + pub.id);
+      const card = buildPubCard(pub);
+      feed.appendChild(card);
+      fondObserver.observe(card);
+      // Infos de l'annonceur (nom, ville, drapeau, badge) : même logique que pour un vendeur
+      chargerVendeurs([pub.ownerId]).then(() => {
+        remplirVendeur(card, { vendeurId: pub.ownerId });
+        avatarObserver.observe(card);
+      });
+    }
 
     function buildProductCard(product) {
       const card = document.createElement("div");
