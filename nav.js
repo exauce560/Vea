@@ -16,13 +16,16 @@
 
   const page = (location.pathname.split("/").pop() || "acceuil.html").toLowerCase();
 
+  const BG = "var(--bg-color,var(--bg-main,var(--card,#fff)))";
+  const BD = "var(--border-color,var(--card-border,var(--bd,rgba(128,128,128,.25))))";
+  const MUT = "var(--text-muted,var(--mut,#64748b))";
+
   const css = `
   #veaNav{position:fixed;z-index:900;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:stretch;
     padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));
-    background:var(--bg-color,var(--bg-main,#fff));
-    border-top:1px solid var(--border-color,var(--card-border,rgba(128,128,128,.25)))}
+    background:${BG};border-top:1px solid ${BD}}
   #veaNav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;text-decoration:none;
-    color:var(--text-muted,#64748b);font:600 .66rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    color:${MUT};font:600 .66rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
     -webkit-tap-highlight-color:transparent}
   #veaNav .ic{width:46px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;transition:background .2s}
   #veaNav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -33,11 +36,11 @@
   @media (max-width:999px){
     html{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
     .add-product-btn{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
-    .reseau-toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+    .reseau-toast,.toast-notification,.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
   }
   @media (min-width:1000px){
     #veaNav{top:0;bottom:0;right:auto;width:84px;flex-direction:column;justify-content:center;gap:10px;
-      padding:16px 6px;border-top:0;border-right:1px solid var(--border-color,var(--card-border,rgba(128,128,128,.25)))}
+      padding:16px 6px;border-top:0;border-right:1px solid ${BD}}
     #veaNav a{flex:0 0 auto;padding:8px 0}
     #veaNav a:hover{color:#0284c7}
     html{padding-left:84px}
