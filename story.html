@@ -486,15 +486,47 @@
 
   /* ========== MOBILE ET PWA : la pub se distingue des stories ========== */
   .pub-card { display:block; color:inherit; text-decoration:none; }
-  @media (max-width:999px) {
-    main { padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px); }
-    .pub-card { margin:24px 14px; border:2px solid var(--accent); border-radius:22px; }
-    .pub-slides { aspect-ratio:1/1; max-height:52vh; width:100%; }
-    .pub-body { flex-direction:column; align-items:stretch; padding:14px; gap:12px; background:var(--accent-soft); }
-    .pub-txt { flex:none; }
-    .pub-txt span { white-space:normal; }
-    .pub-cta { text-align:center; font-size:.9rem; padding:13px; }
+@media (max-width:999px) {
+  main { padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px); }
+
+  /* Même format que les stories (4/5, pleine largeur) */
+  .pub-card {
+    position:relative;
+    display:block;
+    margin:10px 0 18px;
+    aspect-ratio:4/5;
+    border-radius:0;
+    overflow:hidden;
+    background:#0f172a;
+    box-shadow:var(--shadow);
+    /* La petite différence : liserés colorés haut et bas */
+    border-top:4px solid var(--accent);
+    border-bottom:4px solid var(--accent);
   }
+  .pub-wrap { position:absolute; inset:0; }
+  .pub-slides { width:100%; height:100%; max-height:none; aspect-ratio:auto; }
+  .pub-slides img { height:100%; }
+
+  /* Texte et bouton superposés en bas, comme les stories */
+  .pub-body {
+    position:absolute;
+    left:0; right:0; bottom:0;
+    z-index:3;
+    flex-direction:column;
+    align-items:stretch;
+    gap:10px;
+    padding:70px 14px 16px;
+    background:linear-gradient(0deg,rgba(2,6,23,.92) 0%,rgba(2,6,23,.6) 60%,rgba(2,6,23,0) 100%);
+  }
+  .pub-txt { flex:none; }
+  .pub-txt strong { color:#fff; font-size:1.1rem; }
+  .pub-txt span { color:rgba(255,255,255,.85); white-space:normal; }
+  .pub-cta { text-align:center; font-size:.9rem; padding:12px; }
+
+  /* Les points passent en haut pour ne pas être cachés par le texte */
+  .pub-dots { top:14px; bottom:auto; }
+  .pub-tag { top:14px; left:14px; background:var(--accent); font-size:.68rem; }
+}
   @media (display-mode:standalone) {
     body { padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)); }
   }
