@@ -709,6 +709,8 @@ html { overscroll-behavior-y:contain; }
   const UPLOAD_PRESET = "vea-upload";
   const CHAMP_ABONNEMENTS = "abonnements";
   const DUREE = 12 * 3600 * 1000;
+  const SLOTS = ["s0", "s1", "s2"];
+  const MAX_STORIES = SLOTS.length;   // stories actives maximum par vendeur   // stories actives maximum par vendeur
 
   const firebaseConfig = {
     apiKey: "AIzaSyCY5GYE-TeUEVu6rkYQcwIkELmTM-mPZEc",
@@ -727,6 +729,7 @@ html { overscroll-behavior-y:contain; }
     fr: {
       pageTitle: "Vitrines 12h - Vea Market",
       callLabel: "Appeler", refreshed: "Fil mis à jour ✓",
+      limitReached: (n) => `Limite atteinte : ${n} vitrines actives maximum. Retirez-en une ou attendez son expiration.`,
       heading: "Vitrines",
       loading: "Chargement...",
       empty: "Aucun produit en vitrine pour le moment.",
@@ -760,6 +763,7 @@ html { overscroll-behavior-y:contain; }
     en: {
       pageTitle: "12h Showcases - Vea Market",
       heading: "Showcases",
+      limitReached: (n) => `Limit reached: ${n} active showcases maximum. Remove one or wait for it to expire.`,
       callLabel: "Call", refreshed: "Feed updated ✓",
       loading: "Loading...",
       empty: "No products in showcase right now.",
@@ -793,6 +797,8 @@ html { overscroll-behavior-y:contain; }
     ln: {
       pageTitle: "Biloko ya 12h - Vea Market",
       heading: "Vitrines",
+      callLabel: "Benga", refreshed: "Ekomi sika ✓",
+      limitReached: (n) => `Olekisi ${n} ya vitrine. Longola moko to zela esila.`,
       loading: "Ezali koya...",
       empty: "Eloko moko te na vitrine sikoyo.",
       loadError: "Tokoki kozwa biloko te. Tala internet na yo.",
@@ -826,6 +832,8 @@ html { overscroll-behavior-y:contain; }
       pageTitle: "Maonyesho 12h - Vea Market",
       heading: "Vitrines",
       loading: "Inapakia...",
+      callLabel: "Piga simu", refreshed: "Imesasishwa ✓",
+      limitReached: (n) => `Kikomo: vitrine ${n} tu zinazotumika. Ondoa moja au subiri iishe.`,
       empty: "Hakuna bidhaa kwenye vitrine kwa sasa.",
       loadError: "Imeshindwa kupakia vitrine. Angalia intaneti.",
       modalTitle: "Vitrine mpya (12h)",
@@ -857,7 +865,7 @@ html { overscroll-behavior-y:contain; }
   };
 
   let lang = localStorage.getItem("app_lang") || "fr";
-  const dict = () => I18N[lang] || I18N.fr;
+  const dict = () => ({ ...I18N.fr, ...(I18N[lang] || {}) });
 
   let toastTimer = null;
   function showStoryToast(msg) {
@@ -1407,6 +1415,20 @@ function creerCartePub(p) {
     fil.appendChild(frag);
   }
 
+$("filtresGenres").addEventListener("click", (e) => {
+  const chip = e.target.closest(".filtre-chip");
+  if (!chip) return;
+  genreActif = chip.dataset.genre || "__ALL__";
+  dessiner();
+});
+
+$("ronds").addEventListener("click", (e) => {
+  if (e.target.closest(".plus")) return ouvrir();
+  const r = e.target.closest(".rond");
+  if (!r) return;
+  if (r.dataset.aller) $("s-" + r.dataset.aller)?.scrollIntoView({ behavior: "smooth" });
+  else ouvrir();
+});
 const tap = { id: null, t: 0, timer: null };
 const COEUR = '<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
 
@@ -1493,8 +1515,15 @@ $("fil").addEventListener("click", async (e) => {
     e.preventDefault();
     if (!confirm(dict().confirmRemove)) return;
     try {
-      await updateDoc(doc(db, "stories", btnRetirer.dataset.id), { expiresAt: Timestamp.now() });
-      stories = stories.filter((s) => s.id !== btnRetirer.dataset.id);
+      const id = btnRetirer.dataset.id;
+      const quotaRef = doc(db, "story_quota", moi.uid);
+      const q = (await getDoc(quotaRef)).data() || {};
+      const lot = writeBatch(db);
+      lot.update(doc(db, "stories", id), { expiresAt: serverTimestamp() });
+      const k = SLOTS.find((s) => q[s]?.id === id);
+      if (k) lot.set(quotaRef, { [k]: { id, exp: serverTimestamp() } }, { merge: true });
+      await lot.commit();
+      stories = stories.filter((s) => s.id !== id);
       dessiner();
     } catch (err) { alert("Suppression impossible : " + (err.code || err.message)); }
     return;
@@ -1521,7 +1550,13 @@ $("fil").addEventListener("click", async (e) => {
     $("message").textContent = "";
     applyLang(lang);
   };
-  function ouvrir() { $("feuille").classList.add("ouverte"); }
+const mesActives = () => stories.filter((s) =>
+  s.vendeurId === moi?.uid && s.expiresAt && s.expiresAt.toMillis() > Date.now()).length;
+
+function ouvrir() {
+  if (mesActives() >= MAX_STORIES) return showStoryToast(dict().limitReached(MAX_STORIES));
+  $("feuille").classList.add("ouverte");
+}
   $("fermer").onclick = fermer;
   $("fichier").onchange = () => {
     const f = $("fichier").files[0];
@@ -1531,48 +1566,61 @@ $("fil").addEventListener("click", async (e) => {
     $("apercu").style.display = "block";
   };
 
-  $("formulaire").onsubmit = async (e) => {
-    e.preventDefault();
-    const bouton = $("publier");
-    bouton.disabled = true;
-    bouton.textContent = dict().publishing;
-    $("message").textContent = "";
-    try {
-      const donnees = new FormData();
-      donnees.append("file", await reduire($("fichier").files[0]));
-      donnees.append("upload_preset", UPLOAD_PRESET);
-      donnees.append("public_id", `stories/${moi.uid}_${Date.now()}`);
-      const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, { method: "POST", body: donnees });
-      const photo = await r.json();
-      if (!r.ok) throw new Error(photo.error?.message || "Envoi de la photo refusé");
+$("formulaire").onsubmit = async (e) => {
+  e.preventDefault();
+  const bouton = $("publier");
+  bouton.disabled = true;
+  bouton.textContent = dict().publishing;
+  $("message").textContent = "";
+  try {
+    // 1. Trouver un emplacement libre avant d'envoyer la photo
+    const quotaRef = doc(db, "story_quota", moi.uid);
+    const q = (await getDoc(quotaRef)).data() || {};
+    const slot = SLOTS.find((k) => !q[k] || q[k].exp.toMillis() <= Date.now());
+    if (!slot) throw new Error(dict().limitReached(MAX_STORIES));
 
-      const boutique = monNomBoutique();
-      await addDoc(collection(db, "stories"), {
-        vendeurId: moi.uid,
-        shopName: boutique,
-        whatsapp: String(profil.whatsapp || profil.telephone || "").trim(),
-        nom: $("nom").value.trim(),
-        type: $("type").value,
-        prix: Number($("prix").value),
-        devise: $("devise").value,
-        image: photo.secure_url,
-        publicId: photo.public_id,
-        likes: 0,
-        likedBy: [],
-        vues: 0,
-        createdAt: serverTimestamp(),
-        expiresAt: Timestamp.fromMillis(Date.now() + DUREE)
-      });
-      fermer();
-      await charger();
-    } catch (err) {
-      console.error(err);
-      $("message").textContent = "Publication échouée : " + err.message;
-    } finally {
-      bouton.disabled = false;
-      bouton.textContent = dict().btnPublish;
-    }
-  };
+    // 2. Envoyer la photo
+    const donnees = new FormData();
+    donnees.append("file", await reduire($("fichier").files[0]));
+    donnees.append("upload_preset", UPLOAD_PRESET);
+    donnees.append("public_id", `stories/${moi.uid}_${Date.now()}`);
+    const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, { method: "POST", body: donnees });
+    const photo = await r.json();
+    if (!r.ok) throw new Error(photo.error?.message || "Envoi de la photo refusé");
+
+    // 3. Créer la story ET réserver l'emplacement dans le même batch
+    const storyRef = doc(collection(db, "stories"));
+    const expiresAt = Timestamp.fromMillis(Date.now() + DUREE);
+    const lot = writeBatch(db);
+    lot.set(storyRef, {
+      vendeurId: moi.uid,
+      shopName: monNomBoutique(),
+      whatsapp: String(profil.whatsapp || profil.telephone || "").trim(),
+      nom: $("nom").value.trim(),
+      type: $("type").value,
+      prix: Number($("prix").value),
+      devise: $("devise").value,
+      image: photo.secure_url,
+      publicId: photo.public_id,
+      likes: 0,
+      likedBy: [],
+      vues: 0,
+      createdAt: serverTimestamp(),
+      expiresAt
+    });
+    lot.set(quotaRef, { [slot]: { id: storyRef.id, exp: expiresAt } }, { merge: true });
+    await lot.commit();
+
+    fermer();
+    await charger();
+  } catch (err) {
+    console.error(err);
+    $("message").textContent = "Publication échouée : " + err.message;
+  } finally {
+    bouton.disabled = false;
+    bouton.textContent = dict().btnPublish;
+  }
+};
 
 (() => {
   const ind = $("ptr"), SEUIL = 70;
