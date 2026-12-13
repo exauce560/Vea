@@ -20,6 +20,8 @@
     --accent-soft:rgba(2,132,199,.12);
     --like-color:#ef4444;
     --wa-color:#16a34a;
+    --warn-color:#f59e0b;
+    --shadow:0 6px 24px rgba(15,23,42,.08);
   }
   [data-theme="dark"] {
     --bg-color:#0f172a;
@@ -31,6 +33,8 @@
     --accent-soft:rgba(56,189,248,.16);
     --like-color:#f87171;
     --wa-color:#22c55e;
+    --warn-color:#fbbf24;
+    --shadow:0 10px 28px rgba(0,0,0,.35);
   }
   * {
     box-sizing:border-box;
@@ -42,7 +46,7 @@
   body {
     background:var(--bg-color);
     color:var(--text-color);
-    padding:0 0 44px;
+    padding:0 0 88px;
     transition:background-color .25s ease,color .25s ease;
     -webkit-text-size-adjust:100%;
   }
@@ -99,8 +103,10 @@
     border-radius:50%;
     padding:3px;
     background:var(--border-color);
+    transition:transform .2s ease;
   }
-  .anneau.actif { background:var(--accent); }
+  .rond:hover .anneau { transform:scale(1.04); }
+  .anneau.actif { background:linear-gradient(135deg,#0284c7,#38bdf8); }
   .avatar {
     display:flex;
     align-items:center;
@@ -113,12 +119,12 @@
     color:#fff;
     font-weight:800;
     font-size:1.25rem;
-    border:2px solid rgba(255,255,255,.9);
+    border:2px solid var(--card);
   }
   .avatar img { width:100%; height:100%; object-fit:cover; }
   .legende {
     display:block;
-    font-size:.7rem;
+    font-size:.72rem;
     font-weight:700;
     margin-top:6px;
     overflow:hidden;
@@ -155,19 +161,21 @@
     border:1px solid var(--border-color);
     background:var(--card);
     color:var(--text-muted);
-    font-size:.75rem;
+    font-size:.76rem;
     font-weight:700;
-    padding:6px 12px;
+    padding:7px 13px;
     border-radius:999px;
     cursor:pointer;
+    transition:all .2s ease;
   }
+  .filtre-chip:hover { border-color:var(--accent); color:var(--text-color); }
   .filtre-chip.active {
     background:var(--accent);
     border-color:var(--accent);
     color:#ffffff;
   }
 
-  /* Carte Story : photo plein espace + superposition propre et hiérarchisée */
+  /* Carte Story */
   .post {
     position:relative;
     margin:10px 0 18px;
@@ -175,6 +183,7 @@
     background:#0f172a;
     aspect-ratio:4/5;
     scroll-margin-top:10px;
+    box-shadow:var(--shadow);
   }
   .photo-plein {
     position:absolute;
@@ -188,14 +197,15 @@
     height:100%;
     object-fit:cover;
     display:block;
+    transition:transform .35s ease;
   }
   .degrade-haut {
     position:absolute;
     top:0;
     left:0;
     right:0;
-    height:96px;
-    background:linear-gradient(180deg,rgba(2,6,23,.76) 0%,rgba(2,6,23,0) 100%);
+    height:98px;
+    background:linear-gradient(180deg,rgba(2,6,23,.82) 0%,rgba(2,6,23,0) 100%);
     pointer-events:none;
     z-index:2;
   }
@@ -204,13 +214,12 @@
     bottom:0;
     left:0;
     right:0;
-    height:190px;
-    background:linear-gradient(0deg,rgba(2,6,23,.9) 0%,rgba(2,6,23,.52) 58%,rgba(2,6,23,0) 100%);
+    height:205px;
+    background:linear-gradient(0deg,rgba(2,6,23,.92) 0%,rgba(2,6,23,.58) 58%,rgba(2,6,23,0) 100%);
     pointer-events:none;
     z-index:2;
   }
 
-  /* Haut : profil + nom boutique (clic -> page boutique) */
   .superpose-haut {
     position:absolute;
     top:12px;
@@ -247,22 +256,45 @@
     white-space:nowrap;
   }
   .boutique-temps {
-    display:block;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
     font-size:.7rem;
-    color:rgba(255,255,255,.8);
+    color:rgba(255,255,255,.85);
   }
+  .boutique-temps.urgent {
+    color:#fde68a;
+    font-weight:700;
+  }
+  .actions-haut {
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .btn-icone-haut {
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:999px;
+    width:32px;
+    height:32px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(15,23,42,.68);
+    color:#ffffff;
+    cursor:pointer;
+  }
+  .btn-icone-haut svg { width:15px; height:15px; }
   .retirer {
     border:0;
     border-radius:10px;
     padding:6px 10px;
-    background:rgba(15,23,42,.72);
+    background:rgba(15,23,42,.75);
     color:#fecaca;
     font-size:.72rem;
     font-weight:700;
     cursor:pointer;
   }
 
-  /* Bas : colonne bien espacée (1. Titre/genre/prix, 2. Actions alignées) */
   .superpose-bas {
     position:absolute;
     left:14px;
@@ -289,7 +321,7 @@
     font-weight:800;
     text-transform:uppercase;
     letter-spacing:.04em;
-    background:rgba(255,255,255,.16);
+    background:rgba(255,255,255,.18);
     color:#ffffff;
     padding:2px 8px;
     border-radius:999px;
@@ -323,13 +355,14 @@
     display:flex;
     align-items:center;
     gap:8px;
+    flex-wrap:wrap;
   }
   .btn-overlay {
     display:inline-flex;
     align-items:center;
     gap:6px;
     border:1px solid rgba(255,255,255,.24);
-    background:rgba(15,23,42,.72);
+    background:rgba(15,23,42,.74);
     color:#ffffff;
     font-size:.8rem;
     font-weight:700;
@@ -362,19 +395,21 @@
     background:rgba(255,255,255,.2);
     z-index:5;
   }
-  .jauge i { display:block; height:100%; background:var(--accent); }
+  .jauge i { display:block; height:100%; background:var(--accent); transition:width .4s ease; }
+  .jauge.urgent i { background:var(--warn-color); }
 
-  .vide { color:var(--text-muted); font-size:.88rem; text-align:center; padding:44px 16px; }
+  .vide { color:var(--text-muted); font-size:.9rem; text-align:center; padding:48px 16px; }
 
-  /* Affiche Publicité pleine largeur (gauche à droite) */
+  /* Affiche Publicité */
   .story-pub {
     width:100%;
     margin:14px 0 20px;
     background:var(--card);
-    border-top:1px solid var(--border-color);
-    border-bottom:1px solid var(--border-color);
+    border:1px solid var(--border-color);
+    border-radius:18px;
     overflow:hidden;
     cursor:pointer;
+    box-shadow:var(--shadow);
   }
   .story-pub-bandeau {
     display:flex;
@@ -395,7 +430,7 @@
     overflow-x:auto;
     scroll-snap-type:x mandatory;
     scrollbar-width:none;
-    aspect-ratio:16/10;
+    aspect-ratio:16/9;
   }
   .story-pub-slides::-webkit-scrollbar { display:none; }
   .story-pub-slides img {
@@ -452,6 +487,30 @@
     cursor:pointer;
   }
 
+  /* Toast feedback */
+  .toast-story {
+    position:fixed;
+    left:50%;
+    bottom:calc(88px + env(safe-area-inset-bottom,0px));
+    transform:translateX(-50%) translateY(24px);
+    background:rgba(15,23,42,.95);
+    color:#fff;
+    padding:10px 16px;
+    border-radius:14px;
+    font-size:.82rem;
+    font-weight:700;
+    z-index:2500;
+    opacity:0;
+    pointer-events:none;
+    transition:transform .25s ease,opacity .25s ease;
+    max-width:min(90vw,420px);
+    text-align:center;
+  }
+  .toast-story.show {
+    transform:translateX(-50%) translateY(0);
+    opacity:1;
+  }
+
   /* Modale publication 12h */
   .feuille {
     position:fixed;
@@ -475,6 +534,7 @@
     display:flex;
     flex-direction:column;
     gap:10px;
+    border:1px solid var(--border-color);
   }
   input, select, form button {
     font-size:16px;
@@ -488,31 +548,77 @@
   input, select { -webkit-appearance:none; appearance:none; }
   input[type=file] { -webkit-appearance:auto; appearance:auto; }
   .ligne { display:flex; gap:8px; }
-  .ligne select { width:105px; }
+  .ligne select { width:110px; }
   #apercu { display:none; width:100%; max-height:240px; object-fit:contain; border-radius:12px; }
   #publier { background:#0284c7; color:#fff; border:0; font-weight:800; cursor:pointer; }
   #publier:disabled { opacity:.6; }
   #fermer { cursor:pointer; }
   #message { font-size:.82rem; color:#ef4444; min-height:1em; }
 
+  /* ========== AFFICHAGE ORDINATEUR (≥ 1000 px) : soigné, aéré et lisible ========== */
   @media (min-width:1000px) {
-    main { max-width:1200px; padding:0 24px 40px; }
-    .top-bar { padding:28px 0 8px; }
-    h1 { font-size:1.7rem; }
-    .ronds { gap:20px; padding:12px 0 18px; scrollbar-width:thin; }
-    .filtres-genres { padding:8px 0 4px; flex-wrap:wrap; }
+    body { padding-bottom:48px; }
+    main { max-width:1240px; padding:0 28px 40px; }
+    .top-bar {
+      padding:26px 0 12px;
+      border-bottom:1px solid var(--border-color);
+      margin-bottom:6px;
+    }
+    h1 { font-size:1.75rem; }
+    .pill-12h { font-size:.78rem; padding:6px 14px; }
+
+    .ronds {
+      gap:22px;
+      padding:16px 6px 20px;
+      scrollbar-width:thin;
+      background:var(--card);
+      border:1px solid var(--border-color);
+      border-radius:18px;
+      margin-top:12px;
+    }
+    .rond, .moi { flex:0 0 84px; }
+    .anneau { width:78px; height:78px; }
+    .plus { top:52px; right:2px; }
+    .legende { font-size:.76rem; }
+
+    .filtres-genres {
+      padding:14px 0 6px;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .filtre-chip { font-size:.82rem; padding:8px 16px; }
+
     #fil {
       display:grid;
-      grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
-      gap:20px;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:24px;
       padding-top:16px;
       align-items:start;
     }
-    .post { margin:0; border-radius:20px; }
-    .story-pub { grid-column:1/-1; margin:4px 0; border-radius:18px; border:1px solid var(--border-color); }
-    .vide { grid-column:1/-1; }
+    .post {
+      margin:0;
+      border-radius:20px;
+      aspect-ratio:4/5;
+      border:1px solid var(--border-color);
+      transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+    }
+    .post:hover {
+      transform:translateY(-4px);
+      border-color:var(--accent);
+      box-shadow:0 16px 36px rgba(2,132,199,.18);
+    }
+    .post:hover .photo-plein img { transform:scale(1.03); }
+
+    .story-pub {
+      grid-column:1/-1;
+      margin:6px 0;
+      border-radius:20px;
+    }
+    .story-pub-slides { aspect-ratio:21/9; max-height:360px; }
+    .vide { grid-column:1/-1; padding:64px 20px; font-size:1rem; }
     .feuille { align-items:center; }
-    form { border-radius:22px; }
+    form { border-radius:22px; padding:22px; }
+    .toast-story { bottom:28px; }
   }
 </style>
 </head>
@@ -526,6 +632,8 @@
   <div class="filtres-genres" id="filtresGenres" hidden></div>
   <div id="fil"><p class="vide" data-i18n="loading">Chargement...</p></div>
 </main>
+
+<div class="toast-story" id="toastStory" role="status" aria-live="polite"></div>
 
 <div class="feuille" id="feuille">
   <form id="formulaire">
@@ -616,7 +724,10 @@
       viewsLabel: (n) => `${n} vue${n > 1 ? "s" : ""}`,
       whatsappLabel: "WhatsApp",
       allGenres: "Tous",
-      remaining: (h, m) => `Reste ${h > 0 ? h + " h " : ""}${m} min`
+      remaining: (h, m) => `Reste ${h > 0 ? h + " h " : ""}${m} min`,
+      expiringSoon: "Bientôt expirée",
+      linkCopied: "Lien de la story copié ✓",
+      likeError: "Action impossible, réessayez."
     },
     en: {
       pageTitle: "12h Showcases - Vea Market",
@@ -645,7 +756,10 @@
       viewsLabel: (n) => `${n} view${n > 1 ? "s" : ""}`,
       whatsappLabel: "WhatsApp",
       allGenres: "All",
-      remaining: (h, m) => `${h > 0 ? h + "h " : ""}${m}m left`
+      remaining: (h, m) => `${h > 0 ? h + "h " : ""}${m}m left`,
+      expiringSoon: "Expiring soon",
+      linkCopied: "Showcase link copied ✓",
+      likeError: "Action failed, please try again."
     },
     ln: {
       pageTitle: "Biloko ya 12h - Vea Market",
@@ -674,7 +788,10 @@
       viewsLabel: (n) => `${n} botali`,
       whatsappLabel: "WhatsApp",
       allGenres: "Nionso",
-      remaining: (h, m) => `Etikali ${h > 0 ? h + "h " : ""}${m}min`
+      remaining: (h, m) => `Etikali ${h > 0 ? h + "h " : ""}${m}min`,
+      expiringSoon: "Ekomi na suka",
+      linkCopied: "Lien ekopi ✓",
+      likeError: "Ekoki te, meka lisusu."
     },
     sw: {
       pageTitle: "Maonyesho 12h - Vea Market",
@@ -703,12 +820,25 @@
       viewsLabel: (n) => `${n} mtazamo${n > 1 ? "s" : ""}`,
       whatsappLabel: "WhatsApp",
       allGenres: "Zote",
-      remaining: (h, m) => `Imebaki ${h > 0 ? h + "s " : ""}${m}dk`
+      remaining: (h, m) => `Imebaki ${h > 0 ? h + "s " : ""}${m}dk`,
+      expiringSoon: "Inaisha muda si mrefu",
+      linkCopied: "Kiungo kimenakiliwa ✓",
+      likeError: "Imeshindwa, jaribu tena."
     }
   };
 
   let lang = localStorage.getItem("app_lang") || "fr";
   const dict = () => I18N[lang] || I18N.fr;
+
+  let toastTimer = null;
+  function showStoryToast(msg) {
+    const el = document.getElementById("toastStory");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+  }
 
   function applyTheme(theme) {
     const val = theme === "dark" ? "dark" : "light";
@@ -747,7 +877,6 @@
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
 
-  // Nom de la boutique toujours lu depuis shopName
   const lireShopName = (data, fallback = "") => {
     const val = data && typeof data.shopName === "string" ? data.shopName.trim() : "";
     if (val) return val;
@@ -756,7 +885,12 @@
   };
 
   const nettoyerWhatsapp = (num) => String(num || "").replace(/[^\d]/g, "");
-  const lienBoutiqueUrl = (shopName) => `visit-visit-v.html?shop=${encodeURIComponent(shopName)}`;
+  const lienBoutiqueUrl = (vendeurId, shopName) => {
+    const params = new URLSearchParams();
+    if (vendeurId) params.set("vendeurId", vendeurId);
+    if (shopName) params.set("shop", shopName);
+    return `visit-visit-v.html?${params.toString()}`;
+  };
 
   let moi = null, profil = {}, colVendeur = null, stories = [];
   let genreActif = "__ALL__";
@@ -779,7 +913,9 @@
         applyTheme(profil.darkMode ? "dark" : "light");
       }
     } catch (e) { console.error("profil :", e); }
-    await Promise.all([charger(), chargerPubs()]);
+
+    await charger();
+    await chargerPubs();
   });
 
   const monNomBoutique = () => lireShopName(profil, dict().defaultShop);
@@ -818,7 +954,7 @@
   const nomDeBoutiqueStory = (s) => lireShopName(infosVendeur(s.vendeurId), s.shopName);
   const whatsappStory = (s) => {
     const v = infosVendeur(s.vendeurId);
-    return String(v.whatsapp || s.whatsapp || "").trim();
+    return String(v.whatsapp || v.telephone || v.phone || s.whatsapp || "").trim();
   };
 
   function contenuAvatar(id, nom) {
@@ -828,11 +964,17 @@
   }
   const avatar = (id, nom) => `<span class="avatar">${contenuAvatar(id, nom)}</span>`;
 
-  const tempsRestant = (fin) => {
+  const estBientotExpire = (fin) => {
+    const reste = fin - Date.now();
+    return reste > 0 && reste <= 60 * 60 * 1000;
+  };
+
+  const tempsRestant = (fin, estProprietaire = false) => {
     const reste = Math.max(0, fin - Date.now());
     const h = Math.floor(reste / 3600000);
     const m = Math.floor(reste / 60000) % 60;
-    return dict().remaining(h, m);
+    const base = dict().remaining(h, m);
+    return (estProprietaire && estBientotExpire(fin)) ? `${base} • ${dict().expiringSoon}` : base;
   };
   const largeur = (fin) => Math.max(0, Math.min(100, (fin - Date.now()) / DUREE * 100));
 
@@ -869,8 +1011,9 @@
     const lienProduit = `article.html?story=${encodeURIComponent(s.id)}`;
     const image = String(s.image || "").replace("/upload/", "/upload/f_auto,q_auto,w_900/");
     const boutique = nomDeBoutiqueStory(s);
-    const lienBoutique = lienBoutiqueUrl(boutique);
+    const lienBoutique = lienBoutiqueUrl(s.vendeurId, boutique);
     const estProprietaire = s.vendeurId === moi.uid;
+    const urgent = estProprietaire && estBientotExpire(fin);
 
     const likedBy = Array.isArray(s.likedBy) ? s.likedBy : [];
     const aLike = likedBy.includes(moi.uid);
@@ -892,7 +1035,6 @@
         </span>`
       : "";
 
-    // Bouton WhatsApp uniquement (numéro masqué, ouverture directe de WhatsApp au clic)
     const waHtml = waHref
       ? `<a class="btn-overlay btn-whatsapp" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -914,10 +1056,21 @@
           ${avatar(s.vendeurId, boutique)}
           <div class="boutique-meta">
             <span class="boutique-nom">${esc(boutique)}</span>
-            <span class="boutique-temps">${esc(tempsRestant(fin))}</span>
+            <span class="boutique-temps ${urgent ? "urgent" : ""}">${esc(tempsRestant(fin, estProprietaire))}</span>
           </div>
         </a>
-        ${estProprietaire ? `<button type="button" class="retirer" data-id="${esc(s.id)}">${esc(dict().remove)}</button>` : ""}
+        <div class="actions-haut">
+          <button type="button" class="btn-icone-haut btn-partager" data-share-id="${esc(s.id)}" aria-label="Partager">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+          </button>
+          ${estProprietaire ? `<button type="button" class="retirer" data-id="${esc(s.id)}">${esc(dict().remove)}</button>` : ""}
+        </div>
       </div>
 
       <div class="superpose-bas">
@@ -944,11 +1097,11 @@
         </div>
       </div>
 
-      <div class="jauge"><i style="width:${largeur(fin)}%"></i></div>
+      <div class="jauge ${urgent ? "urgent" : ""}"><i style="width:${largeur(fin)}%"></i></div>
     </article>`;
   }
 
-  // ---- Publicités (référence acceuil_2.html, pleine largeur dans Story) ----
+  // ---- Publicités (logique inspirée de acceuil_3.html) ----
   const PUB_PREMIERE = 3;
   const PUB_ENSUITE = 6;
   const PUB_POIDS = { ville: 3, province: 2, pays: 1 };
@@ -999,14 +1152,17 @@
     const pr = normGeo(addr.province || profil.province);
     const pa = normGeo(addr.country || profil.country || profil.pays);
     const ok = [];
+
     for (const p of pubsActives) {
       const debut = msDe(p.startAt);
       const fin = msDe(p.endAt);
       if (debut !== null && debut > now) continue;
       if (fin !== null && fin <= now) continue;
+
       const a = p.audience || {};
       const ap = normGeo(a.pays || a.paysKey);
       let poids = 1;
+
       if (a.type === "ville") {
         if (v && normGeo(a.villeKey || a.ville) === v) poids = PUB_POIDS.ville;
         else if (ap && pa && ap !== pa) continue;
@@ -1019,6 +1175,7 @@
       }
       ok.push({ p, w: poids });
     }
+
     ok.sort((x, y) => y.w - x.w);
     const roue = [];
     for (let r = 0; r < 3; r++) ok.forEach((x) => { if (x.w > r) roue.push(x.p); });
@@ -1113,7 +1270,7 @@
           <span class="anneau ${mienne ? "actif" : ""}">${avatar(moi.uid, nomMoi)}</span>
           <span class="legende">${esc(nomMoi)}</span>
         </button>
-        <button type="button" class="plus" aria-label="Ajouter un produit">+</button>
+        <button type="button" class="plus" aria-label="Ajouter une vitrine">+</button>
       </div>`;
     }
     boutiques.forEach((s, id) => {
@@ -1188,6 +1345,26 @@
   });
 
   $("fil").addEventListener("click", async (e) => {
+    const btnShare = e.target.closest(".btn-partager");
+    if (btnShare) {
+      e.preventDefault();
+      e.stopPropagation();
+      const storyId = btnShare.dataset.shareId;
+      const sObj = stories.find((x) => x.id === storyId);
+      const shareUrl = `${window.location.origin}/article.html?story=${encodeURIComponent(storyId)}`;
+      const title = sObj ? `${sObj.nom || "Vitrine"} — ${nomDeBoutiqueStory(sObj)}` : "Vitrine Vea Market";
+      if (navigator.share) {
+        try { await navigator.share({ title, url: shareUrl }); return; } catch (_) {}
+      }
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showStoryToast(dict().linkCopied);
+      } catch (_) {
+        showStoryToast(shareUrl);
+      }
+      return;
+    }
+
     const btnRetirer = e.target.closest(".retirer");
     if (btnRetirer) {
       e.preventDefault();
@@ -1206,23 +1383,27 @@
       const storyId = btnLike.dataset.likeId;
       const sObj = stories.find((x) => x.id === storyId);
       if (!sObj) return;
-      const likedBy = Array.isArray(sObj.likedBy) ? [...sObj.likedBy] : [];
-      const idx = likedBy.indexOf(moi.uid);
+
+      const prevLikedBy = Array.isArray(sObj.likedBy) ? [...sObj.likedBy] : [];
+      const prevCount = Math.max(Number(sObj.likes) || 0, prevLikedBy.length);
+      const idx = prevLikedBy.indexOf(moi.uid);
       const estDejaLike = idx !== -1;
-      const ancienCount = Math.max(Number(sObj.likes) || 0, likedBy.length);
 
+      const nextLikedBy = [...prevLikedBy];
+      let nextCount = prevCount;
       if (estDejaLike) {
-        likedBy.splice(idx, 1);
-        sObj.likes = Math.max(0, ancienCount - 1);
+        nextLikedBy.splice(idx, 1);
+        nextCount = Math.max(0, prevCount - 1);
       } else {
-        likedBy.push(moi.uid);
-        sObj.likes = ancienCount + 1;
+        nextLikedBy.push(moi.uid);
+        nextCount = prevCount + 1;
       }
-      sObj.likedBy = likedBy;
 
+      sObj.likedBy = nextLikedBy;
+      sObj.likes = nextCount;
       btnLike.classList.toggle("liked", !estDejaLike);
       btnLike.setAttribute("aria-pressed", String(!estDejaLike));
-      btnLike.querySelector(".like-count").textContent = sObj.likes;
+      btnLike.querySelector(".like-count").textContent = nextCount;
 
       try {
         await updateDoc(doc(db, "stories", storyId), {
@@ -1231,6 +1412,12 @@
         });
       } catch (err) {
         console.error("like story :", err);
+        sObj.likedBy = prevLikedBy;
+        sObj.likes = prevCount;
+        btnLike.classList.toggle("liked", estDejaLike);
+        btnLike.setAttribute("aria-pressed", String(estDejaLike));
+        btnLike.querySelector(".like-count").textContent = prevCount;
+        showStoryToast(dict().likeError);
       }
     }
   });
@@ -1281,7 +1468,7 @@
       await addDoc(collection(db, "stories"), {
         vendeurId: moi.uid,
         shopName: boutique,
-        whatsapp: String(profil.whatsapp || "").trim(),
+        whatsapp: String(profil.whatsapp || profil.telephone || "").trim(),
         nom: $("nom").value.trim(),
         type: $("type").value,
         prix: Number($("prix").value),
@@ -1310,134 +1497,21 @@
     document.querySelectorAll(".post").forEach((p) => {
       const fin = Number(p.dataset.fin);
       if (fin <= Date.now()) { expire = true; return; }
+      const estProprio = p.dataset.vendeurId === moi?.uid;
+      const urgent = estProprio && estBientotExpire(fin);
       const tEl = p.querySelector(".boutique-temps");
-      if (tEl) tEl.textContent = tempsRestant(fin);
+      if (tEl) {
+        tEl.textContent = tempsRestant(fin, estProprio);
+        tEl.classList.toggle("urgent", urgent);
+      }
+      const jWrap = p.querySelector(".jauge");
+      if (jWrap) jWrap.classList.toggle("urgent", urgent);
       const jEl = p.querySelector(".jauge i");
       if (jEl) jEl.style.width = largeur(fin) + "%";
     });
     if (expire) dessiner();
   }, 60000);
 </script>
-
-<!-- Barre de navigation (copie de nav.js) -->
-<script type="module">
-(function () {
-  if (document.getElementById("veaNav")) return;
-
-  const ITEMS = [
-    { href: "acceuil.html", label: "Accueil",
-      svg: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>' },
-    { href: "favoris.html", label: "Favoris",
-      svg: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/>' },
-    { href: "story.html", label: "Story",
-      svg: '<circle cx="12" cy="12" r="9" stroke-dasharray="3.2 3.2"/><path d="M13 7l-4 6h3l-1 4 4-6h-3z"/>' },
-    { href: "abonnement.html", label: "Abonnements",
-      svg: '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.67 2.67 0 0 0 5.33 0 2.67 2.67 0 0 0 5.34 0A2.67 2.67 0 0 0 20 9"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4h4v4"/>' },
-    { href: "premium.html", label: "Premium", seller: true,
-      svg: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>' }
-  ];
-
-  const page = (location.pathname.split("/").pop() || "acceuil.html").toLowerCase();
-  const BG = "var(--bg-color,var(--bg-main,var(--card,#fff)))";
-  const BD = "var(--border-color,var(--card-border,var(--bd,rgba(128,128,128,.25))))";
-  const MUT = "var(--text-muted,var(--mut,#64748b))";
-
-  const css = `
-  #veaNav{position:fixed;z-index:900;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:stretch;
-    padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));
-    background:${BG};border-top:1px solid ${BD}}
-  #veaNav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;text-decoration:none;
-    color:${MUT};font:600 .66rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    -webkit-tap-highlight-color:transparent}
-  #veaNav .ic{width:46px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .15s}
-  #veaNav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  #veaNav a.on{color:#0284c7}
-  #veaNav a.on .ic{background:rgba(2,132,199,.14)}
-  #veaNav a.on svg{stroke-width:2.3}
-
-  @media (max-width:999px){
-    #veaNav{
-      left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));
-      padding:6px;border-radius:26px;overflow:hidden;
-      background:rgba(255,255,255,.55);
-      border:1px solid rgba(255,255,255,.65);
-      -webkit-backdrop-filter:blur(22px) saturate(180%)!important;
-      backdrop-filter:blur(22px) saturate(180%)!important;
-      box-shadow:0 10px 30px rgba(15,23,42,.16),
-                 inset 0 1px 0 rgba(255,255,255,.9),
-                 inset 0 -1px 0 rgba(255,255,255,.2);
-    }
-    #veaNav::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-      background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.08) 50%,rgba(255,255,255,0) 100%)}
-    #veaNav a{position:relative;z-index:1;font-size:.62rem;padding:3px 0}
-    #veaNav a:active .ic{transform:scale(.88)}
-    #veaNav a.on .ic{background:rgba(2,132,199,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 8px rgba(2,132,199,.18)}
-
-    [data-theme="dark"] #veaNav{
-      background:rgba(15,23,42,.5);
-      border-color:rgba(255,255,255,.12);
-      box-shadow:0 10px 30px rgba(0,0,0,.45),
-                 inset 0 1px 0 rgba(255,255,255,.14),
-                 inset 0 -1px 0 rgba(255,255,255,.04);
-    }
-    [data-theme="dark"] #veaNav::before{
-      background:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.02) 50%,rgba(255,255,255,0) 100%)}
-    [data-theme="dark"] #veaNav a.on{color:#38bdf8}
-    [data-theme="dark"] #veaNav a.on .ic{background:rgba(56,189,248,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-
-    html{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-    .add-product-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
-    .reseau-toast,.toast-notification,.toast{bottom:calc(94px + env(safe-area-inset-bottom,0px))!important}
-  }
-
-  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-    @media (max-width:999px){
-      #veaNav{background:rgba(255,255,255,.94)}
-      [data-theme="dark"] #veaNav{background:rgba(15,23,42,.94)}
-    }
-  }
-
-  @media (min-width:1000px){
-    #veaNav{top:0;bottom:0;right:auto;width:84px;flex-direction:column;justify-content:center;gap:10px;
-      padding:16px 6px;border-top:0;border-right:1px solid ${BD}}
-    #veaNav a{flex:0 0 auto;padding:8px 0}
-    #veaNav a:hover{color:#0284c7}
-    html{padding-left:84px}
-    header,.search-tabs{left:84px!important}
-  }`;
-
-  const style = document.createElement("style");
-  style.textContent = css;
-  document.head.appendChild(style);
-
-  const nav = document.createElement("nav");
-  nav.id = "veaNav";
-  nav.setAttribute("aria-label", "Navigation principale");
-  document.body.appendChild(nav);
-
-  function lireRole() {
-    try {
-      const c = JSON.parse(localStorage.getItem("vea_profil_cache"));
-      return (c && c.role) || "";
-    } catch (_) { return ""; }
-  }
-
-  function dessiner() {
-    const role = lireRole();
-    const estVendeur = role === "vendeurs" || role === "vendeurs_clients";
-    nav.innerHTML = ITEMS.filter((it) => !it.seller || estVendeur).map((it) => {
-      const on = it.href === page;
-      return `<a href="${it.href}" class="${on ? "on" : ""}"${on ? ' aria-current="page"' : ""}>
-        <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${it.svg}</svg></span>${it.label}</a>`;
-    }).join("");
-  }
-
-  dessiner();
-  window.addEventListener("storage", dessiner);
-  window.addEventListener("pageshow", dessiner);
-  let dernier = lireRole();
-  setInterval(() => { const r = lireRole(); if (r !== dernier) { dernier = r; dessiner(); } }, 1500);
-})();
-</script>
+<script src="nav.js" defer></script>
 </body>
 </html>
