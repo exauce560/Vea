@@ -1148,7 +1148,18 @@ function creerCartePub(p) {
   el.onclick = (e) => {
     e.preventDefault();
     const aller = () => { window.location.href = el.href; };
-    Promise.race([compterPub(p.id, "clics"), new Promise((r) => setTimeout(r, 500))]).then(aller);
+    const uid = moi?.uid || currentUser?.uid;
+    if (!uid) return aller();
+    const cle = `vea_clic_pubs_${p.id}_${uid}`;
+    const compterClic = async () => {
+      if (localStorage.getItem(cle)) return;
+      try {
+        await setDoc(doc(db, "pubs", p.id, "clicsPar", uid), { createdAt: serverTimestamp() });
+        await updateDoc(doc(db, "pubs", p.id), { clics: increment(1) });
+        localStorage.setItem(cle, "1");
+      } catch (_) {}
+    };
+    Promise.race([compterClic(), new Promise((r) => setTimeout(r, 500))]).then(aller);
   };
   pubObserver.observe(el);
   return el;
