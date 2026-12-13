@@ -19,8 +19,8 @@
     --accent:#0284c7;
     --accent-soft:rgba(2,132,199,.1);
     --like-color:#ef4444;
-    --like-soft:rgba(239,68,68,.12);
-    --shadow:0 8px 24px rgba(15,23,42,.06);
+    --like-soft:rgba(239,68,68,.16);
+    --wa-color:#22c55e;
   }
   [data-theme="dark"] {
     --bg-color:#0f172a;
@@ -31,8 +31,8 @@
     --accent:#38bdf8;
     --accent-soft:rgba(56,189,248,.14);
     --like-color:#f87171;
-    --like-soft:rgba(248,113,113,.16);
-    --shadow:0 8px 24px rgba(0,0,0,.28);
+    --like-soft:rgba(248,113,113,.2);
+    --wa-color:#4ade80;
   }
   * {
     box-sizing:border-box;
@@ -117,7 +117,7 @@
     color:#fff;
     font-weight:800;
     font-size:1.25rem;
-    border:3px solid var(--bg-color);
+    border:2px solid rgba(255,255,255,.85);
   }
   .avatar img { width:100%; height:100%; object-fit:cover; }
   .legende {
@@ -145,7 +145,7 @@
   }
   .moi { position:relative; flex:0 0 74px; }
 
-  /* Idée 1 : Barre de filtres rapides par genre */
+  /* Filtres rapides par genre */
   .filtres-genres {
     display:flex;
     gap:8px;
@@ -164,7 +164,6 @@
     padding:6px 12px;
     border-radius:999px;
     cursor:pointer;
-    transition:all .18s ease;
   }
   .filtre-chip.active {
     background:var(--accent);
@@ -172,182 +171,216 @@
     color:#ffffff;
   }
 
-  /* Fil : affichage produit story revu */
+  /* Carte Story : photo plein espace + éléments superposés */
   .post {
-    background:var(--card);
-    border:1px solid var(--border-color);
-    border-radius:20px;
+    position:relative;
     margin:12px;
+    border-radius:22px;
     overflow:hidden;
-    box-shadow:var(--shadow);
+    background:#0f172a;
+    aspect-ratio:3/4;
+    box-shadow:0 12px 28px rgba(15,23,42,.18);
     scroll-margin-top:12px;
   }
-  .entete {
-    display:flex;
-    align-items:center;
-    gap:10px;
-    padding:11px 14px;
-  }
-  .entete .avatar { width:40px; height:40px; flex:0 0 40px; border:0; font-size:.98rem; }
-  .qui { flex:1; min-width:0; }
-  .qui-ligne { display:flex; align-items:center; gap:6px; }
-  .qui strong {
-    font-size:.92rem;
-    font-weight:800;
-    overflow:hidden;
-    white-space:nowrap;
-    text-overflow:ellipsis;
-  }
-  .tag-relation {
-    font-size:.62rem;
-    font-weight:800;
-    padding:2px 7px;
-    border-radius:999px;
-    background:var(--accent-soft);
-    color:var(--accent);
-    white-space:nowrap;
-  }
-  .temps { font-size:.72rem; color:var(--text-muted); }
-  .retirer {
-    border:1px solid rgba(239,68,68,.35);
-    border-radius:10px;
-    padding:6px 10px;
-    min-height:34px;
-    background:rgba(239,68,68,.08);
-    color:#ef4444;
-    font-size:.72rem;
-    font-weight:700;
-    cursor:pointer;
-  }
-
-  .media-cadre {
-    position:relative;
-    background:var(--border-color);
-    margin:0 10px;
-    border-radius:16px;
-    overflow:hidden;
-  }
-  .photo {
+  .photo-plein {
+    position:absolute;
+    inset:0;
     display:block;
-    aspect-ratio:4/5;
     width:100%;
+    height:100%;
   }
-  .photo img {
+  .photo-plein img {
     width:100%;
     height:100%;
     object-fit:cover;
     display:block;
   }
-  .prix-flottant {
+  .degrade-haut {
     position:absolute;
-    right:10px;
-    bottom:10px;
-    background:rgba(15,23,42,.82);
-    color:#ffffff;
-    font-weight:800;
-    font-size:.95rem;
-    padding:6px 12px;
-    border-radius:12px;
+    top:0;
+    left:0;
+    right:0;
+    height:104px;
+    background:linear-gradient(180deg,rgba(2,6,23,.78) 0%,rgba(2,6,23,0) 100%);
     pointer-events:none;
+    z-index:2;
+  }
+  .degrade-bas {
+    position:absolute;
+    bottom:0;
+    left:0;
+    right:0;
+    height:185px;
+    background:linear-gradient(0deg,rgba(2,6,23,.88) 0%,rgba(2,6,23,.45) 55%,rgba(2,6,23,0) 100%);
+    pointer-events:none;
+    z-index:2;
   }
 
-  .jauge { height:4px; background:var(--border-color); margin-top:10px; }
-  .jauge i { display:block; height:100%; background:linear-gradient(90deg,#0284c7,#f59e0b); }
-
-  .infos {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    padding:12px 14px 10px;
-    text-decoration:none;
-    color:inherit;
-  }
-  .infos-texte { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
-  .genre {
-    display:inline-block;
-    align-self:flex-start;
-    font-size:.66rem;
-    font-weight:800;
-    text-transform:uppercase;
-    letter-spacing:.04em;
-    color:var(--accent);
-    background:var(--accent-soft);
-    padding:3px 9px;
-    border-radius:999px;
-  }
-  .nom {
-    font-size:1rem;
-    font-weight:800;
-    line-height:1.3;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-  }
-  .btn-voir {
-    font-size:.78rem;
-    font-weight:800;
-    color:#fff;
-    background:var(--accent);
-    padding:8px 12px;
-    border-radius:12px;
-    white-space:nowrap;
-  }
-
-  /* Barre d'actions : Like + Vues (uniquement propriétaire) + Partager */
-  .barre-actions {
+  /* En-tête superposé (clic sur profil/nom -> page boutique) */
+  .superpose-haut {
+    position:absolute;
+    top:12px;
+    left:12px;
+    right:12px;
     display:flex;
     align-items:center;
     justify-content:space-between;
     gap:8px;
-    padding:8px 14px 13px;
-    border-top:1px solid var(--border-color);
+    z-index:4;
   }
-  .actions-gauche { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .btn-action {
+  .lien-boutique {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    text-decoration:none;
+    color:#ffffff;
+    min-width:0;
+  }
+  .lien-boutique .avatar {
+    width:40px;
+    height:40px;
+    flex:0 0 40px;
+    font-size:.95rem;
+  }
+  .boutique-meta { min-width:0; }
+  .boutique-nom {
+    display:block;
+    font-size:.92rem;
+    font-weight:800;
+    text-shadow:0 1px 4px rgba(0,0,0,.6);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .boutique-temps {
+    display:block;
+    font-size:.7rem;
+    color:rgba(255,255,255,.82);
+    text-shadow:0 1px 3px rgba(0,0,0,.6);
+  }
+  .retirer {
+    border:1px solid rgba(255,255,255,.35);
+    border-radius:10px;
+    padding:6px 10px;
+    background:rgba(239,68,68,.85);
+    color:#fff;
+    font-size:.72rem;
+    font-weight:700;
+    cursor:pointer;
+  }
+
+  /* Bloc infos + actions superposées en bas */
+  .superpose-bas {
+    position:absolute;
+    left:12px;
+    right:12px;
+    bottom:12px;
+    z-index:4;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    color:#ffffff;
+  }
+  .ligne-produit {
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:10px;
+    text-decoration:none;
+    color:#ffffff;
+  }
+  .produit-texte { min-width:0; flex:1; }
+  .produit-genre {
+    display:inline-block;
+    font-size:.64rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    background:rgba(255,255,255,.18);
+    padding:3px 8px;
+    border-radius:999px;
+    margin-bottom:4px;
+  }
+  .produit-nom {
+    font-size:1.02rem;
+    font-weight:800;
+    line-height:1.25;
+    text-shadow:0 1px 4px rgba(0,0,0,.65);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .produit-prix {
+    background:#0284c7;
+    color:#ffffff;
+    font-weight:800;
+    font-size:.98rem;
+    padding:6px 12px;
+    border-radius:12px;
+    white-space:nowrap;
+    box-shadow:0 4px 12px rgba(0,0,0,.3);
+  }
+
+  .barre-superposee {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .groupe-gauche { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .btn-overlay {
     display:inline-flex;
     align-items:center;
     gap:6px;
-    border:1px solid var(--border-color);
-    background:var(--bg-color);
-    color:var(--text-color);
+    border:1px solid rgba(255,255,255,.28);
+    background:rgba(15,23,42,.65);
+    color:#ffffff;
     font-size:.78rem;
     font-weight:700;
     padding:7px 11px;
     border-radius:12px;
     cursor:pointer;
-    transition:all .15s ease;
+    text-decoration:none;
   }
-  .btn-action svg { width:16px; height:16px; flex:0 0 16px; }
+  .btn-overlay svg { width:16px; height:16px; flex:0 0 16px; }
   .btn-like.liked {
-    color:var(--like-color);
-    border-color:rgba(239,68,68,.35);
-    background:var(--like-soft);
+    background:rgba(239,68,68,.9);
+    border-color:rgba(254,202,202,.6);
+    color:#ffffff;
   }
   .btn-like.liked svg { fill:currentColor; stroke:currentColor; }
-  .badge-vues {
-    display:inline-flex;
-    align-items:center;
-    gap:5px;
-    font-size:.76rem;
-    font-weight:700;
-    color:var(--text-muted);
-    background:var(--bg-color);
-    border:1px solid var(--border-color);
-    padding:7px 11px;
-    border-radius:12px;
+  .btn-whatsapp {
+    background:rgba(22,163,74,.92);
+    border-color:rgba(187,247,208,.55);
+    color:#ffffff;
+    font-weight:800;
   }
-  .badge-vues svg { width:15px; height:15px; }
+  .wa-num {
+    font-size:.72rem;
+    opacity:.92;
+  }
+
+  .jauge {
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:0;
+    height:4px;
+    background:rgba(255,255,255,.22);
+    z-index:5;
+  }
+  .jauge i { display:block; height:100%; background:linear-gradient(90deg,#38bdf8,#f59e0b); }
 
   .vide { color:var(--text-muted); font-size:.88rem; text-align:center; padding:44px 16px; }
 
-  /* Carte Publicité dans le fil Story (style distinct de l'Accueil) */
+  /* Carte Publicité dans le fil Story */
   .story-pub {
     margin:14px 12px 18px;
     border-radius:20px;
     background:var(--card);
-    border:1.5px dashed rgba(245,158,11,.55);
-    box-shadow:var(--shadow);
+    border:1.5px solid rgba(245,158,11,.55);
+    box-shadow:0 8px 24px rgba(15,23,42,.08);
     overflow:hidden;
     cursor:pointer;
   }
@@ -356,7 +389,7 @@
     align-items:center;
     justify-content:space-between;
     padding:8px 14px;
-    background:linear-gradient(90deg,rgba(245,158,11,.15),rgba(2,132,199,.12));
+    background:linear-gradient(90deg,rgba(245,158,11,.16),rgba(2,132,199,.14));
     border-bottom:1px solid var(--border-color);
     font-size:.7rem;
     font-weight:800;
@@ -484,11 +517,8 @@
       align-items:start;
     }
     .post { margin:0; }
-    .post:hover { box-shadow:0 12px 30px rgba(15,23,42,.14); }
-    .photo { aspect-ratio:1/1; }
     .story-pub { grid-column:1/-1; margin:4px 0; }
     .vide { grid-column:1/-1; }
-    .retirer, .plus, .story-pub-btn, .btn-action { cursor:pointer; }
     .feuille { align-items:center; }
     form { border-radius:22px; }
   }
@@ -512,7 +542,6 @@
     <img id="apercu" alt="Aperçu">
     <input id="nom" data-i18n-ph="phName" placeholder="Nom de l'article" maxlength="60" required>
 
-    <!-- Menu déroulant des genres aligné sur add-product.html -->
     <select id="type" required>
       <option value="" disabled selected data-i18n="selectType">Choisir le genre</option>
       <option value="Habits" data-i18n="optHabits">Habits</option>
@@ -591,14 +620,11 @@
       confirmRemove: "Retirer cette vitrine ?",
       sponsored: "Sponsorisé",
       defaultShop: "Boutique",
-      myShopBadge: "Ma boutique",
-      followedBadge: "Suivi",
-      seeProduct: "Voir",
       likeLabel: "J'aime",
       viewsLabel: (n) => `${n} vue${n > 1 ? "s" : ""}`,
+      whatsappLabel: "WhatsApp",
       allGenres: "Tous",
-      copied: "Lien copié !",
-      remaining: (h, m) => `Disparaît dans ${h > 0 ? h + " h " : ""}${m} min`
+      remaining: (h, m) => `Reste ${h > 0 ? h + " h " : ""}${m} min`
     },
     en: {
       pageTitle: "12h Showcases - Vea Market",
@@ -623,14 +649,11 @@
       confirmRemove: "Remove this showcase item?",
       sponsored: "Sponsored",
       defaultShop: "Shop",
-      myShopBadge: "My shop",
-      followedBadge: "Following",
-      seeProduct: "View",
       likeLabel: "Like",
       viewsLabel: (n) => `${n} view${n > 1 ? "s" : ""}`,
+      whatsappLabel: "WhatsApp",
       allGenres: "All",
-      copied: "Link copied!",
-      remaining: (h, m) => `Expires in ${h > 0 ? h + "h " : ""}${m}m`
+      remaining: (h, m) => `${h > 0 ? h + "h " : ""}${m}m left`
     },
     ln: {
       pageTitle: "Biloko ya 12h - Vea Market",
@@ -655,14 +678,11 @@
       confirmRemove: "Olingi kolongola eloko oyo?",
       sponsored: "Sponsorisé",
       defaultShop: "Boutique",
-      myShopBadge: "Boutique na ngai",
-      followedBadge: "Olandaka",
-      seeProduct: "Tala",
       likeLabel: "Nalingi",
       viewsLabel: (n) => `${n} botali`,
+      whatsappLabel: "WhatsApp",
       allGenres: "Nionso",
-      copied: "Lien ekopi!",
-      remaining: (h, m) => `Ekobima na ${h > 0 ? h + "h " : ""}${m}min`
+      remaining: (h, m) => `Etikali ${h > 0 ? h + "h " : ""}${m}min`
     },
     sw: {
       pageTitle: "Maonyesho 12h - Vea Market",
@@ -687,14 +707,11 @@
       confirmRemove: "Kuondoa bidhaa hii?",
       sponsored: "Imedhaminiwa",
       defaultShop: "Duka",
-      myShopBadge: "Duka langu",
-      followedBadge: "Unafuata",
-      seeProduct: "Angalia",
       likeLabel: "Pendwa",
       viewsLabel: (n) => `${n} mtazamo${n > 1 ? "s" : ""}`,
+      whatsappLabel: "WhatsApp",
       allGenres: "Zote",
-      copied: "Kiungo kimenakiliwa!",
-      remaining: (h, m) => `Inaisha baada ya ${h > 0 ? h + "s " : ""}${m}dk`
+      remaining: (h, m) => `Imebaki ${h > 0 ? h + "s " : ""}${m}dk`
     }
   };
 
@@ -738,11 +755,14 @@
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
 
-  // Le nom de la boutique provient de shopName dans Firebase
+  // Le nom de la boutique est lu dans shopName
   const lireShopName = (data, fallback = "") => {
     const raw = (data && data.shopName) || fallback || "";
     return String(raw).trim() || dict().defaultShop;
   };
+
+  const nettoyerWhatsapp = (num) => String(num || "").replace(/[^\d]/g, "");
+  const lienBoutiqueUrl = (shopName) => `visit-visit-v.html?shop=${encodeURIComponent(shopName)}`;
 
   let moi = null, profil = {}, colVendeur = null, stories = [];
   let genreActif = "__ALL__";
@@ -802,6 +822,10 @@
 
   const infosVendeur = (id) => (id === moi.uid ? profil : vendeurs.get(id)) || {};
   const nomDeBoutiqueStory = (s) => lireShopName(infosVendeur(s.vendeurId), s.shopName);
+  const whatsappStory = (s) => {
+    const v = infosVendeur(s.vendeurId);
+    return String(v.whatsapp || s.whatsapp || "").trim();
+  };
 
   function contenuAvatar(id, nom) {
     const v = infosVendeur(id);
@@ -818,14 +842,13 @@
   };
   const largeur = (fin) => Math.max(0, Math.min(100, (fin - Date.now()) / DUREE * 100));
 
-  // Comptage des vues d'une story (une fois par session/utilisateur)
   async function enregistrerVueStory(storyId, vendeurId) {
     if (!moi || !storyId || vuesEnregistrees.has(storyId)) return;
     vuesEnregistrees.add(storyId);
     const sObj = stories.find((x) => x.id === storyId);
     if (sObj) sObj.vues = (Number(sObj.vues) || 0) + 1;
     if (vendeurId === moi.uid) {
-      const el = document.querySelector(`.post[data-id="${CSS.escape(storyId)}"] .badge-vues span`);
+      const el = document.querySelector(`.post[data-id="${CSS.escape(storyId)}"] .vues-val`);
       if (el && sObj) el.textContent = dict().viewsLabel(sObj.vues);
     }
     try {
@@ -847,108 +870,121 @@
     });
   }, { threshold: 0.55 });
 
-  function post(s, suivis) {
+  function post(s) {
     const fin = s.expiresAt.toMillis();
-    const lien = `article.html?story=${encodeURIComponent(s.id)}`;
-    const image = String(s.image || "").replace("/upload/", "/upload/f_auto,q_auto,w_800/");
+    const lienProduit = `article.html?story=${encodeURIComponent(s.id)}`;
+    const image = String(s.image || "").replace("/upload/", "/upload/f_auto,q_auto,w_900/");
     const boutique = nomDeBoutiqueStory(s);
+    const lienBoutique = lienBoutiqueUrl(boutique);
     const estProprietaire = s.vendeurId === moi.uid;
-    const estSuivi = !estProprietaire && suivis.includes(s.vendeurId);
 
     const likedBy = Array.isArray(s.likedBy) ? s.likedBy : [];
     const aLike = likedBy.includes(moi.uid);
     const nbLikes = Math.max(Number(s.likes) || 0, likedBy.length);
     const nbVues = Number(s.vues) || 0;
 
-    const badgeRelation = estProprietaire
-      ? `<span class="tag-relation">${esc(dict().myShopBadge)}</span>`
-      : (estSuivi ? `<span class="tag-relation">${esc(dict().followedBadge)}</span>` : "");
+    const waRaw = whatsappStory(s);
+    const waDigits = nettoyerWhatsapp(waRaw);
+    const waHref = waDigits
+      ? `https://wa.me/${waDigits}?text=${encodeURIComponent(`Bonjour ${boutique}, je vous contacte pour : ${s.nom || "votre story"}`)}`
+      : "";
 
-    // Nombre de vues visible uniquement si c'est la story de l'utilisateur connecté
+    // Vues visibles uniquement si c'est la story de l'utilisateur connecté
     const vuesHtml = estProprietaire
-      ? `<span class="badge-vues" title="${esc(dict().viewsLabel(nbVues))}">
+      ? `<span class="btn-overlay" title="${esc(dict().viewsLabel(nbVues))}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
             <circle cx="12" cy="12" r="3"></circle>
           </svg>
-          <span>${esc(dict().viewsLabel(nbVues))}</span>
+          <span class="vues-val">${esc(dict().viewsLabel(nbVues))}</span>
         </span>`
       : "";
 
-    return `<article class="post" id="s-${esc(s.id)}" data-id="${esc(s.id)}" data-vendeur-id="${esc(s.vendeurId)}" data-fin="${fin}">
-      <div class="entete">
-        ${avatar(s.vendeurId, boutique)}
-        <div class="qui">
-          <div class="qui-ligne">
-            <strong>${esc(boutique)}</strong>
-            ${badgeRelation}
-          </div>
-          <span class="temps">${esc(tempsRestant(fin))}</span>
-        </div>
-        ${estProprietaire ? `<button class="retirer" data-id="${esc(s.id)}">${esc(dict().remove)}</button>` : ""}
-      </div>
-      <div class="media-cadre">
-        <a class="photo" href="${lien}">
-          <img src="${esc(image)}" alt="${esc(s.nom)}" loading="lazy" decoding="async">
-        </a>
-        <span class="prix-flottant">${esc(s.prix)} ${esc(s.devise)}</span>
-      </div>
-      <div class="jauge"><i style="width:${largeur(fin)}%"></i></div>
-      <a class="infos" href="${lien}">
-        <div class="infos-texte">
-          <span class="genre">${esc(s.type)}</span>
-          <div class="nom">${esc(s.nom)}</div>
-        </div>
-        <span class="btn-voir">${esc(dict().seeProduct)}</span>
-      </a>
-      <div class="barre-actions">
-        <div class="actions-gauche">
-          <button type="button" class="btn-action btn-like ${aLike ? "liked" : ""}" data-like-id="${esc(s.id)}" aria-pressed="${aLike}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-            </svg>
-            <span>${esc(dict().likeLabel)}</span>
-            <strong class="like-count">${nbLikes}</strong>
-          </button>
-          ${vuesHtml}
-        </div>
-        <button type="button" class="btn-action btn-partager" data-share-id="${esc(s.id)}" aria-label="Partager">
+    const waHtml = waHref
+      ? `<a class="btn-overlay btn-whatsapp" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="18" cy="5" r="3"></circle>
-            <circle cx="6" cy="12" r="3"></circle>
-            <circle cx="18" cy="19" r="3"></circle>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
           </svg>
-        </button>
+          <span>${esc(dict().whatsappLabel)}</span>
+          <span class="wa-num">${esc(waRaw)}</span>
+        </a>`
+      : "";
+
+    return `<article class="post" id="s-${esc(s.id)}" data-id="${esc(s.id)}" data-vendeur-id="${esc(s.vendeurId)}" data-fin="${fin}">
+      <a class="photo-plein" href="${lienProduit}">
+        <img src="${esc(image)}" alt="${esc(s.nom)}" loading="lazy" decoding="async">
+      </a>
+      <div class="degrade-haut"></div>
+      <div class="degrade-bas"></div>
+
+      <div class="superpose-haut">
+        <a class="lien-boutique" href="${esc(lienBoutique)}">
+          ${avatar(s.vendeurId, boutique)}
+          <div class="boutique-meta">
+            <span class="boutique-nom">${esc(boutique)}</span>
+            <span class="boutique-temps">${esc(tempsRestant(fin))}</span>
+          </div>
+        </a>
+        ${estProprietaire ? `<button type="button" class="retirer" data-id="${esc(s.id)}">${esc(dict().remove)}</button>` : ""}
       </div>
+
+      <div class="superpose-bas">
+        <a class="ligne-produit" href="${lienProduit}">
+          <div class="produit-texte">
+            <span class="produit-genre">${esc(s.type)}</span>
+            <div class="produit-nom">${esc(s.nom)}</div>
+          </div>
+          <span class="produit-prix">${esc(s.prix)} ${esc(s.devise)}</span>
+        </a>
+
+        <div class="barre-superposee">
+          <div class="groupe-gauche">
+            <button type="button" class="btn-overlay btn-like ${aLike ? "liked" : ""}" data-like-id="${esc(s.id)}" aria-pressed="${aLike}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+              <span>${esc(dict().likeLabel)}</span>
+              <strong class="like-count">${nbLikes}</strong>
+            </button>
+            ${vuesHtml}
+          </div>
+          ${waHtml}
+        </div>
+      </div>
+
+      <div class="jauge"><i style="width:${largeur(fin)}%"></i></div>
     </article>`;
   }
 
   // ---- Publicités (référence acceuil_2.html, affichage propre au fil story) ----
-  const PUB_PREMIERE = 4;
-  const PUB_ENSUITE = 8;
+  const PUB_PREMIERE = 3;
+  const PUB_ENSUITE = 6;
   const PUB_POIDS = { ville: 3, province: 2, pays: 1 };
   let pubsActives = [], roueIdx = 0;
   const pubsVues = new Set();
 
   const normGeo = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-  const msDe = (v) => !v ? 0 : (v.toDate ? v.toDate().getTime() : new Date(v).getTime());
+  const msDe = (v) => {
+    if (!v) return null;
+    if (typeof v === "number") return v;
+    if (typeof v === "string") return new Date(v).getTime();
+    if (v.toDate) return v.toDate().getTime();
+    if (typeof v.seconds === "number") return v.seconds * 1000;
+    return null;
+  };
   const optImg = (u) => typeof u === "string" && u.includes("res.cloudinary.com") && !u.includes("/upload/f_auto")
-    ? u.replace("/upload/", "/upload/f_auto,q_auto,w_800/") : u;
+    ? u.replace("/upload/", "/upload/f_auto,q_auto,w_900/") : u;
 
   try {
     const c = JSON.parse(localStorage.getItem("vea_pubs_cache") || "null");
-    if (c && Array.isArray(c.items)) pubsActives = c.items;
+    if (c && Array.isArray(c.items) && c.items.length) pubsActives = c.items;
   } catch (_) {}
 
   async function chargerPubs() {
     try {
-      const c = JSON.parse(localStorage.getItem("vea_pubs_cache") || "null");
-      if (c && Date.now() - c.t < 10 * 60 * 1000) { dessiner(); return; }
       const snap = await getDocs(query(collection(db, "pubs"), where("statut", "==", "active"), limit(100)));
       pubsActives = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      localStorage.setItem("vea_pubs_cache", JSON.stringify({ t: Date.now(), items: pubsActives }));
+      try { localStorage.setItem("vea_pubs_cache", JSON.stringify({ t: Date.now(), items: pubsActives })); } catch (_) {}
       dessiner();
     } catch (e) { console.error("pubs :", e); }
   }
@@ -972,14 +1008,24 @@
     const pa = normGeo(addr.country || profil.country || profil.pays);
     const ok = [];
     for (const p of pubsActives) {
-      if (msDe(p.startAt) > now || msDe(p.endAt) <= now) continue;
+      const debut = msDe(p.startAt);
+      const fin = msDe(p.endAt);
+      if (debut !== null && debut > now) continue;
+      if (fin !== null && fin <= now) continue;
       const a = p.audience || {};
       const ap = normGeo(a.pays || a.paysKey);
-      if (ap && pa && ap !== pa) continue;
-      const vise = a.type === "ville" ? !!v && normGeo(a.villeKey || a.ville) === v
-        : a.type === "province" ? !!pr && normGeo(a.provinceKey || a.province) === pr
-        : a.type === "pays" ? !!ap && ap === pa : true;
-      if (vise) ok.push({ p, w: PUB_POIDS[a.type] || 1 });
+      let poids = 1;
+      if (a.type === "ville") {
+        if (v && normGeo(a.villeKey || a.ville) === v) poids = PUB_POIDS.ville;
+        else if (ap && pa && ap !== pa) continue;
+      } else if (a.type === "province") {
+        if (pr && normGeo(a.provinceKey || a.province) === pr) poids = PUB_POIDS.province;
+        else if (ap && pa && ap !== pa) continue;
+      } else if (a.type === "pays") {
+        if (ap && pa && ap === pa) poids = PUB_POIDS.pays;
+        else if (ap && pa && ap !== pa) continue;
+      }
+      ok.push({ p, w: poids });
     }
     ok.sort((x, y) => y.w - x.w);
     const roue = [];
@@ -1004,7 +1050,7 @@
   }, { threshold: 0.6 });
 
   function creerCartePub(p) {
-    const imgs = (Array.isArray(p.images) ? p.images : (p.image ? [p.image] : [])).slice(0, 8);
+    const imgs = (Array.isArray(p.images) ? p.images : (p.image ? [p.image] : [])).slice(0, 10);
     const el = document.createElement("aside");
     el.className = "story-pub";
     el.dataset.pubId = p.id;
@@ -1071,17 +1117,17 @@
     let html = "";
     if (colVendeur) {
       html += `<div class="moi">
-        <button class="rond" data-aller="${mienne ? esc(mienne.id) : ""}">
+        <button type="button" class="rond" data-aller="${mienne ? esc(mienne.id) : ""}">
           <span class="anneau ${mienne ? "actif" : ""}">${avatar(moi.uid, nomMoi)}</span>
           <span class="legende">${esc(nomMoi)}</span>
         </button>
-        <button class="plus" aria-label="Ajouter un produit">+</button>
+        <button type="button" class="plus" aria-label="Ajouter un produit">+</button>
       </div>`;
     }
     boutiques.forEach((s, id) => {
       if (id === moi.uid) return;
       const nomB = nomDeBoutiqueStory(s);
-      html += `<button class="rond" data-aller="${esc(s.id)}">
+      html += `<button type="button" class="rond" data-aller="${esc(s.id)}">
         <span class="anneau actif">${avatar(id, nomB)}</span>
         <span class="legende">${esc(nomB)}</span>
       </button>`;
@@ -1099,8 +1145,13 @@
     fil.innerHTML = "";
     roueIdx = 0;
 
+    const pubPremiere = prochainePub();
     if (!aAfficher.length) {
-      fil.innerHTML = `<p class="vide">${esc(dict().empty)}</p>`;
+      if (pubPremiere) fil.appendChild(creerCartePub(pubPremiere));
+      const msg = document.createElement("p");
+      msg.className = "vide";
+      msg.textContent = dict().empty;
+      fil.appendChild(msg);
       return;
     }
 
@@ -1110,7 +1161,7 @@
 
     aAfficher.forEach((s) => {
       const wrap = document.createElement("div");
-      wrap.innerHTML = post(s, suivis);
+      wrap.innerHTML = post(s);
       const articleEl = wrap.firstElementChild;
       frag.appendChild(articleEl);
       storyObserver.observe(articleEl);
@@ -1189,21 +1240,6 @@
       } catch (err) {
         console.error("like story :", err);
       }
-      return;
-    }
-
-    const btnShare = e.target.closest(".btn-partager");
-    if (btnShare) {
-      const storyId = btnShare.dataset.shareId;
-      const url = `${location.origin}${location.pathname}?focus=${encodeURIComponent(storyId)}`;
-      try {
-        if (navigator.share) {
-          await navigator.share({ title: dict().pageTitle, url });
-        } else if (navigator.clipboard) {
-          await navigator.clipboard.writeText(url);
-          alert(dict().copied);
-        }
-      } catch (_) {}
     }
   });
 
@@ -1253,6 +1289,7 @@
       await addDoc(collection(db, "stories"), {
         vendeurId: moi.uid,
         shopName: boutique,
+        whatsapp: String(profil.whatsapp || "").trim(),
         nom: $("nom").value.trim(),
         type: $("type").value,
         prix: Number($("prix").value),
@@ -1281,8 +1318,10 @@
     document.querySelectorAll(".post").forEach((p) => {
       const fin = Number(p.dataset.fin);
       if (fin <= Date.now()) { expire = true; return; }
-      p.querySelector(".temps").textContent = tempsRestant(fin);
-      p.querySelector(".jauge i").style.width = largeur(fin) + "%";
+      const tEl = p.querySelector(".boutique-temps");
+      if (tEl) tEl.textContent = tempsRestant(fin);
+      const jEl = p.querySelector(".jauge i");
+      if (jEl) jEl.style.width = largeur(fin) + "%";
     });
     if (expire) dessiner();
   }, 60000);
