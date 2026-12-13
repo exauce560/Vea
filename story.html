@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Vitrines 12h - Vea Market</title>
+<!-- PWA iPhone -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vea Market">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0284c7">
+<style>
+  :root { --bg-color:#f8fafc; --text-color:#0f172a; --card:#fff; --text-muted:#64748b; --border-color:#e2e8f0; }
+  [data-theme="dark"] { --bg-color:#0f172a; --text-color:#f8fafc; --card:#1e293b; --text-muted:#94a3b8; --border-color:#334155; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  body { background:var(--bg-color); color:var(--text-color); padding:0 0 30px; }
+  [hidden] { display:none !important; }
+  main { max-width:520px; margin:0 auto; }
+  h1 { font-size:1.3rem; padding:14px 14px 4px; }
+
+  /* Ronds des boutiques */
+  .ronds { display:flex; gap:12px; overflow-x:auto; padding:10px 14px 12px; border-bottom:1px solid var(--border-color); scrollbar-width:none; }
+  .ronds::-webkit-scrollbar { display:none; }
+  .rond { flex:0 0 72px; border:0; background:none; color:inherit; text-align:center; cursor:pointer; position:relative; }
+  .anneau { display:block; width:72px; height:72px; border-radius:50%; padding:3px; background:var(--border-color); }
+  .anneau.actif { background:conic-gradient(#f59e0b,#ef4444,#0284c7,#f59e0b); }
+  .avatar { display:flex; align-items:center; justify-content:center; width:100%; height:100%; border-radius:50%; overflow:hidden;
+    background:#0284c7; color:#fff; font-weight:800; font-size:1.3rem; border:3px solid var(--bg-color); }
+  .avatar img { width:100%; height:100%; object-fit:cover; }
+  .legende { display:block; font-size:.68rem; margin-top:5px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .plus { position:absolute; right:-2px; top:48px; width:26px; height:26px; border-radius:50%; border:3px solid var(--bg-color);
+    background:#0284c7; color:#fff; font-size:1.1rem; line-height:1; cursor:pointer; }
+  .moi { position:relative; flex:0 0 72px; }
+
+  /* Fil : un produit par ligne */
+  .post { background:var(--card); border-bottom:8px solid var(--bg-color); scroll-margin-top:8px; }
+  .entete { display:flex; align-items:center; gap:10px; padding:10px 12px; }
+  .entete .avatar { width:38px; height:38px; flex:0 0 38px; border:0; font-size:.95rem; }
+  .qui { flex:1; min-width:0; }
+  .qui strong { display:block; font-size:.88rem; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .temps { font-size:.72rem; color:var(--text-muted); }
+  .retirer { border:1px solid var(--border-color); border-radius:10px; padding:6px 10px; background:none; color:#ef4444; font-size:.72rem; font-weight:700; }
+  .photo { display:block; aspect-ratio:4/5; background:var(--border-color); }
+  .photo img { width:100%; height:100%; object-fit:cover; display:block; }
+  .jauge { height:3px; background:var(--border-color); }
+  .jauge i { display:block; height:100%; background:#f59e0b; }
+  .infos { display:flex; align-items:center; gap:10px; padding:10px 12px 14px; text-decoration:none; color:inherit; }
+  .infos div { flex:1; min-width:0; }
+  .genre { font-size:.68rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); }
+  .nom { font-size:.95rem; }
+  .prix { font-weight:800; font-size:1.15rem; color:#0284c7; white-space:nowrap; }
+  .vide { color:var(--text-muted); font-size:.85rem; text-align:center; padding:40px 16px; }
+
+  .feuille { position:fixed; inset:0; background:rgba(2,6,23,.65); z-index:2000; display:none; align-items:flex-end; justify-content:center; }
+  .feuille.ouverte { display:flex; }
+  form { background:var(--card); width:100%; max-width:480px; max-height:92vh; overflow:auto; border-radius:22px 22px 0 0;
+    padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px)); display:flex; flex-direction:column; gap:10px; }
+  input, select, form button { font-size:.95rem; padding:12px; border-radius:12px; border:1px solid var(--border-color);
+    background:var(--bg-color); color:var(--text-color); width:100%; }
+  .ligne { display:flex; gap:8px; }
+  .ligne select { width:100px; }
+  #apercu { display:none; width:100%; max-height:240px; object-fit:contain; border-radius:12px; }
+  #publier { background:#0284c7; color:#fff; border:0; font-weight:800; }
+  #publier:disabled { opacity:.6; }
+  #message { font-size:.82rem; color:#ef4444; min-height:1em; }
+
+  /* ===== iPhone / petits écrans : encoches et doigts ===== */
+  body { -webkit-text-size-adjust:100%; }
+  h1 { padding-top:calc(14px + env(safe-area-inset-top,0px)); padding-left:calc(14px + env(safe-area-inset-left,0px)); }
+  input, select, form button { font-size:16px; }  /* évite le zoom automatique d'iOS */
+  input, select { -webkit-appearance:none; appearance:none; }
+  input[type=file] { -webkit-appearance:auto; appearance:auto; }
+  .feuille { overscroll-behavior:contain; }
+  .ronds { -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; }
+  .retirer { min-height:36px; }
+
+  /* ===== PC / grands écrans ===== */
+  @media (min-width:1000px) {
+    main { max-width:1180px; padding:0 24px 40px; }
+    h1 { font-size:1.7rem; padding:28px 0 8px; }
+    .ronds { gap:20px; padding:12px 0 18px; scrollbar-width:thin; }
+    #fil { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; padding-top:22px; align-items:start; }
+    .post { border:1px solid var(--border-color); border-radius:18px; overflow:hidden; transition:box-shadow .2s; }
+    .post:hover { box-shadow:0 10px 28px rgba(15,23,42,.14); }
+    .photo { aspect-ratio:1/1; }
+    .vide { grid-column:1/-1; }
+    .retirer, .plus { cursor:pointer; }
+    .feuille { align-items:center; }
+    form { border-radius:22px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Vitrines</h1>
+  <div class="ronds" id="ronds"></div>
+  <div id="fil"><p class="vide">Chargement...</p></div>
+</main>
+
+<div class="feuille" id="feuille">
+  <form id="formulaire">
+    <strong>Nouvelle vitrine (12 h)</strong>
+    <input type="file" id="fichier" accept="image/*" required>
+    <img id="apercu" alt="Aperçu">
+    <input id="nom" placeholder="Nom de l'article" maxlength="60" required>
+    <input id="type" placeholder="Genre (chaussures, téléphone...)" maxlength="30" required>
+    <div class="ligne">
+      <input id="prix" type="number" inputmode="decimal" min="0" step="any" placeholder="Prix" required>
+      <select id="devise"><option>USD</option><option>CDF</option></select>
+    </div>
+    <div id="message" role="alert"></div>
+    <button id="publier" type="submit">Publier</button>
+    <button type="button" id="fermer">Annuler</button>
+  </form>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { initializeFirestore, collection, query, where, orderBy, limit, getDocs, getDoc, addDoc, updateDoc, doc, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  // ===== À REMPLIR / VÉRIFIER =====
+  const CLOUD_NAME = "t7p90uie";
+  const UPLOAD_PRESET = "vea-upload";
+  const CHAMP_ABONNEMENTS = "abonnements";       // champ du profil : liste des ID des vendeurs suivis
+  // ================================
+
+  const DUREE = 12 * 3600 * 1000;
+  const app = initializeApp({
+    apiKey: "AIzaSyCY5GYE-TeUEVu6rkYQcwIkELmTM-mPZEc",
+    authDomain: "v-ea-fb4c4.firebaseapp.com",
+    projectId: "v-ea-fb4c4",
+    storageBucket: "v-ea-fb4c4.firebasestorage.app",
+    messagingSenderId: "357462139035",
+    appId: "1:357462139035:web:7aa2ee50350d88a843a63e"
+  });
+  const db = initializeFirestore(app, { experimentalForceLongPolling: true });
+  const auth = getAuth(app);
+
+  document.documentElement.dataset.theme = localStorage.getItem("app_theme") || "light";
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+  let moi = null, profil = {}, colVendeur = null, stories = [];
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) { window.location.href = "index.html"; return; }
+    moi = user;
+    try {
+      for (const col of ["vendeurs", "vendeurs_clients", "acheteurs"]) {
+        const s = await getDoc(doc(db, col, user.uid));
+        if (!s.exists()) continue;
+        profil = s.data();
+        if (col !== "acheteurs") colVendeur = col;
+        break;
+      }
+    } catch (e) { console.error("profil :", e); }
+    charger();
+  });
+
+  const nomBoutique = () => profil.shopName || profil.displayName || profil.nom || "Ma boutique";
+
+  async function charger() {
+    try {
+      const snap = await getDocs(query(collection(db, "stories"),
+        where("expiresAt", ">", Timestamp.now()), orderBy("expiresAt", "desc"), limit(150)));
+      stories = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      dessiner();
+      chargerPhotos();
+    } catch (e) {
+      console.error(e);
+      if (!stories.length) $("fil").innerHTML = '<p class="vide">Impossible de charger les vitrines. Vérifiez la connexion.</p>';
+    }
+  }
+
+  // Photo et nom de chaque vendeur : lus une seule fois
+  const vendeurs = new Map();
+  async function chargerPhotos() {
+    const ids = [...new Set(stories.map((s) => s.vendeurId))].filter((id) => !vendeurs.has(id) && id !== moi.uid);
+    await Promise.all(ids.map(async (id) => {
+      try {
+        for (const col of ["vendeurs", "vendeurs_clients"]) {
+          const s = await getDoc(doc(db, col, id));
+          if (s.exists()) { vendeurs.set(id, s.data()); break; }
+        }
+      } catch (e) { console.error("vendeur :", e); }
+    }));
+    if (ids.length) poserPhotos();
+  }
+
+  const infosVendeur = (id) => (id === moi.uid ? profil : vendeurs.get(id)) || {};
+
+  function contenuAvatar(id, nom) {
+    const v = infosVendeur(id), src = v.photoUrl || v.photo;
+    return src ? `<img src="${esc(src)}" alt="">` : esc((nom || "?").charAt(0).toUpperCase());
+  }
+  const avatar = (id, nom) => `<span class="avatar" data-v="${esc(id)}" data-n="${esc(nom)}">${contenuAvatar(id, nom)}</span>`;
+  // On remplace seulement les photos, sans reconstruire la page (le scroll ne bouge pas)
+  const poserPhotos = () => document.querySelectorAll(".avatar[data-v]").forEach((a) => a.innerHTML = contenuAvatar(a.dataset.v, a.dataset.n));
+
+  const tempsRestant = (fin) => {
+    const reste = Math.max(0, fin - Date.now()), h = Math.floor(reste / 3600000), m = Math.floor(reste / 60000) % 60;
+    return `Disparaît dans ${h > 0 ? h + " h " : ""}${m} min`;
+  };
+  const largeur = (fin) => Math.max(0, Math.min(100, (fin - Date.now()) / DUREE * 100));
+
+  function post(s) {
+    const fin = s.expiresAt.toMillis();
+    const lien = `article.html?story=${encodeURIComponent(s.id)}`;
+    const image = String(s.image || "").replace("/upload/", "/upload/f_auto,q_auto,w_800/");
+    return `<article class="post" id="s-${esc(s.id)}" data-fin="${fin}">
+      <div class="entete">${avatar(s.vendeurId, s.shopName)}
+        <div class="qui"><strong>${esc(s.shopName)}</strong><span class="temps">${tempsRestant(fin)}</span></div>
+        ${s.vendeurId === moi.uid ? `<button class="retirer" data-id="${esc(s.id)}">Retirer</button>` : ""}
+      </div>
+      <a class="photo" href="${lien}"><img src="${esc(image)}" alt="${esc(s.nom)}" loading="lazy" decoding="async"></a>
+      <div class="jauge"><i style="width:${largeur(fin)}%"></i></div>
+      <a class="infos" href="${lien}">
+        <div><span class="genre">${esc(s.type)}</span><div class="nom">${esc(s.nom)}</div></div>
+        <span class="prix">${esc(s.prix)} ${esc(s.devise)}</span>
+      </a></article>`;
+  }
+
+  function dessiner() {
+    const suivis = Array.isArray(profil[CHAMP_ABONNEMENTS]) ? profil[CHAMP_ABONNEMENTS] : [];
+    const rang = (s) => s.vendeurId === moi.uid ? 0 : suivis.includes(s.vendeurId) ? 1 : 2;
+    const actives = stories.filter((s) => s.expiresAt.toMillis() > Date.now()).sort((a, b) => rang(a) - rang(b));
+
+    // Un rond par boutique, qui mène à son premier produit
+    const boutiques = new Map();
+    actives.forEach((s) => { if (!boutiques.has(s.vendeurId)) boutiques.set(s.vendeurId, s); });
+    const mienne = boutiques.get(moi.uid);
+    let html = "";
+    if (colVendeur) {
+      html += `<div class="moi"><button class="rond" data-aller="${mienne ? esc(mienne.id) : ""}">
+        <span class="anneau ${mienne ? "actif" : ""}">${avatar(moi.uid, nomBoutique())}</span>
+        <span class="legende">Ma boutique</span></button>
+        <button class="plus" aria-label="Ajouter un produit">+</button></div>`;
+    }
+    boutiques.forEach((s, id) => {
+      if (id === moi.uid) return;
+      html += `<button class="rond" data-aller="${esc(s.id)}">
+        <span class="anneau actif">${avatar(id, s.shopName)}</span>
+        <span class="legende">${esc(s.shopName)}</span></button>`;
+    });
+    $("ronds").innerHTML = html;
+    $("ronds").hidden = !html;
+    $("fil").innerHTML = actives.map(post).join("") || '<p class="vide">Aucun produit en vitrine pour le moment.</p>';
+  }
+
+  $("ronds").addEventListener("click", (e) => {
+    if (e.target.closest(".plus")) return ouvrir();
+    const r = e.target.closest(".rond");
+    if (!r) return;
+    if (r.dataset.aller) $("s-" + r.dataset.aller)?.scrollIntoView({ behavior: "smooth" });
+    else ouvrir();
+  });
+
+  // Retirer : on avance l'expiration, le Worker efface ensuite le document et la photo
+  $("fil").addEventListener("click", async (e) => {
+    const b = e.target.closest(".retirer");
+    if (!b) return;
+    e.preventDefault();
+    if (!confirm("Retirer cette vitrine ?")) return;
+    try {
+      await updateDoc(doc(db, "stories", b.dataset.id), { expiresAt: Timestamp.now() });
+      stories = stories.filter((s) => s.id !== b.dataset.id);
+      dessiner();
+    } catch (err) { alert("Suppression impossible : " + (err.code || err.message)); }
+  });
+
+  // Réduit la photo avant l'envoi (économise la connexion)
+  async function reduire(fichier) {
+    const img = await createImageBitmap(fichier, { imageOrientation: "from-image" });
+    const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return new Promise((ok, non) => c.toBlob((b) => b ? ok(b) : non(new Error("image illisible")), "image/jpeg", 0.82));
+  }
+
+  const fermer = () => { $("feuille").classList.remove("ouverte"); $("formulaire").reset(); $("apercu").style.display = "none"; $("message").textContent = ""; };
+  function ouvrir() { $("feuille").classList.add("ouverte"); }
+  $("fermer").onclick = fermer;
+  $("fichier").onchange = () => {
+    const f = $("fichier").files[0];
+    if (!f) return;
+    URL.revokeObjectURL($("apercu").src);
+    $("apercu").src = URL.createObjectURL(f);
+    $("apercu").style.display = "block";
+  };
+
+  $("formulaire").onsubmit = async (e) => {
+    e.preventDefault();
+    const bouton = $("publier");
+    bouton.disabled = true; bouton.textContent = "Envoi..."; $("message").textContent = "";
+    try {
+      const donnees = new FormData();
+      donnees.append("file", await reduire($("fichier").files[0]));
+      donnees.append("upload_preset", UPLOAD_PRESET);
+      // Le nom contient l'ID du vendeur : il ne peut effacer que ses propres photos
+      donnees.append("public_id", `stories/${moi.uid}_${Date.now()}`);
+      const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, { method: "POST", body: donnees });
+      const photo = await r.json();
+      if (!r.ok) throw new Error(photo.error?.message || "Envoi de la photo refusé");
+
+      await addDoc(collection(db, "stories"), {
+        vendeurId: moi.uid,
+        shopName: nomBoutique(),
+        nom: $("nom").value.trim(),
+        type: $("type").value.trim(),
+        prix: Number($("prix").value),
+        devise: $("devise").value,
+        image: photo.secure_url,
+        publicId: photo.public_id,
+        createdAt: serverTimestamp(),
+        expiresAt: Timestamp.fromMillis(Date.now() + DUREE)
+      });
+      fermer();
+      await charger();
+    } catch (err) {
+      console.error(err);
+      $("message").textContent = "Publication échouée : " + err.message;
+    } finally {
+      bouton.disabled = false; bouton.textContent = "Publier";
+    }
+  };
+
+  // Chaque minute : on change seulement les temps, sans reconstruire la page
+  setInterval(() => {
+    let expire = false;
+    document.querySelectorAll(".post").forEach((p) => {
+      const fin = Number(p.dataset.fin);
+      if (fin <= Date.now()) { expire = true; return; }
+      p.querySelector(".temps").textContent = tempsRestant(fin);
+      p.querySelector(".jauge i").style.width = largeur(fin) + "%";
+    });
+    if (expire) dessiner();
+  }, 60000);
+</script>
+<!-- Barre de navigation (copie de nav.js) -->
+<script type="module">
+(function () {
+  if (document.getElementById("veaNav")) return;
+
+  const ITEMS = [
+    { href: "acceuil.html", label: "Accueil",
+      svg: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>' },
+    { href: "favoris.html", label: "Favoris",
+      svg: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/>' },
+    { href: "story.html", label: "Story",
+      svg: '<circle cx="12" cy="12" r="9" stroke-dasharray="3.2 3.2"/><path d="M13 7l-4 6h3l-1 4 4-6h-3z"/>' },
+    { href: "abonnement.html", label: "Abonnements",
+      svg: '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.67 2.67 0 0 0 5.33 0 2.67 2.67 0 0 0 5.34 0A2.67 2.67 0 0 0 20 9"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4h4v4"/>' },
+    { href: "premium.html", label: "Premium", seller: true,
+      svg: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>' }
+  ];
+
+  const page = (location.pathname.split("/").pop() || "acceuil.html").toLowerCase();
+
+  const BG = "var(--bg-color,var(--bg-main,var(--card,#fff)))";
+  const BD = "var(--border-color,var(--card-border,var(--bd,rgba(128,128,128,.25))))";
+  const MUT = "var(--text-muted,var(--mut,#64748b))";
+
+  const css = `
+  #veaNav{position:fixed;z-index:900;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:stretch;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));
+    background:${BG};border-top:1px solid ${BD}}
+  #veaNav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;text-decoration:none;
+    color:${MUT};font:600 .66rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-tap-highlight-color:transparent}
+  #veaNav .ic{width:46px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .15s}
+  #veaNav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #veaNav a.on{color:#0284c7}
+  #veaNav a.on .ic{background:rgba(2,132,199,.14)}
+  #veaNav a.on svg{stroke-width:2.3}
+
+  /* ===== Petit écran : barre flottante en verre (style iOS) ===== */
+  @media (max-width:999px){
+    #veaNav{
+      left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));
+      padding:6px;border-radius:26px;overflow:hidden;
+      background:rgba(255,255,255,.55);
+      border:1px solid rgba(255,255,255,.65);
+      /* !important + id : passe au-dessus du "backdrop-filter:none !important" global des pages */
+      -webkit-backdrop-filter:blur(22px) saturate(180%)!important;
+      backdrop-filter:blur(22px) saturate(180%)!important;
+      box-shadow:0 10px 30px rgba(15,23,42,.16),
+                 inset 0 1px 0 rgba(255,255,255,.9),
+                 inset 0 -1px 0 rgba(255,255,255,.2);
+    }
+    /* Reflet : lumière douce sur le haut de la barre */
+    #veaNav::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+      background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.08) 50%,rgba(255,255,255,0) 100%)}
+    #veaNav a{position:relative;z-index:1;font-size:.62rem;padding:3px 0}
+    #veaNav a:active .ic{transform:scale(.88)}
+    #veaNav a.on .ic{background:rgba(2,132,199,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 8px rgba(2,132,199,.18)}
+
+    [data-theme="dark"] #veaNav{
+      background:rgba(15,23,42,.5);
+      border-color:rgba(255,255,255,.12);
+      box-shadow:0 10px 30px rgba(0,0,0,.45),
+                 inset 0 1px 0 rgba(255,255,255,.14),
+                 inset 0 -1px 0 rgba(255,255,255,.04);
+    }
+    [data-theme="dark"] #veaNav::before{
+      background:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.02) 50%,rgba(255,255,255,0) 100%)}
+    [data-theme="dark"] #veaNav a.on{color:#38bdf8}
+    [data-theme="dark"] #veaNav a.on .ic{background:rgba(56,189,248,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+
+    html{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+    .add-product-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+    .reseau-toast,.toast-notification,.toast{bottom:calc(94px + env(safe-area-inset-bottom,0px))!important}
+  }
+
+  /* Navigateurs sans flou : fond presque opaque pour rester lisible */
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    @media (max-width:999px){
+      #veaNav{background:rgba(255,255,255,.94)}
+      [data-theme="dark"] #veaNav{background:rgba(15,23,42,.94)}
+    }
+  }
+
+  /* ===== Grand écran : inchangé ===== */
+  @media (min-width:1000px){
+    #veaNav{top:0;bottom:0;right:auto;width:84px;flex-direction:column;justify-content:center;gap:10px;
+      padding:16px 6px;border-top:0;border-right:1px solid ${BD}}
+    #veaNav a{flex:0 0 auto;padding:8px 0}
+    #veaNav a:hover{color:#0284c7}
+    html{padding-left:84px}
+    header,.search-tabs{left:84px!important}
+  }`;
+
+  const style = document.createElement("style");
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  const nav = document.createElement("nav");
+  nav.id = "veaNav";
+  nav.setAttribute("aria-label", "Navigation principale");
+  document.body.appendChild(nav);
+
+  function lireRole() {
+    try {
+      const c = JSON.parse(localStorage.getItem("vea_profil_cache"));
+      return (c && c.role) || "";
+    } catch (_) { return ""; }
+  }
+
+  function dessiner() {
+    const role = lireRole();
+    const estVendeur = role === "vendeurs" || role === "vendeurs_clients";
+    nav.innerHTML = ITEMS.filter((it) => !it.seller || estVendeur).map((it) => {
+      const on = it.href === page;
+      return `<a href="${it.href}" class="${on ? "on" : ""}"${on ? ' aria-current="page"' : ""}>
+        <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${it.svg}</svg></span>${it.label}</a>`;
+    }).join("");
+  }
+
+  dessiner();
+  // Le profil se charge après l'affichage : on se met à jour quand il change
+  window.addEventListener("storage", dessiner);
+  window.addEventListener("pageshow", dessiner);
+  let dernier = lireRole();
+  setInterval(() => { const r = lireRole(); if (r !== dernier) { dernier = r; dessiner(); } }, 1500);
+})();
+</script>
+</body>
+</html>
