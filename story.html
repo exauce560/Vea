@@ -400,92 +400,21 @@
 
   .vide { color:var(--text-muted); font-size:.9rem; text-align:center; padding:48px 16px; }
 
-  /* Affiche Publicité */
-  .story-pub {
-    width:100%;
-    margin:14px 0 20px;
-    background:var(--card);
-    border:1px solid var(--border-color);
-    border-radius:18px;
-    overflow:hidden;
-    cursor:pointer;
-    box-shadow:var(--shadow);
-  }
-  .story-pub-bandeau {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:8px 14px;
-    background:var(--accent-soft);
-    font-size:.7rem;
-    font-weight:800;
-    letter-spacing:.04em;
-    text-transform:uppercase;
-  }
-  .story-pub-badge { color:var(--accent); }
-  .story-pub-media { position:relative; width:100%; background:var(--border-color); }
-  .story-pub-slides {
-    display:flex;
-    width:100%;
-    overflow-x:auto;
-    scroll-snap-type:x mandatory;
-    scrollbar-width:none;
-    aspect-ratio:16/9;
-  }
-  .story-pub-slides::-webkit-scrollbar { display:none; }
-  .story-pub-slides img {
-    flex:0 0 100%;
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    scroll-snap-align:center;
-    display:block;
-  }
-  .story-pub-dots {
-    position:absolute;
-    bottom:8px;
-    left:0;
-    right:0;
-    display:flex;
-    justify-content:center;
-    gap:5px;
-    pointer-events:none;
-  }
-  .story-pub-dots i {
-    width:6px;
-    height:6px;
-    border-radius:50%;
-    background:rgba(255,255,255,.55);
-  }
-  .story-pub-dots i.on { background:#fff; }
-  .story-pub-pied {
-    display:flex;
-    align-items:center;
-    gap:12px;
-    padding:12px 14px;
-  }
-  .story-pub-copy { flex:1; min-width:0; }
-  .story-pub-copy strong { display:block; font-size:.95rem; font-weight:800; }
-  .story-pub-copy span {
-    display:block;
-    font-size:.8rem;
-    color:var(--text-muted);
-    margin-top:2px;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-  }
-  .story-pub-btn {
-    border:0;
-    border-radius:12px;
-    padding:9px 14px;
-    background:var(--accent);
-    color:#fff;
-    font-size:.78rem;
-    font-weight:800;
-    white-space:nowrap;
-    cursor:pointer;
-  }
+    /* ---- Pubs sponsorisées dans le fil ---- */
+    .pub-card { margin: 14px 0 20px; grid-column: 1 / -1; border-radius: 18px; overflow: hidden; background: var(--card); box-shadow: var(--shadow); cursor: pointer; }
+    .pub-wrap { position: relative; }
+    .pub-slides { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; aspect-ratio: 16 / 9; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
+    .pub-slides::-webkit-scrollbar { display: none; }
+    .pub-slides img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: center; background: var(--border-color); }
+    .pub-tag { position: absolute; top: 10px; left: 10px; z-index: 2; background: rgba(0,0,0,.55); color: #fff; font-size: .65rem; font-weight: 700; padding: 3px 9px; border-radius: 10px; }
+    .pub-dots { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; z-index: 2; pointer-events: none; }
+    .pub-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.5); }
+    .pub-dots i.on { background: #fff; }
+    .pub-body { padding: 10px 14px 14px; display: flex; align-items: center; gap: 10px; }
+    .pub-txt { flex: 1; min-width: 0; }
+    .pub-txt strong { display: block; font-size: .95rem; }
+    .pub-txt span { display: block; font-size: .8rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pub-cta { background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff; font-weight: 800; font-size: .78rem; padding: 9px 14px; border-radius: 12px; white-space: nowrap; }
 
   /* Toast feedback */
   .toast-story {
@@ -555,66 +484,33 @@
   #fermer { cursor:pointer; }
   #message { font-size:.82rem; color:#ef4444; min-height:1em; }
 
-  /* ========== AFFICHAGE ORDINATEUR (≥ 1000 px) : soigné, aéré et lisible ========== */
+  /* ========== ORDINATEUR : colonne boutiques + mur de stories ========== */
   @media (min-width:1000px) {
     body { padding-bottom:48px; }
-    main { max-width:1240px; padding:0 28px 40px; }
-    .top-bar {
-      padding:26px 0 12px;
-      border-bottom:1px solid var(--border-color);
-      margin-bottom:6px;
-    }
-    h1 { font-size:1.75rem; }
-    .pill-12h { font-size:.78rem; padding:6px 14px; }
-
-    .ronds {
-      gap:22px;
-      padding:16px 6px 20px;
-      scrollbar-width:thin;
-      background:var(--card);
-      border:1px solid var(--border-color);
-      border-radius:18px;
-      margin-top:12px;
-    }
-    .rond, .moi { flex:0 0 84px; }
-    .anneau { width:78px; height:78px; }
-    .plus { top:52px; right:2px; }
-    .legende { font-size:.76rem; }
-
-    .filtres-genres {
-      padding:14px 0 6px;
-      flex-wrap:wrap;
-      gap:10px;
-    }
-    .filtre-chip { font-size:.82rem; padding:8px 16px; }
-
-    #fil {
-      display:grid;
-      grid-template-columns:repeat(3,minmax(0,1fr));
-      gap:24px;
-      padding-top:16px;
-      align-items:start;
-    }
-    .post {
-      margin:0;
-      border-radius:20px;
-      aspect-ratio:4/5;
-      border:1px solid var(--border-color);
-      transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
-    }
-    .post:hover {
-      transform:translateY(-4px);
-      border-color:var(--accent);
-      box-shadow:0 16px 36px rgba(2,132,199,.18);
-    }
+    main { max-width:1320px; padding:0 32px 40px; display:grid; grid-template-columns:260px minmax(0,1fr); gap:36px; align-items:start; }
+    .cote { position:sticky; top:0; max-height:100vh; overflow-y:auto; padding:28px 0 100px; scrollbar-width:thin; }
+    .top-bar { padding:0 4px 20px; justify-content:flex-start; }
+    h1 { font-size:2rem; }
+    .filtres-genres { flex-wrap:wrap; padding:18px 0 0; border-top:1px solid var(--border-color); }
+    .ronds { flex-direction:column; gap:2px; padding:0 0 14px; border:0; overflow:visible; }
+    .moi, .rond { flex:none; width:100%; }
+    .rond { display:flex; align-items:center; gap:12px; padding:7px 8px; border-radius:14px; text-align:left; }
+    .rond:hover { background:var(--accent-soft); }
+    .anneau { width:50px; height:50px; flex:0 0 50px; margin:0; }
+    .legende { margin:0; min-width:0; font-size:.88rem; }
+    .moi .rond { padding-right:44px; }
+    .plus { top:19px; right:8px; }
+    #fil { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:20px; padding-top:28px; align-items:start; }
+    .post { margin:0; aspect-ratio:3/4; border-radius:18px; }
+    .post .photo-plein img { transition:transform .35s ease; }
     .post:hover .photo-plein img { transform:scale(1.03); }
-
-    .story-pub {
-      grid-column:1/-1;
-      margin:6px 0;
-      border-radius:20px;
-    }
-    .story-pub-slides { aspect-ratio:21/9; max-height:360px; }
+    .barre-superposee { flex-wrap:wrap; }
+    .pub-card { grid-column:1/-1; margin:8px 0; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+    .pub-slides { height:100%; }
+    .pub-body { flex-direction:column; align-items:flex-start; justify-content:center; padding:28px; gap:18px; }
+    .pub-txt { flex:none; width:100%; }
+    .pub-txt strong { font-size:1.45rem; line-height:1.2; margin-bottom:8px; }
+    .pub-txt span { font-size:.95rem; white-space:normal; }
     .vide { grid-column:1/-1; padding:64px 20px; font-size:1rem; }
     .feuille { align-items:center; }
     form { border-radius:22px; padding:22px; }
@@ -624,12 +520,14 @@
 </head>
 <body>
 <main>
+  <aside class="cote">
   <div class="top-bar">
     <h1 data-i18n="heading">Vitrines</h1>
     <span class="pill-12h">12H</span>
   </div>
   <div class="ronds" id="ronds"></div>
   <div class="filtres-genres" id="filtresGenres" hidden></div>
+  </aside>
   <div id="fil"><p class="vide" data-i18n="loading">Chargement...</p></div>
 </main>
 
@@ -900,8 +798,9 @@
   onAuthStateChanged(auth, async (user) => {
     if (!user) { window.location.href = "index.html"; return; }
     moi = user;
+    currentUser = user;
     try {
-      for (const col of ["vendeurs", "vendeurs_clients", "acheteurs"]) {
+      for (const col of ["vendeurs_clients", "vendeurs", "acheteurs"]) {
         const s = await getDoc(doc(db, col, user.uid));
         if (!s.exists()) continue;
         profil = s.data() || {};
@@ -913,6 +812,10 @@
         applyTheme(profil.darkMode ? "dark" : "light");
       }
     } catch (e) { console.error("profil :", e); }
+    const addr = profil.address || {};
+    userCity = addr.city || profil.city || profil.ville || "";
+    userProvince = addr.province || profil.province || "";
+    userCountry = addr.country || profil.country || profil.pays || "";
 
     await charger();
     await chargerPubs();
@@ -1101,138 +1004,115 @@
     </article>`;
   }
 
-  // ---- Publicités (logique inspirée de acceuil_3.html) ----
-  const PUB_PREMIERE = 3;
-  const PUB_ENSUITE = 6;
-  const PUB_POIDS = { ville: 3, province: 2, pays: 1 };
-  let pubsActives = [], roueIdx = 0;
-  const pubsVues = new Set();
+  // ---- Publicités : même code que acceuil.html ----
+  let currentUser = null, userCity = "", userProvince = "", userCountry = "";
+    const countryCodeMap = {
+      "congo": "cg",
+      "république démocratique du congo": "cd",
+      "rdc": "cd",
+      "congo-kinshasa": "cd",
+      "congo kinshasa": "cd",
+      "kinshasa": "cd",
+      "goma": "cd",
+      "burundi": "bi",
+      "bujumbura": "bi",
+      "kigali": "rw",
+      "france": "fr",
+      "belgique": "be",
+      "canada": "ca",
+      "cameroun": "cm",
+      "côte d'ivoire": "ci",
+      "cote d'ivoire": "ci",
+      "sénégal": "sn",
+      "senegal": "sn",
+      "états-unis": "us",
+      "usa": "us"
+    };
 
-  const normGeo = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-  const msDe = (v) => {
-    if (!v) return null;
-    if (typeof v === "number") return v;
-    if (typeof v === "string") return new Date(v).getTime();
-    if (v.toDate) return v.toDate().getTime();
-    if (typeof v.seconds === "number") return v.seconds * 1000;
-    return null;
-  };
-  const optImg = (u) => typeof u === "string" && u.includes("res.cloudinary.com") && !u.includes("/upload/f_auto")
-    ? u.replace("/upload/", "/upload/f_auto,q_auto,w_900/") : u;
+const optimise = (url, w = 500) =>
+  typeof url === "string" && url.includes("res.cloudinary.com") && !url.includes("/upload/f_auto")
+    ? url.replace("/upload/", `/upload/f_auto,q_auto,w_${w}/`)
+    : url;
 
+
+const PUB_PREMIERE = 3;
+const PUB_ENSUITE = 6;
+const PUB_POIDS = { ville: 3, province: 2, pays: 1 };
+let pubsActives = [], compteurPub = 0, seuilPub = PUB_PREMIERE, roueIdx = 0;
+const pubsVues = new Set();
+const normGeo = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const clePays = (x) => { const k = String(x || "").toLowerCase().trim(); return countryCodeMap[k] || normGeo(x); };
+const msDe = (v) => !v ? 0 : (v.toDate ? v.toDate().getTime() : typeof v.seconds === "number" ? v.seconds * 1000 : new Date(v).getTime());
+
+try { const c = JSON.parse(localStorage.getItem("vea_pubs_cache") || "null"); if (c && Array.isArray(c.items)) pubsActives = c.items; } catch (_) {}
+
+async function chargerPubs() {
   try {
     const c = JSON.parse(localStorage.getItem("vea_pubs_cache") || "null");
-    if (c && Array.isArray(c.items) && c.items.length) pubsActives = c.items;
-  } catch (_) {}
+    if (c && Date.now() - c.t < 10 * 60 * 1000) return;
+    const snap = await getDocs(query(collection(db, "pubs"), where("statut", "==", "active"), limit(100)));
+    pubsActives = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    localStorage.setItem("vea_pubs_cache", JSON.stringify({ t: Date.now(), items: pubsActives }));
+    dessiner();
+  } catch (e) { console.error("pubs :", e); }
+}
 
-  async function chargerPubs() {
-    try {
-      const snap = await getDocs(query(collection(db, "pubs"), where("statut", "==", "active"), limit(100)));
-      pubsActives = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      try { localStorage.setItem("vea_pubs_cache", JSON.stringify({ t: Date.now(), items: pubsActives })); } catch (_) {}
-      dessiner();
-    } catch (e) { console.error("pubs :", e); }
+function roueDePubs() {
+  const now = Date.now(), v = normGeo(userCity), pr = normGeo(userProvince), pa = clePays(userCountry);
+  const ok = [];
+  for (const p of pubsActives) {
+    if (msDe(p.startAt) > now || msDe(p.endAt) <= now) continue;
+    const a = p.audience || {};
+    const ap = clePays(a.pays || a.paysKey);
+    if (ap && pa && ap !== pa) continue;
+    const vise = a.type === "ville" ? !!v && a.villeKey === v
+      : a.type === "province" ? !!pr && a.provinceKey === pr
+      : a.type === "pays" ? !!ap && ap === pa : false;
+    if (vise) ok.push({ p, w: PUB_POIDS[a.type] || 1 });
   }
+  ok.sort((x, y) => y.w - x.w);
+  const roue = [];
+  for (let r = 0; r < 3; r++) ok.forEach((x) => { if (x.w > r) roue.push(x.p); });
+  return roue;
+}
+function prochainePub() {
+  const roue = roueDePubs();
+  return roue.length ? roue[roueIdx++ % roue.length] : null;
+}
 
-  async function compterPub(pubId, champ) {
-    if (!moi) return;
-    const col = champ === "vues" ? "vuesPar" : "clicsPar";
-    try {
-      const batch = writeBatch(db);
-      batch.set(doc(db, "pubs", pubId, col, moi.uid), { createdAt: serverTimestamp() });
-      batch.update(doc(db, "pubs", pubId), { [champ]: increment(1) });
-      await batch.commit();
-    } catch (_) {}
-  }
+const pubObserver = new IntersectionObserver((entries) => {
+  entries.forEach((en) => {
+    if (!en.isIntersecting) return;
+    const id = en.target.dataset.pubId;
+    pubObserver.unobserve(en.target);
+    if (!id || pubsVues.has(id)) return;
+    pubsVues.add(id);
+    compterPub(id, "vues");
+  });
+}, { threshold: 0.6 });
 
-  function roueDePubs() {
-    const now = Date.now();
-    const addr = profil.address || {};
-    const v = normGeo(addr.city || profil.city || profil.ville);
-    const pr = normGeo(addr.province || profil.province);
-    const pa = normGeo(addr.country || profil.country || profil.pays);
-    const ok = [];
+function creerCartePub(p) {
+  const imgs = (Array.isArray(p.images) ? p.images : []).slice(0, 10);
+  const el = document.createElement("div");
+  el.className = "pub-card";
+  el.dataset.pubId = p.id;
+  el.innerHTML = `<div class="pub-wrap"><span class="pub-tag">Sponsorisé</span>
+    <div class="pub-slides">${imgs.map((u, i) => `<img src="${esc(optimise(u, 800))}" alt="" loading="${i ? "lazy" : "eager"}" decoding="async">`).join("")}</div>
+    ${imgs.length > 1 ? `<div class="pub-dots">${imgs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</div>
+    <div class="pub-body"><div class="pub-txt"><strong>${esc(p.titre)}</strong><span>${esc(p.texte)}</span></div><div class="pub-cta">${esc(p.bouton || "Voir")}</div></div>`;
+  const sl = el.querySelector(".pub-slides");
+  sl.addEventListener("scroll", () => {
+    const i = Math.round(sl.scrollLeft / (sl.clientWidth || 1));
+    el.querySelectorAll(".pub-dots i").forEach((d, k) => d.classList.toggle("on", k === i));
+  }, { passive: true });
+  el.onclick = () => {
+    const aller = () => { window.location.href = `article.html?pub=${encodeURIComponent(p.id)}`; };
+    Promise.race([compterPub(p.id, "clics"), new Promise((r) => setTimeout(r, 500))]).then(aller);
+  };
+  pubObserver.observe(el);
+  return el;
+}
 
-    for (const p of pubsActives) {
-      const debut = msDe(p.startAt);
-      const fin = msDe(p.endAt);
-      if (debut !== null && debut > now) continue;
-      if (fin !== null && fin <= now) continue;
-
-      const a = p.audience || {};
-      const ap = normGeo(a.pays || a.paysKey);
-      let poids = 1;
-
-      if (a.type === "ville") {
-        if (v && normGeo(a.villeKey || a.ville) === v) poids = PUB_POIDS.ville;
-        else if (ap && pa && ap !== pa) continue;
-      } else if (a.type === "province") {
-        if (pr && normGeo(a.provinceKey || a.province) === pr) poids = PUB_POIDS.province;
-        else if (ap && pa && ap !== pa) continue;
-      } else if (a.type === "pays") {
-        if (ap && pa && ap === pa) poids = PUB_POIDS.pays;
-        else if (ap && pa && ap !== pa) continue;
-      }
-      ok.push({ p, w: poids });
-    }
-
-    ok.sort((x, y) => y.w - x.w);
-    const roue = [];
-    for (let r = 0; r < 3; r++) ok.forEach((x) => { if (x.w > r) roue.push(x.p); });
-    return roue;
-  }
-
-  function prochainePub() {
-    const roue = roueDePubs();
-    return roue.length ? roue[roueIdx++ % roue.length] : null;
-  }
-
-  const pubObserver = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (!en.isIntersecting) return;
-      const id = en.target.dataset.pubId;
-      pubObserver.unobserve(en.target);
-      if (!id || pubsVues.has(id)) return;
-      pubsVues.add(id);
-      compterPub(id, "vues");
-    });
-  }, { threshold: 0.6 });
-
-  function creerCartePub(p) {
-    const imgs = (Array.isArray(p.images) ? p.images : (p.image ? [p.image] : [])).slice(0, 10);
-    const el = document.createElement("aside");
-    el.className = "story-pub";
-    el.dataset.pubId = p.id;
-    el.innerHTML = `
-      <div class="story-pub-bandeau">
-        <span class="story-pub-badge">${esc(dict().sponsored)}</span>
-        <span>${esc(lireShopName(p, p.annonceur || "Vea Market"))}</span>
-      </div>
-      ${imgs.length ? `<div class="story-pub-media">
-        <div class="story-pub-slides">${imgs.map((u) => `<img src="${esc(optImg(u))}" alt="" loading="eager" decoding="async">`).join("")}</div>
-        ${imgs.length > 1 ? `<div class="story-pub-dots">${imgs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}
-      </div>` : ""}
-      <div class="story-pub-pied">
-        <div class="story-pub-copy">
-          <strong>${esc(p.titre || "")}</strong>
-          <span>${esc(p.texte || "")}</span>
-        </div>
-        <button type="button" class="story-pub-btn">${esc(p.bouton || "Voir")}</button>
-      </div>`;
-    const sl = el.querySelector(".story-pub-slides");
-    if (sl) {
-      sl.addEventListener("scroll", () => {
-        const idx = Math.round(sl.scrollLeft / (sl.clientWidth || 1));
-        el.querySelectorAll(".story-pub-dots i").forEach((d, k) => d.classList.toggle("on", k === idx));
-      }, { passive: true });
-    }
-    el.onclick = () => {
-      const aller = () => { window.location.href = `article.html?pub=${encodeURIComponent(p.id)}`; };
-      Promise.race([compterPub(p.id, "clics"), new Promise((r) => setTimeout(r, 500))]).then(aller);
-    };
-    pubObserver.observe(el);
-    return el;
-  }
 
   function dessinerFiltresGenres(actives) {
     const cont = $("filtresGenres");
@@ -1294,7 +1174,8 @@
     fil.innerHTML = "";
     roueIdx = 0;
 
-    const pubPremiere = prochainePub();
+    const toutes = genreActif === "__ALL__";
+    const pubPremiere = toutes ? prochainePub() : null;
     if (!aAfficher.length) {
       if (pubPremiere) fil.appendChild(creerCartePub(pubPremiere));
       const msg = document.createElement("p");
@@ -1316,7 +1197,7 @@
       storyObserver.observe(articleEl);
 
       compteur++;
-      if (compteur >= prochainSeuil) {
+      if (toutes && compteur >= prochainSeuil) {
         const pub = prochainePub();
         if (pub) {
           frag.appendChild(creerCartePub(pub));
@@ -1325,6 +1206,9 @@
         }
       }
     });
+
+    // Moins de 3 stories : une pub quand même, à la fin du fil
+    if (toutes && pubPremiere && aAfficher.length < PUB_PREMIERE) frag.appendChild(creerCartePub(pubPremiere));
 
     fil.appendChild(frag);
   }
