@@ -484,133 +484,128 @@
   #fermer { cursor:pointer; }
   #message { font-size:.82rem; color:#ef4444; min-height:1em; }
 
-  /* ========== MOBILE ET PWA : la pub se distingue des stories ========== */
-  .pub-card { display:block; color:inherit; text-decoration:none; }
+/* ========== BASE : fil, pubs, nouveautés ========== */
+html { overscroll-behavior-y:contain; }
+.pub-card { display:block; color:var(--text-color); text-decoration:none; cursor:pointer; }
+
+/* Les calques ne bloquent plus le double-tap sur la photo */
+.superpose-haut, .superpose-bas, .barre-superposee, .groupe-gauche, .groupe-droite { pointer-events:none; }
+.superpose-haut a, .superpose-haut button, .superpose-bas a, .superpose-bas button, .superpose-bas .btn-overlay { pointer-events:auto; }
+.superpose-haut { top:22px; }
+.superpose-bas { bottom:18px; }
+.degrade-bas { height:240px; }
+
+/* 5. Progression + temps restant en couleur */
+.jauge { top:8px; bottom:auto; left:12px; right:12px; height:4px; border-radius:4px; overflow:hidden; background:rgba(255,255,255,.28); }
+.jauge i { border-radius:4px; background:#22c55e; }
+.jauge.t-mid i { background:#f59e0b; }
+.jauge.t-low i { background:#ef4444; }
+.boutique-temps { padding:2px 9px 2px 7px; border-radius:999px; background:rgba(2,6,23,.5); color:#fff; font-weight:700; }
+.boutique-temps::before { content:""; width:7px; height:7px; border-radius:50%; background:#22c55e; }
+.boutique-temps.t-mid::before { background:#f59e0b; }
+.boutique-temps.t-low::before { background:#ef4444; animation:clignote 1.2s ease-in-out infinite; }
+@keyframes clignote { 50% { opacity:.25; } }
+
+/* 4. Likes plus visibles + bouton appeler */
+.btn-like { padding:9px 14px; font-size:.85rem; }
+.btn-like svg { width:18px; height:18px; flex:0 0 18px; }
+.like-count { min-width:24px; padding:1px 8px; border-radius:999px; background:rgba(255,255,255,.22); font-size:.88rem; text-align:center; }
+.btn-appel { width:40px; height:40px; padding:0; justify-content:center; border-radius:50%; }
+.groupe-droite { display:flex; align-items:center; gap:8px; }
+
+/* 1. Cœur animé du double-tap */
+.coeur-pop { position:absolute; left:50%; top:42%; width:110px; height:110px; margin:-55px 0 0 -55px; z-index:6; pointer-events:none; filter:drop-shadow(0 6px 18px rgba(0,0,0,.45)); animation:coeurPop .8s ease-out forwards; }
+.coeur-pop svg { width:100%; height:100%; fill:var(--like-color); stroke:#fff; stroke-width:1.5; }
+@keyframes coeurPop {
+  0% { transform:scale(0); opacity:0; }
+  15% { transform:scale(1.25); opacity:1; }
+  30% { transform:scale(.95); }
+  60% { transform:scale(1.05); opacity:1; }
+  100% { transform:scale(1.3) translateY(-30px); opacity:0; }
+}
+
+/* 2. Squelette de chargement */
+.skel { position:relative; aspect-ratio:4/5; background:#0b1220; overflow:hidden; }
+.skel::after { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.09) 50%,transparent 70%); transform:translateX(-100%); animation:skel 1.4s infinite; }
+.skel .b { position:absolute; background:rgba(255,255,255,.1); border-radius:10px; }
+.skel .b1 { left:14px; top:22px; width:40px; height:40px; border-radius:50%; }
+.skel .b2 { left:64px; top:28px; width:120px; height:12px; }
+.skel .b3 { left:14px; bottom:76px; width:55%; height:18px; }
+.skel .b4 { right:14px; bottom:74px; width:80px; height:28px; border-radius:12px; }
+.skel .b5 { left:14px; bottom:18px; width:100px; height:38px; border-radius:12px; }
+@keyframes skel { to { transform:translateX(100%); } }
+
+/* 3. Tirer pour rafraîchir */
+.ptr { position:fixed; top:calc(env(safe-area-inset-top,0px) + 8px); left:50%; width:40px; height:40px; margin-left:-20px; border-radius:50%; background:var(--card); box-shadow:var(--shadow); display:flex; align-items:center; justify-content:center; z-index:3000; opacity:0; transform:translateY(-70px); pointer-events:none; }
+.ptr.anim { transition:transform .25s ease, opacity .25s ease; }
+.ptr svg { width:20px; height:20px; color:var(--accent); transition:transform .2s; }
+.ptr.pret svg { transform:rotate(180deg); }
+.ptr.charge svg { animation:tourne .8s linear infinite; }
+@keyframes tourne { to { transform:rotate(360deg); } }
+
+/* ========== MOBILE ET PWA : fil continu, sans aucun espace ========== */
 @media (max-width:999px) {
-
-  /* ===== Fil continu, bord à bord ===== */
   main { padding:0; }
-  #fil { display:block; margin:0; padding:0; }
-
-  /* Accroche douce : chaque carte se cale proprement en haut */
-  html { scroll-snap-type:y proximity; }
-
-  .post,
-  .pub-card {
-    position:relative;
-    display:block;
-    width:100%;
-    margin:0;                      /* plus aucun espace entre les cartes */
-    border-radius:0;
-    box-shadow:none;
-    aspect-ratio:4/5;
-    max-height:82dvh;              /* évite les cartes trop hautes sur tablette */
-    overflow:hidden;
-    background:#0b1220;
-    border-bottom:2px solid var(--bg-color);   /* fine séparation nette */
-    scroll-snap-align:start;
-    scroll-margin-top:0;
+  #fil { display:block; margin:0; padding:0; background:#0b1220; }
+  .post, .pub-card, .skel {
+    position:relative; display:block; width:100%;
+    margin:0; padding:0; border:0; border-radius:0; box-shadow:none;
+    aspect-ratio:4/5; overflow:hidden; background:#0b1220; scroll-margin-top:0;
   }
-
-  /* ===== Stories : finitions ===== */
+  #fil > * + * { margin-top:-1px; }   /* supprime la ligne de 1px */
+  .vide { color:#94a3b8; }
   .post .photo-plein img { transform:none; }
   .post:active .photo-plein img { transform:scale(1.015); }
-  .superpose-haut { top:calc(12px + env(safe-area-inset-top,0px) * 0); left:14px; right:14px; }
-  .superpose-bas { left:14px; right:14px; bottom:16px; }
-  .degrade-bas { height:240px; }
 
-  /* ===== Publicité : même cadre, signature visuelle propre ===== */
-  .pub-card { cursor:pointer; color:#fff; text-decoration:none; }
-
-  /* Liseré dégradé fin en haut = repère « pub » discret mais net */
-  .pub-card::before {
-    content:"";
-    position:absolute; top:0; left:0; right:0; height:3px;
-    background:linear-gradient(90deg,#a855f7,#ec4899,#f59e0b);
-    z-index:6;
-  }
-
+  /* Publicité : même cadre, signature propre */
+  .pub-card { color:#fff; }
   .pub-wrap { position:absolute; inset:0; }
-  .pub-slides {
-    width:100%; height:100%;
-    aspect-ratio:auto; max-height:none;
-    scroll-snap-type:x mandatory;
+  .pub-slides { width:100%; height:100%; aspect-ratio:auto; max-height:none; scroll-snap-type:x mandatory; }
+  .pub-slides img { height:100%; scroll-snap-align:center; }
+  .pub-card::after {
+    content:""; position:absolute; left:0; right:0; bottom:0; height:5px; z-index:7;
+    background:linear-gradient(90deg,#a855f7,#ec4899,#f59e0b,#a855f7);
+    background-size:200% 100%; animation:pubFlow 4s linear infinite;
   }
-  .pub-slides img { height:100%; object-fit:cover; scroll-snap-align:center; }
-
-  /* Badge « Sponsorisé » façon verre dépoli */
+  @keyframes pubFlow { to { background-position:200% 0; } }
   .pub-tag {
-    top:16px; left:14px;
-    padding:5px 11px;
-    font-size:.68rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase;
-    color:#fff;
-    background:rgba(15,23,42,.55);
-    border:1px solid rgba(255,255,255,.28);
-    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
-    border-radius:999px;
+    top:14px; left:14px; padding:6px 12px; font-size:.68rem; font-weight:800;
+    letter-spacing:.06em; text-transform:uppercase; color:#fff;
+    background:linear-gradient(135deg,#a855f7,#ec4899); border-radius:999px;
+    box-shadow:0 4px 14px rgba(236,72,153,.45);
   }
-
-  /* Points = segments de progression, comme les stories */
-  .pub-dots { top:16px; bottom:auto; left:auto; right:14px; justify-content:flex-end; gap:4px; }
-  .pub-dots i { width:18px; height:3px; border-radius:2px; background:rgba(255,255,255,.35); }
+  .pub-dots { top:20px; bottom:auto; left:auto; right:14px; gap:4px; justify-content:flex-end; }
+  .pub-dots i { width:20px; height:3px; border-radius:2px; background:rgba(255,255,255,.35); }
   .pub-dots i.on { background:#fff; }
-
-  /* Zone texte + bouton, superposée en bas sur un dégradé */
   .pub-body {
     position:absolute; left:0; right:0; bottom:0; z-index:4;
-    display:flex; flex-direction:column; align-items:stretch; gap:12px;
-    padding:90px 14px 18px;
-    background:linear-gradient(0deg,rgba(2,6,23,.94) 0%,rgba(2,6,23,.62) 55%,rgba(2,6,23,0) 100%);
-    pointer-events:none;           /* le clic passe à la carte entière */
+    display:flex; flex-direction:column; align-items:stretch; gap:14px;
+    padding:120px 16px 24px; pointer-events:none;
+    background:linear-gradient(0deg,rgba(2,6,23,.96) 0%,rgba(2,6,23,.7) 55%,rgba(2,6,23,0) 100%);
   }
   .pub-txt { flex:none; }
-  .pub-txt strong { color:#fff; font-size:1.18rem; line-height:1.25; letter-spacing:-.01em; margin-bottom:4px; }
-  .pub-txt span { color:rgba(255,255,255,.86); font-size:.88rem; white-space:normal;
-    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  .pub-cta {
-    text-align:center; font-size:.95rem; padding:14px;
-    border-radius:14px;
-    box-shadow:0 8px 22px rgba(168,85,247,.35);
-  }
-  .pub-cta:active { transform:scale(.98); }
+  .pub-txt strong { color:#fff; font-size:1.4rem; font-weight:800; line-height:1.2; letter-spacing:-.02em; margin-bottom:6px; text-shadow:0 2px 12px rgba(0,0,0,.5); }
+  .pub-txt span { color:rgba(255,255,255,.9); font-size:.92rem; line-height:1.4; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .pub-cta { position:relative; overflow:hidden; text-align:center; font-size:1rem; padding:15px; border-radius:16px; box-shadow:0 10px 28px rgba(236,72,153,.5); animation:pubPulse 2.2s ease-in-out infinite; }
+  .pub-cta::after { content:""; position:absolute; top:0; bottom:0; width:40%; left:-60%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent); transform:skewX(-20deg); animation:pubShine 3s ease-in-out infinite; }
+  @keyframes pubPulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.03); } }
+  @keyframes pubShine { 0%,55% { left:-60%; } 100% { left:130%; } }
 
-  /* ===== Barre du haut et ronds ===== */
-  .ronds { padding:8px 14px 12px; }
+  .top-bar {
+    position:sticky; top:0; z-index:50;
+    background:color-mix(in srgb,var(--bg-color) 88%,transparent);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  }
   .filtres-genres { padding:10px 14px 12px; }
 }
 
-/* PWA installée : marges propres haut et bas */
+@media (prefers-reduced-motion:reduce) {
+  .pub-cta, .pub-cta::after, .pub-card::after, .skel::after, .boutique-temps::before { animation:none !important; }
+}
 @media (display-mode:standalone) {
   .top-bar { padding-top:calc(14px + env(safe-area-inset-top,0px)); }
   body { padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)); }
 }
-  .pub-wrap { position:absolute; inset:0; }
-  .pub-slides { width:100%; height:100%; max-height:none; aspect-ratio:auto; }
-  .pub-slides img { height:100%; }
-
-  /* Texte et bouton superposés en bas, comme les stories */
-  .pub-body {
-    position:absolute;
-    left:0; right:0; bottom:0;
-    z-index:3;
-    flex-direction:column;
-    align-items:stretch;
-    gap:10px;
-    padding:70px 14px 16px;
-    background:linear-gradient(0deg,rgba(2,6,23,.92) 0%,rgba(2,6,23,.6) 60%,rgba(2,6,23,0) 100%);
-  }
-  .pub-txt { flex:none; }
-  .pub-txt strong { color:#fff; font-size:1.1rem; }
-  .pub-txt span { color:rgba(255,255,255,.85); white-space:normal; }
-  .pub-cta { text-align:center; font-size:.9rem; padding:12px; }
-
-  /* Les points passent en haut pour ne pas être cachés par le texte */
-  .pub-dots { top:14px; bottom:auto; }
-  .pub-tag { top:14px; left:14px; background:var(--accent); font-size:.68rem; }
-}
-  @media (display-mode:standalone) {
-    body { padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)); }
-  }
 
   /* ========== ORDINATEUR : colonne boutiques + mur de stories ========== */
   @media (min-width:1000px) {
@@ -656,8 +651,14 @@
   <div class="ronds" id="ronds"></div>
   <div class="filtres-genres" id="filtresGenres" hidden></div>
   </aside>
-  <div id="fil"><p class="vide" data-i18n="loading">Chargement...</p></div>
+  <div id="fil" aria-busy="true">
+    <div class="skel"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i><i class="b b5"></i></div>
+    <div class="skel"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i><i class="b b5"></i></div>
+  </div>
 </main>
+<div class="ptr" id="ptr" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+</div>
 
 <div class="toast-story" id="toastStory" role="status" aria-live="polite"></div>
 
@@ -725,6 +726,7 @@
   const I18N = {
     fr: {
       pageTitle: "Vitrines 12h - Vea Market",
+      callLabel: "Appeler", refreshed: "Fil mis à jour ✓",
       heading: "Vitrines",
       loading: "Chargement...",
       empty: "Aucun produit en vitrine pour le moment.",
@@ -758,6 +760,7 @@
     en: {
       pageTitle: "12h Showcases - Vea Market",
       heading: "Showcases",
+      callLabel: "Call", refreshed: "Feed updated ✓",
       loading: "Loading...",
       empty: "No products in showcase right now.",
       loadError: "Unable to load showcases. Check your connection.",
@@ -987,6 +990,14 @@
     const v = infosVendeur(s.vendeurId);
     return String(v.whatsapp || v.telephone || v.phone || s.whatsapp || "").trim();
   };
+  const telephoneStory = (s) => {
+    const v = infosVendeur(s.vendeurId);
+    return String(v.telephone || v.phone || v.whatsapp || s.whatsapp || "").replace(/[^\d+]/g, "");
+  };
+  const niveau = (fin) => {
+    const r = fin - Date.now();
+    return r <= 3600000 ? "t-low" : r <= 6 * 3600000 ? "t-mid" : "t-ok";
+  };
 
   function contenuAvatar(id, nom) {
     const v = infosVendeur(id);
@@ -1098,6 +1109,14 @@
         </a>`
       : "";
 
+    const niv = niveau(fin);
+    const tel = telephoneStory(s);
+    const appelHtml = tel
+      ? `<a class="btn-overlay btn-appel" href="tel:${esc(tel)}" aria-label="${esc(dict().callLabel)}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </a>`
+      : "";
+
     return `<article class="post" id="s-${esc(s.id)}" data-id="${esc(s.id)}" data-vendeur-id="${esc(s.vendeurId)}" data-fin="${fin}">
       <a class="photo-plein" href="${lienProduit}">
         <img src="${esc(image)}" alt="${esc(s.nom)}" loading="eager" decoding="async">
@@ -1110,7 +1129,7 @@
           ${avatar(s.vendeurId, boutique)}
           <div class="boutique-meta">
             <span class="boutique-nom">${esc(boutique)}</span>
-            <span class="boutique-temps ${urgent ? "urgent" : ""}">${esc(tempsRestant(fin, estProprietaire))}</span>
+            <span class="boutique-temps ${niv}">${esc(tempsRestant(fin, estProprietaire))}</span>
           </div>
         </a>
         <div class="actions-haut">
@@ -1147,11 +1166,11 @@
             </button>
             ${vuesHtml}
           </div>
-          ${waHtml}
+          <div class="groupe-droite">${appelHtml}${waHtml}</div>
         </div>
       </div>
 
-      <div class="jauge ${urgent ? "urgent" : ""}"><i style="width:${largeur(fin)}%"></i></div>
+      <div class="jauge ${niv}"><i style="width:${largeur(fin)}%"></i></div>
     </article>`;
   }
 
@@ -1254,6 +1273,16 @@ function creerCartePub(p) {
     ${imgs.length > 1 ? `<div class="pub-dots">${imgs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</div>
     <div class="pub-body"><div class="pub-txt"><strong>${esc(p.titre)}</strong><span>${esc(p.texte)}</span></div><div class="pub-cta">${esc(p.bouton || "Voir")}</div></div>`;
   const sl = el.querySelector(".pub-slides");
+  if (imgs.length > 1) {
+    const minuterie = setInterval(() => {
+      if (!el.isConnected) return clearInterval(minuterie);
+      if (document.hidden) return;
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      const suivante = (Math.round(sl.scrollLeft / (sl.clientWidth || 1)) + 1) % imgs.length;
+      sl.scrollTo({ left: suivante * sl.clientWidth, behavior: "smooth" });
+    }, 3500);
+  }
   sl.addEventListener("scroll", () => {
     const i = Math.round(sl.scrollLeft / (sl.clientWidth || 1));
     el.querySelectorAll(".pub-dots i").forEach((d, k) => d.classList.toggle("on", k === i));
@@ -1378,98 +1407,102 @@ function creerCartePub(p) {
     fil.appendChild(frag);
   }
 
-  $("filtresGenres").addEventListener("click", (e) => {
-    const chip = e.target.closest(".filtre-chip");
-    if (!chip) return;
-    genreActif = chip.dataset.genre || "__ALL__";
-    dessiner();
-  });
+const tap = { id: null, t: 0, timer: null };
+const COEUR = '<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
 
-  $("ronds").addEventListener("click", (e) => {
-    if (e.target.closest(".plus")) return ouvrir();
-    const r = e.target.closest(".rond");
-    if (!r) return;
-    if (r.dataset.aller) $("s-" + r.dataset.aller)?.scrollIntoView({ behavior: "smooth" });
-    else ouvrir();
-  });
+function coeurAnime(postEl) {
+  const h = document.createElement("span");
+  h.className = "coeur-pop";
+  h.innerHTML = COEUR;
+  postEl.appendChild(h);
+  setTimeout(() => h.remove(), 850);
+  navigator.vibrate?.(12);
+}
 
-  $("fil").addEventListener("click", async (e) => {
-    const btnShare = e.target.closest(".btn-partager");
-    if (btnShare) {
-      e.preventDefault();
-      e.stopPropagation();
-      const storyId = btnShare.dataset.shareId;
-      const sObj = stories.find((x) => x.id === storyId);
-      const shareUrl = `${window.location.origin}/article.html?story=${encodeURIComponent(storyId)}`;
-      const title = sObj ? `${sObj.nom || "Vitrine"} — ${nomDeBoutiqueStory(sObj)}` : "Vitrine Vea Market";
-      if (navigator.share) {
-        try { await navigator.share({ title, url: shareUrl }); return; } catch (_) {}
-      }
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        showStoryToast(dict().linkCopied);
-      } catch (_) {
-        showStoryToast(shareUrl);
-      }
+async function basculerLike(storyId, ajoutSeulement = false) {
+  const sObj = stories.find((x) => x.id === storyId);
+  if (!moi || !sObj) return;
+  const prevLikedBy = Array.isArray(sObj.likedBy) ? [...sObj.likedBy] : [];
+  const prevCount = Math.max(Number(sObj.likes) || 0, prevLikedBy.length);
+  const dejaLike = prevLikedBy.includes(moi.uid);
+  if (ajoutSeulement && dejaLike) return;
+
+  const maj = (liked, n) => {
+    const b = document.querySelector(`.btn-like[data-like-id="${CSS.escape(storyId)}"]`);
+    if (!b) return;
+    b.classList.toggle("liked", liked);
+    b.setAttribute("aria-pressed", String(liked));
+    b.querySelector(".like-count").textContent = n;
+  };
+  sObj.likedBy = dejaLike ? prevLikedBy.filter((u) => u !== moi.uid) : [...prevLikedBy, moi.uid];
+  sObj.likes = Math.max(0, prevCount + (dejaLike ? -1 : 1));
+  maj(!dejaLike, sObj.likes);
+
+  try {
+    await updateDoc(doc(db, "stories", storyId), {
+      likedBy: dejaLike ? arrayRemove(moi.uid) : arrayUnion(moi.uid),
+      likes: increment(dejaLike ? -1 : 1)
+    });
+  } catch (err) {
+    console.error("like story :", err);
+    sObj.likedBy = prevLikedBy;
+    sObj.likes = prevCount;
+    maj(dejaLike, prevCount);
+    showStoryToast(dict().likeError);
+  }
+}
+
+$("fil").addEventListener("click", async (e) => {
+  // Photo : 1 tap = ouvrir l'article, 2 taps = aimer
+  const photo = e.target.closest(".photo-plein");
+  if (photo) {
+    e.preventDefault();
+    const postEl = photo.closest(".post");
+    const id = postEl.dataset.id, now = Date.now();
+    if (tap.id === id && now - tap.t < 300) {
+      clearTimeout(tap.timer);
+      tap.id = null;
+      coeurAnime(postEl);
+      basculerLike(id, true);
       return;
     }
+    tap.id = id; tap.t = now;
+    clearTimeout(tap.timer);
+    tap.timer = setTimeout(() => { tap.id = null; window.location.href = photo.href; }, 300);
+    return;
+  }
 
-    const btnRetirer = e.target.closest(".retirer");
-    if (btnRetirer) {
-      e.preventDefault();
-      if (!confirm(dict().confirmRemove)) return;
-      try {
-        await updateDoc(doc(db, "stories", btnRetirer.dataset.id), { expiresAt: Timestamp.now() });
-        stories = stories.filter((s) => s.id !== btnRetirer.dataset.id);
-        dessiner();
-      } catch (err) { alert("Suppression impossible : " + (err.code || err.message)); }
-      return;
+  const btnShare = e.target.closest(".btn-partager");
+  if (btnShare) {
+    e.preventDefault();
+    e.stopPropagation();
+    const storyId = btnShare.dataset.shareId;
+    const sObj = stories.find((x) => x.id === storyId);
+    const shareUrl = `${window.location.origin}/article.html?story=${encodeURIComponent(storyId)}`;
+    const title = sObj ? `${sObj.nom || "Vitrine"} — ${nomDeBoutiqueStory(sObj)}` : "Vitrine Vea Market";
+    if (navigator.share) {
+      try { await navigator.share({ title, url: shareUrl }); return; } catch (_) {}
     }
+    try { await navigator.clipboard.writeText(shareUrl); showStoryToast(dict().linkCopied); }
+    catch (_) { showStoryToast(shareUrl); }
+    return;
+  }
 
-    const btnLike = e.target.closest(".btn-like");
-    if (btnLike) {
-      if (!moi) return;
-      const storyId = btnLike.dataset.likeId;
-      const sObj = stories.find((x) => x.id === storyId);
-      if (!sObj) return;
+  const btnRetirer = e.target.closest(".retirer");
+  if (btnRetirer) {
+    e.preventDefault();
+    if (!confirm(dict().confirmRemove)) return;
+    try {
+      await updateDoc(doc(db, "stories", btnRetirer.dataset.id), { expiresAt: Timestamp.now() });
+      stories = stories.filter((s) => s.id !== btnRetirer.dataset.id);
+      dessiner();
+    } catch (err) { alert("Suppression impossible : " + (err.code || err.message)); }
+    return;
+  }
 
-      const prevLikedBy = Array.isArray(sObj.likedBy) ? [...sObj.likedBy] : [];
-      const prevCount = Math.max(Number(sObj.likes) || 0, prevLikedBy.length);
-      const idx = prevLikedBy.indexOf(moi.uid);
-      const estDejaLike = idx !== -1;
-
-      const nextLikedBy = [...prevLikedBy];
-      let nextCount = prevCount;
-      if (estDejaLike) {
-        nextLikedBy.splice(idx, 1);
-        nextCount = Math.max(0, prevCount - 1);
-      } else {
-        nextLikedBy.push(moi.uid);
-        nextCount = prevCount + 1;
-      }
-
-      sObj.likedBy = nextLikedBy;
-      sObj.likes = nextCount;
-      btnLike.classList.toggle("liked", !estDejaLike);
-      btnLike.setAttribute("aria-pressed", String(!estDejaLike));
-      btnLike.querySelector(".like-count").textContent = nextCount;
-
-      try {
-        await updateDoc(doc(db, "stories", storyId), {
-          likedBy: estDejaLike ? arrayRemove(moi.uid) : arrayUnion(moi.uid),
-          likes: increment(estDejaLike ? -1 : 1)
-        });
-      } catch (err) {
-        console.error("like story :", err);
-        sObj.likedBy = prevLikedBy;
-        sObj.likes = prevCount;
-        btnLike.classList.toggle("liked", estDejaLike);
-        btnLike.setAttribute("aria-pressed", String(estDejaLike));
-        btnLike.querySelector(".like-count").textContent = prevCount;
-        showStoryToast(dict().likeError);
-      }
-    }
-  });
+  const btnLike = e.target.closest(".btn-like");
+  if (btnLike) basculerLike(btnLike.dataset.likeId);
+});
 
   async function reduire(fichier) {
     const img = await createImageBitmap(fichier, { imageOrientation: "from-image" });
@@ -1541,25 +1574,60 @@ function creerCartePub(p) {
     }
   };
 
-  setInterval(() => {
-    let expire = false;
-    document.querySelectorAll(".post").forEach((p) => {
-      const fin = Number(p.dataset.fin);
-      if (fin <= Date.now()) { expire = true; return; }
-      const estProprio = p.dataset.vendeurId === moi?.uid;
-      const urgent = estProprio && estBientotExpire(fin);
-      const tEl = p.querySelector(".boutique-temps");
-      if (tEl) {
-        tEl.textContent = tempsRestant(fin, estProprio);
-        tEl.classList.toggle("urgent", urgent);
-      }
-      const jWrap = p.querySelector(".jauge");
-      if (jWrap) jWrap.classList.toggle("urgent", urgent);
-      const jEl = p.querySelector(".jauge i");
-      if (jEl) jEl.style.width = largeur(fin) + "%";
-    });
-    if (expire) dessiner();
-  }, 60000);
+(() => {
+  const ind = $("ptr"), SEUIL = 70;
+  let y0 = 0, dy = 0, actif = false, occupe = false;
+
+  addEventListener("touchstart", (e) => {
+    if (occupe || scrollY > 0 || $("feuille").classList.contains("ouverte")) return;
+    y0 = e.touches[0].clientY; dy = 0; actif = true;
+    ind.classList.remove("anim");
+  }, { passive: true });
+
+  addEventListener("touchmove", (e) => {
+    if (!actif) return;
+    dy = Math.max(0, e.touches[0].clientY - y0);
+    if (!dy) return;
+    ind.style.opacity = Math.min(1, dy / SEUIL);
+    ind.style.transform = `translateY(${Math.min(dy * .5, 90) - 70}px)`;
+    ind.classList.toggle("pret", dy >= SEUIL);
+  }, { passive: true });
+
+  addEventListener("touchend", async () => {
+    if (!actif) return;
+    actif = false;
+    ind.classList.add("anim");
+    if (dy >= SEUIL) {
+      occupe = true;
+      ind.classList.add("charge");
+      ind.style.opacity = 1;
+      ind.style.transform = "translateY(30px)";
+      try { await charger(); showStoryToast(dict().refreshed); } catch (_) {}
+      occupe = false;
+    }
+    ind.classList.remove("charge", "pret");
+    ind.style.opacity = 0;
+    ind.style.transform = "translateY(-70px)";
+    dy = 0;
+  });
+})();
+
+setInterval(() => {
+  let expire = false;
+  document.querySelectorAll(".post").forEach((p) => {
+    const fin = Number(p.dataset.fin);
+    if (fin <= Date.now()) { expire = true; return; }
+    const estProprio = p.dataset.vendeurId === moi?.uid;
+    const niv = niveau(fin);
+    const tEl = p.querySelector(".boutique-temps");
+    if (tEl) { tEl.textContent = tempsRestant(fin, estProprio); tEl.className = "boutique-temps " + niv; }
+    const jWrap = p.querySelector(".jauge");
+    if (jWrap) jWrap.className = "jauge " + niv;
+    const jEl = p.querySelector(".jauge i");
+    if (jEl) jEl.style.width = largeur(fin) + "%";
+  });
+  if (expire) dessiner();
+}, 60000);
 </script>
 <script src="nav.js" defer></script>
 </body>
