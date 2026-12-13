@@ -484,6 +484,21 @@
   #fermer { cursor:pointer; }
   #message { font-size:.82rem; color:#ef4444; min-height:1em; }
 
+  /* ========== MOBILE ET PWA : la pub se distingue des stories ========== */
+  .pub-card { display:block; color:inherit; text-decoration:none; }
+  @media (max-width:999px) {
+    main { padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px); }
+    .pub-card { margin:24px 14px; border:2px solid var(--accent); border-radius:22px; }
+    .pub-slides { aspect-ratio:1/1; max-height:52vh; width:100%; }
+    .pub-body { flex-direction:column; align-items:stretch; padding:14px; gap:12px; background:var(--accent-soft); }
+    .pub-txt { flex:none; }
+    .pub-txt span { white-space:normal; }
+    .pub-cta { text-align:center; font-size:.9rem; padding:13px; }
+  }
+  @media (display-mode:standalone) {
+    body { padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)); }
+  }
+
   /* ========== ORDINATEUR : colonne boutiques + mur de stories ========== */
   @media (min-width:1000px) {
     body { padding-bottom:48px; }
@@ -572,7 +587,7 @@
   import {
     initializeFirestore, collection, query, where, orderBy, limit,
     getDocs, getDoc, addDoc, updateDoc, setDoc, doc, serverTimestamp, Timestamp,
-    writeBatch, increment, arrayUnion, arrayRemove
+    writeBatch, runTransaction, increment, arrayUnion, arrayRemove
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -881,22 +896,45 @@
   };
   const largeur = (fin) => Math.max(0, Math.min(100, (fin - Date.now()) / DUREE * 100));
 
+  // Une seule vue par utilisateur, même après rechargement ou sur un autre appareil
+  async function compterVueUnique(col, id, donnees) {
+    const cle = `vea_vu_${col}_${id}_${moi.uid}`;
+    if (localStorage.getItem(cle)) return false;
+    const parent = doc(db, col, id);
+    const marque = doc(db, col, id, "vuesPar", moi.uid);
+    const ecrire = (t) => { t.set(marque, donnees); t.update(parent, { vues: increment(1) }); };
+    try {
+      let nouvelle;
+      try {
+        nouvelle = await runTransaction(db, async (t) => {
+          if ((await t.get(marque)).exists()) return false;
+          ecrire(t);
+          return true;
+        });
+      } catch (e) {
+        if (e.code !== "permission-denied") throw e;
+        const lot = writeBatch(db);   // lecture interdite par les règles : mémoire de l'appareil
+        ecrire(lot);
+        await lot.commit();
+        nouvelle = true;
+      }
+      localStorage.setItem(cle, "1");
+      return nouvelle;
+    } catch (e) { console.error("vue :", e); return false; }
+  }
+
   async function enregistrerVueStory(storyId, vendeurId) {
     if (!moi || !storyId || vuesEnregistrees.has(storyId)) return;
     vuesEnregistrees.add(storyId);
+    const nouvelle = await compterVueUnique("stories", storyId, {
+      viewedAt: serverTimestamp(),
+      isOwner: vendeurId === moi.uid
+    });
     const sObj = stories.find((x) => x.id === storyId);
-    if (sObj) sObj.vues = (Number(sObj.vues) || 0) + 1;
-    if (vendeurId === moi.uid) {
-      const el = document.querySelector(`.post[data-id="${CSS.escape(storyId)}"] .vues-val`);
-      if (el && sObj) el.textContent = dict().viewsLabel(sObj.vues);
-    }
-    try {
-      await setDoc(doc(db, "stories", storyId, "vuesPar", moi.uid), {
-        viewedAt: serverTimestamp(),
-        isOwner: vendeurId === moi.uid
-      }, { merge: true });
-      await updateDoc(doc(db, "stories", storyId), { vues: increment(1) });
-    } catch (_) {}
+    if (!nouvelle || !sObj) return;
+    sObj.vues = (Number(sObj.vues) || 0) + 1;
+    const el = document.querySelector(`.post[data-id="${CSS.escape(storyId)}"] .vues-val`);
+    if (el) el.textContent = dict().viewsLabel(sObj.vues);
   }
 
   const storyObserver = new IntersectionObserver((entries) => {
@@ -1087,14 +1125,16 @@ const pubObserver = new IntersectionObserver((entries) => {
     pubObserver.unobserve(en.target);
     if (!id || pubsVues.has(id)) return;
     pubsVues.add(id);
-    compterPub(id, "vues");
+    compterVueUnique("pubs", id, { createdAt: serverTimestamp() });
   });
 }, { threshold: 0.6 });
 
 function creerCartePub(p) {
   const imgs = (Array.isArray(p.images) ? p.images : []).slice(0, 10);
-  const el = document.createElement("div");
+  const el = document.createElement("a");
   el.className = "pub-card";
+  el.href = `article.html?pub=${encodeURIComponent(p.id)}`;
+  el.setAttribute("aria-label", `Voir la publicité : ${p.titre || ""}`);
   el.dataset.pubId = p.id;
   el.innerHTML = `<div class="pub-wrap"><span class="pub-tag">Sponsorisé</span>
     <div class="pub-slides">${imgs.map((u, i) => `<img src="${esc(optimise(u, 800))}" alt="" loading="${i ? "lazy" : "eager"}" decoding="async">`).join("")}</div>
@@ -1105,8 +1145,9 @@ function creerCartePub(p) {
     const i = Math.round(sl.scrollLeft / (sl.clientWidth || 1));
     el.querySelectorAll(".pub-dots i").forEach((d, k) => d.classList.toggle("on", k === i));
   }, { passive: true });
-  el.onclick = () => {
-    const aller = () => { window.location.href = `article.html?pub=${encodeURIComponent(p.id)}`; };
+  el.onclick = (e) => {
+    e.preventDefault();
+    const aller = () => { window.location.href = el.href; };
     Promise.race([compterPub(p.id, "clics"), new Promise((r) => setTimeout(r, 500))]).then(aller);
   };
   pubObserver.observe(el);
