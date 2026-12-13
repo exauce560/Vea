@@ -17,10 +17,9 @@
     --text-muted:#64748b;
     --border-color:#e2e8f0;
     --accent:#0284c7;
-    --accent-soft:rgba(2,132,199,.1);
+    --accent-soft:rgba(2,132,199,.12);
     --like-color:#ef4444;
-    --like-soft:rgba(239,68,68,.16);
-    --wa-color:#22c55e;
+    --wa-color:#16a34a;
   }
   [data-theme="dark"] {
     --bg-color:#0f172a;
@@ -29,10 +28,9 @@
     --text-muted:#94a3b8;
     --border-color:#334155;
     --accent:#38bdf8;
-    --accent-soft:rgba(56,189,248,.14);
+    --accent-soft:rgba(56,189,248,.16);
     --like-color:#f87171;
-    --like-soft:rgba(248,113,113,.2);
-    --wa-color:#4ade80;
+    --wa-color:#22c55e;
   }
   * {
     box-sizing:border-box;
@@ -44,7 +42,7 @@
   body {
     background:var(--bg-color);
     color:var(--text-color);
-    padding:0 0 40px;
+    padding:0 0 44px;
     transition:background-color .25s ease,color .25s ease;
     -webkit-text-size-adjust:100%;
   }
@@ -56,7 +54,7 @@
     align-items:center;
     justify-content:space-between;
     gap:10px;
-    padding:calc(14px + env(safe-area-inset-top,0px)) 14px 6px calc(14px + env(safe-area-inset-left,0px));
+    padding:calc(14px + env(safe-area-inset-top,0px)) 14px 8px calc(14px + env(safe-area-inset-left,0px));
   }
   h1 {
     font-size:1.34rem;
@@ -66,13 +64,11 @@
   .pill-12h {
     font-size:.7rem;
     font-weight:800;
-    color:#d97706;
-    background:rgba(245,158,11,.14);
-    border:1px solid rgba(245,158,11,.3);
+    color:var(--accent);
+    background:var(--accent-soft);
     padding:4px 10px;
     border-radius:999px;
   }
-  [data-theme="dark"] .pill-12h { color:#fbbf24; }
 
   /* Ronds des boutiques */
   .ronds {
@@ -104,7 +100,7 @@
     padding:3px;
     background:var(--border-color);
   }
-  .anneau.actif { background:conic-gradient(#f59e0b,#ef4444,#0284c7,#f59e0b); }
+  .anneau.actif { background:var(--accent); }
   .avatar {
     display:flex;
     align-items:center;
@@ -113,17 +109,17 @@
     height:100%;
     border-radius:50%;
     overflow:hidden;
-    background:#0284c7;
+    background:var(--accent);
     color:#fff;
     font-weight:800;
     font-size:1.25rem;
-    border:2px solid rgba(255,255,255,.85);
+    border:2px solid rgba(255,255,255,.9);
   }
   .avatar img { width:100%; height:100%; object-fit:cover; }
   .legende {
     display:block;
     font-size:.7rem;
-    font-weight:600;
+    font-weight:700;
     margin-top:6px;
     overflow:hidden;
     white-space:nowrap;
@@ -137,7 +133,7 @@
     height:26px;
     border-radius:50%;
     border:3px solid var(--bg-color);
-    background:#0284c7;
+    background:var(--accent);
     color:#fff;
     font-size:1.1rem;
     line-height:1;
@@ -150,7 +146,7 @@
     display:flex;
     gap:8px;
     overflow-x:auto;
-    padding:10px 14px 4px;
+    padding:10px 14px 6px;
     scrollbar-width:none;
   }
   .filtres-genres::-webkit-scrollbar { display:none; }
@@ -171,16 +167,14 @@
     color:#ffffff;
   }
 
-  /* Carte Story : photo plein espace + éléments superposés */
+  /* Carte Story : photo plein espace + superposition propre et hiérarchisée */
   .post {
     position:relative;
-    margin:12px;
-    border-radius:22px;
+    margin:10px 0 18px;
     overflow:hidden;
     background:#0f172a;
-    aspect-ratio:3/4;
-    box-shadow:0 12px 28px rgba(15,23,42,.18);
-    scroll-margin-top:12px;
+    aspect-ratio:4/5;
+    scroll-margin-top:10px;
   }
   .photo-plein {
     position:absolute;
@@ -200,8 +194,8 @@
     top:0;
     left:0;
     right:0;
-    height:104px;
-    background:linear-gradient(180deg,rgba(2,6,23,.78) 0%,rgba(2,6,23,0) 100%);
+    height:96px;
+    background:linear-gradient(180deg,rgba(2,6,23,.76) 0%,rgba(2,6,23,0) 100%);
     pointer-events:none;
     z-index:2;
   }
@@ -210,28 +204,28 @@
     bottom:0;
     left:0;
     right:0;
-    height:185px;
-    background:linear-gradient(0deg,rgba(2,6,23,.88) 0%,rgba(2,6,23,.45) 55%,rgba(2,6,23,0) 100%);
+    height:190px;
+    background:linear-gradient(0deg,rgba(2,6,23,.9) 0%,rgba(2,6,23,.52) 58%,rgba(2,6,23,0) 100%);
     pointer-events:none;
     z-index:2;
   }
 
-  /* En-tête superposé (clic sur profil/nom -> page boutique) */
+  /* Haut : profil + nom boutique (clic -> page boutique) */
   .superpose-haut {
     position:absolute;
     top:12px;
-    left:12px;
-    right:12px;
+    left:14px;
+    right:14px;
     display:flex;
     align-items:center;
     justify-content:space-between;
-    gap:8px;
+    gap:10px;
     z-index:4;
   }
   .lien-boutique {
     display:flex;
     align-items:center;
-    gap:9px;
+    gap:10px;
     text-decoration:none;
     color:#ffffff;
     min-width:0;
@@ -245,9 +239,9 @@
   .boutique-meta { min-width:0; }
   .boutique-nom {
     display:block;
-    font-size:.92rem;
+    font-size:.94rem;
     font-weight:800;
-    text-shadow:0 1px 4px rgba(0,0,0,.6);
+    color:#ffffff;
     overflow:hidden;
     text-overflow:ellipsis;
     white-space:nowrap;
@@ -255,110 +249,108 @@
   .boutique-temps {
     display:block;
     font-size:.7rem;
-    color:rgba(255,255,255,.82);
-    text-shadow:0 1px 3px rgba(0,0,0,.6);
+    color:rgba(255,255,255,.8);
   }
   .retirer {
-    border:1px solid rgba(255,255,255,.35);
+    border:0;
     border-radius:10px;
     padding:6px 10px;
-    background:rgba(239,68,68,.85);
-    color:#fff;
+    background:rgba(15,23,42,.72);
+    color:#fecaca;
     font-size:.72rem;
     font-weight:700;
     cursor:pointer;
   }
 
-  /* Bloc infos + actions superposées en bas */
+  /* Bas : colonne bien espacée (1. Titre/genre/prix, 2. Actions alignées) */
   .superpose-bas {
     position:absolute;
-    left:12px;
-    right:12px;
-    bottom:12px;
+    left:14px;
+    right:14px;
+    bottom:14px;
     z-index:4;
     display:flex;
     flex-direction:column;
-    gap:10px;
+    gap:12px;
     color:#ffffff;
   }
   .ligne-produit {
     display:flex;
     align-items:flex-end;
     justify-content:space-between;
-    gap:10px;
+    gap:12px;
     text-decoration:none;
     color:#ffffff;
   }
   .produit-texte { min-width:0; flex:1; }
   .produit-genre {
     display:inline-block;
-    font-size:.64rem;
+    font-size:.65rem;
     font-weight:800;
     text-transform:uppercase;
     letter-spacing:.04em;
-    background:rgba(255,255,255,.18);
-    padding:3px 8px;
+    background:rgba(255,255,255,.16);
+    color:#ffffff;
+    padding:2px 8px;
     border-radius:999px;
-    margin-bottom:4px;
+    margin-bottom:5px;
   }
   .produit-nom {
-    font-size:1.02rem;
+    font-size:1.04rem;
     font-weight:800;
     line-height:1.25;
-    text-shadow:0 1px 4px rgba(0,0,0,.65);
     overflow:hidden;
     text-overflow:ellipsis;
     white-space:nowrap;
   }
   .produit-prix {
-    background:#0284c7;
+    background:var(--accent);
     color:#ffffff;
     font-weight:800;
     font-size:.98rem;
     padding:6px 12px;
     border-radius:12px;
     white-space:nowrap;
-    box-shadow:0 4px 12px rgba(0,0,0,.3);
   }
 
   .barre-superposee {
     display:flex;
     align-items:center;
     justify-content:space-between;
-    gap:8px;
-    flex-wrap:wrap;
+    gap:10px;
   }
-  .groupe-gauche { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .groupe-gauche {
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
   .btn-overlay {
     display:inline-flex;
     align-items:center;
     gap:6px;
-    border:1px solid rgba(255,255,255,.28);
-    background:rgba(15,23,42,.65);
+    border:1px solid rgba(255,255,255,.24);
+    background:rgba(15,23,42,.72);
     color:#ffffff;
-    font-size:.78rem;
+    font-size:.8rem;
     font-weight:700;
-    padding:7px 11px;
+    padding:8px 12px;
     border-radius:12px;
     cursor:pointer;
     text-decoration:none;
+    white-space:nowrap;
   }
   .btn-overlay svg { width:16px; height:16px; flex:0 0 16px; }
   .btn-like.liked {
-    background:rgba(239,68,68,.9);
-    border-color:rgba(254,202,202,.6);
+    background:var(--like-color);
+    border-color:transparent;
     color:#ffffff;
   }
   .btn-like.liked svg { fill:currentColor; stroke:currentColor; }
   .btn-whatsapp {
-    background:rgba(22,163,74,.92);
-    border-color:rgba(187,247,208,.55);
+    background:var(--wa-color);
+    border-color:transparent;
     color:#ffffff;
     font-weight:800;
-  }
-  .wa-num {
-    font-size:.72rem;
-    opacity:.92;
   }
 
   .jauge {
@@ -366,21 +358,21 @@
     left:0;
     right:0;
     bottom:0;
-    height:4px;
-    background:rgba(255,255,255,.22);
+    height:3px;
+    background:rgba(255,255,255,.2);
     z-index:5;
   }
-  .jauge i { display:block; height:100%; background:linear-gradient(90deg,#38bdf8,#f59e0b); }
+  .jauge i { display:block; height:100%; background:var(--accent); }
 
   .vide { color:var(--text-muted); font-size:.88rem; text-align:center; padding:44px 16px; }
 
-  /* Carte Publicité dans le fil Story */
+  /* Affiche Publicité pleine largeur (gauche à droite) */
   .story-pub {
-    margin:14px 12px 18px;
-    border-radius:20px;
+    width:100%;
+    margin:14px 0 20px;
     background:var(--card);
-    border:1.5px solid rgba(245,158,11,.55);
-    box-shadow:0 8px 24px rgba(15,23,42,.08);
+    border-top:1px solid var(--border-color);
+    border-bottom:1px solid var(--border-color);
     overflow:hidden;
     cursor:pointer;
   }
@@ -389,18 +381,17 @@
     align-items:center;
     justify-content:space-between;
     padding:8px 14px;
-    background:linear-gradient(90deg,rgba(245,158,11,.16),rgba(2,132,199,.14));
-    border-bottom:1px solid var(--border-color);
+    background:var(--accent-soft);
     font-size:.7rem;
     font-weight:800;
     letter-spacing:.04em;
     text-transform:uppercase;
   }
-  .story-pub-badge { color:#d97706; }
-  [data-theme="dark"] .story-pub-badge { color:#fbbf24; }
-  .story-pub-media { position:relative; background:var(--border-color); }
+  .story-pub-badge { color:var(--accent); }
+  .story-pub-media { position:relative; width:100%; background:var(--border-color); }
   .story-pub-slides {
     display:flex;
+    width:100%;
     overflow-x:auto;
     scroll-snap-type:x mandatory;
     scrollbar-width:none;
@@ -413,6 +404,7 @@
     height:100%;
     object-fit:cover;
     scroll-snap-align:center;
+    display:block;
   }
   .story-pub-dots {
     position:absolute;
@@ -430,7 +422,7 @@
     border-radius:50%;
     background:rgba(255,255,255,.55);
   }
-  .story-pub-dots i.on { background:#fff; transform:scale(1.15); }
+  .story-pub-dots i.on { background:#fff; }
   .story-pub-pied {
     display:flex;
     align-items:center;
@@ -438,7 +430,7 @@
     padding:12px 14px;
   }
   .story-pub-copy { flex:1; min-width:0; }
-  .story-pub-copy strong { display:block; font-size:.94rem; font-weight:800; }
+  .story-pub-copy strong { display:block; font-size:.95rem; font-weight:800; }
   .story-pub-copy span {
     display:block;
     font-size:.8rem;
@@ -452,7 +444,7 @@
     border:0;
     border-radius:12px;
     padding:9px 14px;
-    background:#0284c7;
+    background:var(--accent);
     color:#fff;
     font-size:.78rem;
     font-weight:800;
@@ -511,13 +503,13 @@
     .filtres-genres { padding:8px 0 4px; flex-wrap:wrap; }
     #fil {
       display:grid;
-      grid-template-columns:repeat(auto-fill,minmax(310px,1fr));
+      grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
       gap:20px;
       padding-top:16px;
       align-items:start;
     }
-    .post { margin:0; }
-    .story-pub { grid-column:1/-1; margin:4px 0; }
+    .post { margin:0; border-radius:20px; }
+    .story-pub { grid-column:1/-1; margin:4px 0; border-radius:18px; border:1px solid var(--border-color); }
     .vide { grid-column:1/-1; }
     .feuille { align-items:center; }
     form { border-radius:22px; }
@@ -755,10 +747,12 @@
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
 
-  // Le nom de la boutique est lu dans shopName
+  // Nom de la boutique toujours lu depuis shopName
   const lireShopName = (data, fallback = "") => {
-    const raw = (data && data.shopName) || fallback || "";
-    return String(raw).trim() || dict().defaultShop;
+    const val = data && typeof data.shopName === "string" ? data.shopName.trim() : "";
+    if (val) return val;
+    const fb = typeof fallback === "string" ? fallback.trim() : "";
+    return fb || dict().defaultShop;
   };
 
   const nettoyerWhatsapp = (num) => String(num || "").replace(/[^\d]/g, "");
@@ -830,7 +824,7 @@
   function contenuAvatar(id, nom) {
     const v = infosVendeur(id);
     const src = v.photoUrl || v.photo;
-    return src ? `<img src="${esc(src)}" alt="">` : esc((nom || "?").charAt(0).toUpperCase());
+    return src ? `<img src="${esc(src)}" alt="" loading="eager" decoding="async">` : esc((nom || "?").charAt(0).toUpperCase());
   }
   const avatar = (id, nom) => `<span class="avatar">${contenuAvatar(id, nom)}</span>`;
 
@@ -883,13 +877,11 @@
     const nbLikes = Math.max(Number(s.likes) || 0, likedBy.length);
     const nbVues = Number(s.vues) || 0;
 
-    const waRaw = whatsappStory(s);
-    const waDigits = nettoyerWhatsapp(waRaw);
+    const waDigits = nettoyerWhatsapp(whatsappStory(s));
     const waHref = waDigits
       ? `https://wa.me/${waDigits}?text=${encodeURIComponent(`Bonjour ${boutique}, je vous contacte pour : ${s.nom || "votre story"}`)}`
       : "";
 
-    // Vues visibles uniquement si c'est la story de l'utilisateur connecté
     const vuesHtml = estProprietaire
       ? `<span class="btn-overlay" title="${esc(dict().viewsLabel(nbVues))}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -900,19 +892,19 @@
         </span>`
       : "";
 
+    // Bouton WhatsApp uniquement (numéro masqué, ouverture directe de WhatsApp au clic)
     const waHtml = waHref
       ? `<a class="btn-overlay btn-whatsapp" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
           </svg>
           <span>${esc(dict().whatsappLabel)}</span>
-          <span class="wa-num">${esc(waRaw)}</span>
         </a>`
       : "";
 
     return `<article class="post" id="s-${esc(s.id)}" data-id="${esc(s.id)}" data-vendeur-id="${esc(s.vendeurId)}" data-fin="${fin}">
       <a class="photo-plein" href="${lienProduit}">
-        <img src="${esc(image)}" alt="${esc(s.nom)}" loading="lazy" decoding="async">
+        <img src="${esc(image)}" alt="${esc(s.nom)}" loading="eager" decoding="async">
       </a>
       <div class="degrade-haut"></div>
       <div class="degrade-bas"></div>
@@ -956,7 +948,7 @@
     </article>`;
   }
 
-  // ---- Publicités (référence acceuil_2.html, affichage propre au fil story) ----
+  // ---- Publicités (référence acceuil_2.html, pleine largeur dans Story) ----
   const PUB_PREMIERE = 3;
   const PUB_ENSUITE = 6;
   const PUB_POIDS = { ville: 3, province: 2, pays: 1 };
@@ -1060,7 +1052,7 @@
         <span>${esc(lireShopName(p, p.annonceur || "Vea Market"))}</span>
       </div>
       ${imgs.length ? `<div class="story-pub-media">
-        <div class="story-pub-slides">${imgs.map((u, i) => `<img src="${esc(optImg(u))}" alt="" loading="${i ? "lazy" : "eager"}" decoding="async">`).join("")}</div>
+        <div class="story-pub-slides">${imgs.map((u) => `<img src="${esc(optImg(u))}" alt="" loading="eager" decoding="async">`).join("")}</div>
         ${imgs.length > 1 ? `<div class="story-pub-dots">${imgs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}
       </div>` : ""}
       <div class="story-pub-pied">
