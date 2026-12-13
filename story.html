@@ -487,22 +487,103 @@
   /* ========== MOBILE ET PWA : la pub se distingue des stories ========== */
   .pub-card { display:block; color:inherit; text-decoration:none; }
 @media (max-width:999px) {
-  main { padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px); }
 
-  /* Même format que les stories (4/5, pleine largeur) */
+  /* ===== Fil continu, bord à bord ===== */
+  main { padding:0; }
+  #fil { display:block; margin:0; padding:0; }
+
+  /* Accroche douce : chaque carte se cale proprement en haut */
+  html { scroll-snap-type:y proximity; }
+
+  .post,
   .pub-card {
     position:relative;
     display:block;
-    margin:10px 0 18px;
-    aspect-ratio:4/5;
+    width:100%;
+    margin:0;                      /* plus aucun espace entre les cartes */
     border-radius:0;
+    box-shadow:none;
+    aspect-ratio:4/5;
+    max-height:82dvh;              /* évite les cartes trop hautes sur tablette */
     overflow:hidden;
-    background:#0f172a;
-    box-shadow:var(--shadow);
-    /* La petite différence : liserés colorés haut et bas */
-    border-top:4px solid var(--accent);
-    border-bottom:4px solid var(--accent);
+    background:#0b1220;
+    border-bottom:2px solid var(--bg-color);   /* fine séparation nette */
+    scroll-snap-align:start;
+    scroll-margin-top:0;
   }
+
+  /* ===== Stories : finitions ===== */
+  .post .photo-plein img { transform:none; }
+  .post:active .photo-plein img { transform:scale(1.015); }
+  .superpose-haut { top:calc(12px + env(safe-area-inset-top,0px) * 0); left:14px; right:14px; }
+  .superpose-bas { left:14px; right:14px; bottom:16px; }
+  .degrade-bas { height:240px; }
+
+  /* ===== Publicité : même cadre, signature visuelle propre ===== */
+  .pub-card { cursor:pointer; color:#fff; text-decoration:none; }
+
+  /* Liseré dégradé fin en haut = repère « pub » discret mais net */
+  .pub-card::before {
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg,#a855f7,#ec4899,#f59e0b);
+    z-index:6;
+  }
+
+  .pub-wrap { position:absolute; inset:0; }
+  .pub-slides {
+    width:100%; height:100%;
+    aspect-ratio:auto; max-height:none;
+    scroll-snap-type:x mandatory;
+  }
+  .pub-slides img { height:100%; object-fit:cover; scroll-snap-align:center; }
+
+  /* Badge « Sponsorisé » façon verre dépoli */
+  .pub-tag {
+    top:16px; left:14px;
+    padding:5px 11px;
+    font-size:.68rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase;
+    color:#fff;
+    background:rgba(15,23,42,.55);
+    border:1px solid rgba(255,255,255,.28);
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    border-radius:999px;
+  }
+
+  /* Points = segments de progression, comme les stories */
+  .pub-dots { top:16px; bottom:auto; left:auto; right:14px; justify-content:flex-end; gap:4px; }
+  .pub-dots i { width:18px; height:3px; border-radius:2px; background:rgba(255,255,255,.35); }
+  .pub-dots i.on { background:#fff; }
+
+  /* Zone texte + bouton, superposée en bas sur un dégradé */
+  .pub-body {
+    position:absolute; left:0; right:0; bottom:0; z-index:4;
+    display:flex; flex-direction:column; align-items:stretch; gap:12px;
+    padding:90px 14px 18px;
+    background:linear-gradient(0deg,rgba(2,6,23,.94) 0%,rgba(2,6,23,.62) 55%,rgba(2,6,23,0) 100%);
+    pointer-events:none;           /* le clic passe à la carte entière */
+  }
+  .pub-txt { flex:none; }
+  .pub-txt strong { color:#fff; font-size:1.18rem; line-height:1.25; letter-spacing:-.01em; margin-bottom:4px; }
+  .pub-txt span { color:rgba(255,255,255,.86); font-size:.88rem; white-space:normal;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .pub-cta {
+    text-align:center; font-size:.95rem; padding:14px;
+    border-radius:14px;
+    box-shadow:0 8px 22px rgba(168,85,247,.35);
+  }
+  .pub-cta:active { transform:scale(.98); }
+
+  /* ===== Barre du haut et ronds ===== */
+  .ronds { padding:8px 14px 12px; }
+  .filtres-genres { padding:10px 14px 12px; }
+}
+
+/* PWA installée : marges propres haut et bas */
+@media (display-mode:standalone) {
+  .top-bar { padding-top:calc(14px + env(safe-area-inset-top,0px)); }
+  body { padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)); }
+}
   .pub-wrap { position:absolute; inset:0; }
   .pub-slides { width:100%; height:100%; max-height:none; aspect-ratio:auto; }
   .pub-slides img { height:100%; }
