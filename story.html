@@ -993,6 +993,26 @@ html { overscroll-behavior-y:contain; }
   }
 
   const infosVendeur = (id) => (id === moi.uid ? profil : vendeurs.get(id)) || {};
+    // Localisation d'une story = localisation de son vendeur
+  const geoDe = (id) => {
+    const v = infosVendeur(id);
+    const a = v.address || {};
+    return {
+      ville: normGeo(a.city || v.city || v.ville),
+      province: normGeo(a.province || v.province),
+      pays: clePays(a.country || v.country || v.pays)
+    };
+  };
+  // 0 = ma ville, 1 = ma province, 2 = mon pays, 3 = autres pays
+  const rangGeo = (s) => {
+    const g = geoDe(s.vendeurId);
+    const v = normGeo(userCity), pr = normGeo(userProvince), pa = clePays(userCountry);
+    if (v && g.ville === v) return 0;
+    if (pr && g.province === pr) return 1;
+    if (pa && g.pays === pa) return 2;
+    return 3;
+  };
+  const dateStory = (s) => s.createdAt?.toMillis?.() || 0;
   const nomDeBoutiqueStory = (s) => lireShopName(infosVendeur(s.vendeurId), s.shopName);
   const whatsappStory = (s) => {
     const v = infosVendeur(s.vendeurId);
@@ -1335,10 +1355,9 @@ function creerCartePub(p) {
   function dessiner() {
     storyObserver.disconnect();
     const suivis = Array.isArray(profil[CHAMP_ABONNEMENTS]) ? profil[CHAMP_ABONNEMENTS] : [];
-    const rang = (s) => s.vendeurId === moi.uid ? 0 : suivis.includes(s.vendeurId) ? 1 : 2;
     const actives = stories
       .filter((s) => s.expiresAt && s.expiresAt.toMillis() > Date.now())
-      .sort((a, b) => rang(a) - rang(b));
+      .sort((a, b) => rangGeo(a) - rangGeo(b) || dateStory(b) - dateStory(a));
 
     const boutiques = new Map();
     actives.forEach((s) => { if (!boutiques.has(s.vendeurId)) boutiques.set(s.vendeurId, s); });
@@ -1357,6 +1376,7 @@ function creerCartePub(p) {
     }
     boutiques.forEach((s, id) => {
       if (id === moi.uid) return;
+      if (!suivis.includes(id)) return;
       const nomB = nomDeBoutiqueStory(s);
       html += `<button type="button" class="rond" data-aller="${esc(s.id)}">
         <span class="anneau actif">${avatar(id, nomB)}</span>
