@@ -227,6 +227,27 @@
       transform: translateX(-50%) translateY(0);
       opacity: 1;
     }
+
+.empty-illustration { grid-column:1/-1; display:flex; flex-direction:column; align-items:center; gap:16px; margin-top:70px; padding:0 20px; text-align:center; color:var(--empty-text); font-size:.95rem; }
+.empty-illustration svg { width:150px; height:150px; }
+
+/* iPhone et PWA : encoche, barre du bas */
+body {
+  min-height:100dvh;
+  padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(96px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));
+}
+.toast-notification { bottom:calc(96px + env(safe-area-inset-bottom,0px)); white-space:nowrap; }
+* { -webkit-tap-highlight-color:transparent; }
+
+/* PC : contenu centré, cartes en colonnes */
+@media (min-width:900px) {
+  body { padding:32px 32px 96px; }
+  .header, .vendors-list { width:100%; max-width:1040px; margin-left:auto; margin-right:auto; }
+  .title { font-size:1.7rem; }
+  .vendors-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:18px; }
+  .empty-illustration { margin-top:100px; }
+  .empty-illustration svg { width:200px; height:200px; }
+}
   </style>
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
@@ -346,6 +367,15 @@
     let currentUser = null;
     let userDocRef = null; // Stockera la référence dynamique au document utilisateur
     let seenVendorsMap = {};
+const EMPTY_SVG = `
+  <div class="empty-illustration">
+    <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M22 50v50a6 6 0 0 0 6 6h64a6 6 0 0 0 6-6V50"/>
+      <path d="M14 32l8-18h76l8 18c0 7-5.5 12-12 12s-12-5-12-12c0 7-5.5 12-12 12s-12-5-12-12c0 7-5.5 12-12 12s-12-5-12-12c0 7-5.5 12-12 12s-12-5-12-12c0 7-5.5 12-12 12s-12-5-12-12z"/>
+      <path d="M48 106V78a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v28"/>
+    </svg>
+    <p>${t.noSubscriptions}</p>
+  </div>`;
 
     function showToast(message) {
       const toast = document.getElementById("toast");
@@ -389,7 +419,7 @@
         }
 
         if (!userSnap || !userSnap.exists() || !userSnap.data().abonnements || userSnap.data().abonnements.length === 0) {
-          container.innerHTML = `<div class="empty-state">${t.noSubscriptions}</div>`;
+          container.innerHTML = EMPTY_SVG;
           return;
         }
 
@@ -450,7 +480,7 @@
 
           container.appendChild(card);
         }
-
+        if (!container.children.length) container.innerHTML = EMPTY_SVG;
       } catch (err) {
         console.error("Erreur abonnements :", err);
         container.innerHTML = `<div class="empty-state">${t.errorLoading}</div>`;
@@ -500,44 +530,27 @@
       }
     }
 
-    async function toggleSubscription(vendorId, button, collectionName) {
-      if (!currentUser || !userDocRef) return;
+async function toggleSubscription(vendorId, button, collectionName) {
+  if (!currentUser || !userDocRef) return;
+  button.disabled = true;
 
-      const isSubbed = button.classList.contains("subscribed");
-      const targetVendorRef = doc(db, collectionName || "vendeurs", vendorId);
+  try {
+    await updateDoc(userDocRef, { abonnements: arrayRemove(vendorId) });
+  } catch (err) {
+    console.error(err);
+    button.disabled = false;
+    showToast(appLang === "en" ? "Please try again." : "Réessayez.");
+    return;
+  }
 
-      if (isSubbed) {
-        button.classList.remove("subscribed");
-        button.classList.add("not-subscribed");
-        button.textContent = t.subscribe;
+  updateDoc(doc(db, collectionName || "vendeurs", vendorId), { followersCount: increment(-1) })
+    .catch((err) => console.error(err));
 
-        await updateDoc(userDocRef, {
-          abonnements: arrayRemove(vendorId)
-        }).catch(err => console.error(err));
-
-        await updateDoc(targetVendorRef, {
-          followersCount: increment(-1)
-        }).catch(err => console.error(err));
-
-        showToast(t.unsubscribedToast);
-
-      } else {
-        button.classList.remove("not-subscribed");
-        button.classList.add("subscribed");
-        button.textContent = t.subscribed;
-
-        await updateDoc(userDocRef, {
-          abonnements: arrayUnion(vendorId)
-        }).catch(err => console.error(err));
-
-        await updateDoc(targetVendorRef, {
-          followersCount: increment(1),
-          showToastCount: increment(1)
-        }).catch(err => console.error(err));
-
-        showToast(t.subscribedToast);
-      }
-    }
+  button.closest(".vendor-card").remove();
+  const container = document.getElementById("vendorsList");
+  if (!container.children.length) container.innerHTML = EMPTY_SVG;
+  showToast(t.unsubscribedToast);
+}
   </script>
 <script src="nav.js" defer></script>
 </body>

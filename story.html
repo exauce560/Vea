@@ -707,7 +707,6 @@ html { overscroll-behavior-y:contain; }
 
   const CLOUD_NAME = "t7p90uie";
   const UPLOAD_PRESET = "vea-upload";
-  const CHAMP_ABONNEMENTS = "abonnements";
   const DUREE = 12 * 3600 * 1000;
   const SLOTS = ["s0", "s1", "s2"];
   const MAX_STORIES = SLOTS.length;   // stories actives maximum par vendeur   // stories actives maximum par vendeur
@@ -962,6 +961,15 @@ html { overscroll-behavior-y:contain; }
 
   const monNomBoutique = () => lireShopName(profil, dict().defaultShop);
 
+let abonnements = [];
+async function chargerAbonnements() {
+  try {
+    let s = await getDoc(doc(db, "acheteurs", moi.uid));
+    if (!s.exists()) s = await getDoc(doc(db, "vendeurs_clients", moi.uid));
+    abonnements = s.exists() && Array.isArray(s.data().abonnements) ? s.data().abonnements : [];
+  } catch (e) { console.error("abonnements :", e); }
+}
+
   async function charger() {
     try {
       const snap = await getDocs(query(
@@ -971,6 +979,7 @@ html { overscroll-behavior-y:contain; }
         limit(150)
       ));
       stories = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      await chargerAbonnements();
       await chargerVendeurs();
       dessiner();
     } catch (e) {
@@ -980,7 +989,8 @@ html { overscroll-behavior-y:contain; }
   }
 
   async function chargerVendeurs() {
-    const ids = [...new Set(stories.map((s) => s.vendeurId).filter((id) => id && id !== moi.uid && !vendeurs.has(id)))];
+    const ids = [...new Set([...stories.map((s) => s.vendeurId), ...abonnements])]
+      .filter((id) => id && id !== moi.uid && !vendeurs.has(id));
     if (!ids.length) return;
     await Promise.all(ids.map(async (id) => {
       try {
@@ -1354,7 +1364,6 @@ function creerCartePub(p) {
 
   function dessiner() {
     storyObserver.disconnect();
-    const suivis = Array.isArray(profil[CHAMP_ABONNEMENTS]) ? profil[CHAMP_ABONNEMENTS] : [];
     const actives = stories
       .filter((s) => s.expiresAt && s.expiresAt.toMillis() > Date.now())
       .sort((a, b) => rangGeo(a) - rangGeo(b) || dateStory(b) - dateStory(a));
@@ -1374,15 +1383,18 @@ function creerCartePub(p) {
         <button type="button" class="plus" aria-label="Ajouter une vitrine">+</button>
       </div>`;
     }
-    boutiques.forEach((s, id) => {
-      if (id === moi.uid) return;
-      if (!suivis.includes(id)) return;
-      const nomB = nomDeBoutiqueStory(s);
-      html += `<button type="button" class="rond" data-aller="${esc(s.id)}">
-        <span class="anneau actif">${avatar(id, nomB)}</span>
-        <span class="legende">${esc(nomB)}</span>
-      </button>`;
-    });
+    abonnements
+      .filter((id) => id !== moi.uid && vendeurs.has(id))
+      .sort((a, b) => boutiques.has(b) - boutiques.has(a))
+      .forEach((id) => {
+        const s = boutiques.get(id);
+        const v = infosVendeur(id);
+        const nomB = lireShopName(v, v.nom || s?.shopName);
+        html += `<button type="button" class="rond" data-aller="${s ? esc(s.id) : ""}" data-boutique="${esc(id)}">
+            <span class="anneau ${s ? "actif" : ""}">${avatar(id, nomB)}</span>
+            <span class="legende">${esc(nomB)}</span>
+        </button>`;
+      });
     $("ronds").innerHTML = html;
     $("ronds").hidden = !html;
 
@@ -1446,8 +1458,13 @@ $("ronds").addEventListener("click", (e) => {
   if (e.target.closest(".plus")) return ouvrir();
   const r = e.target.closest(".rond");
   if (!r) return;
-  if (r.dataset.aller) $("s-" + r.dataset.aller)?.scrollIntoView({ behavior: "smooth" });
-  else ouvrir();
+  const { aller, boutique } = r.dataset;
+  if (aller) {
+    if (!$("s-" + aller)) { genreActif = "__ALL__"; dessiner(); }
+    $("s-" + aller)?.scrollIntoView({ behavior: "smooth" });
+  } else if (boutique) {
+    window.location.href = lienBoutiqueUrl(boutique, r.querySelector(".legende").textContent);
+  } else ouvrir();
 });
 const tap = { id: null, t: 0, timer: null };
 const COEUR = '<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
