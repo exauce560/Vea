@@ -746,6 +746,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     const initialProductId = urlParams.get('id');
     const initialPubId = urlParams.get('pub');
+    const initialStoryId = urlParams.get('story');
 
     let currentUser = null;
     let userRole = "acheteur";
@@ -907,7 +908,7 @@ let dernierVendeur = null;
 
 function lireOrdreAccueil() {
   try {
-    if (initialPubId) return [];   // venu d'une pub : le fil repart des articles récents
+    if (initialPubId || initialStoryId) return [];   // venu d'une pub ou story : repart des articles récents
     const o = JSON.parse(localStorage.getItem("vea_feed_ordre"));
     if (!o || !Array.isArray(o.ids) || Date.now() - o.t > 30 * 60 * 1000) return [];
     if (initialProductId && o.ids[0] !== initialProductId) return [];
@@ -1057,6 +1058,23 @@ async function loadFeedData() {
         loading.style.display = "none";
       } else {
         showToast("Cette publicité n'est plus disponible.");
+      }
+    }
+    if (initialStoryId) {
+      const storyData = await chargerStory(initialStoryId);
+      if (storyData) {
+        const feed = document.getElementById("feedContainer");
+        idsAffiches.add("story:" + storyData.id);
+        const card = buildStoryCard(storyData);
+        feed.appendChild(card);
+        fondObserver.observe(card);
+        chargerVendeurs([storyData.vendeurId]).then(() => {
+          remplirVendeur(card, { vendeurId: storyData.vendeurId });
+          avatarObserver.observe(card);
+        });
+        loading.style.display = "none";
+      } else {
+        showToast("Cette story n'est plus disponible.");
       }
     }
     ajouterCartes(await pagePromise);
@@ -1264,6 +1282,93 @@ document.addEventListener("keydown", (e) => {
         remplirVendeur(card, { vendeurId: pub.ownerId });
         avatarObserver.observe(card);
       });
+    }
+
+// ----- Musiques pour les stories -----
+    const STORY_MUSIQUES = [
+      { label: "Story 1", src: "musique-4.mp3" },
+      { label: "Story 2", src: "musique-5.mp3" },
+      { label: "Story 3", src: "musique-6.mp3" }
+    ];
+
+    async function chargerStory(id) {
+      try {
+        const snap = await getDoc(doc(db, "stories", id));
+        if (!snap.exists()) return null;
+        const s = snap.data();
+        const estExpiree = s.expiresAt?.toMillis ? s.expiresAt.toMillis() <= Date.now() : false;
+        return {
+          id: snap.id,
+          vendeurId: s.vendeurId || "",
+          image: s.image || DEFAULT_AVATAR,
+          vendu: estExpiree
+        };
+      } catch (e) {
+        console.error("Erreur chargement story :", e);
+        return null;
+      }
+    }
+
+    function buildStoryCard(story) {
+      const card = document.createElement("div");
+      card.className = "product-view" + (story.vendu ? " is-sold" : "");
+      card.dataset.vendeurId = story.vendeurId || "";
+
+      const optionsHTML = STORY_MUSIQUES.map((m, i) =>
+        `<option value="${esc(m.src)}" ${i === 0 ? "selected" : ""}>${esc(m.label)}</option>`
+      ).join("");
+
+      card.innerHTML = `
+        <div class="image-carousel">
+          <img class="bg-image" src="${esc(story.image)}" alt="Story" fetchpriority="high" decoding="async">
+        </div>
+        <div class="overlay-gradient"></div>
+        ${story.vendu ? '<div class="sold-overlay"><div class="sold-stamp"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>EXPIRÉE</span></div></div>' : ''}
+
+        <div class="vendor-header">
+          <a class="vendor-link" href="visit-visit-v.html?vendeurId=${esc(story.vendeurId || '')}">
+            <img class="vendor-avatar" src="${DEFAULT_AVATAR}" alt="Boutique">
+            <div class="vendor-info">
+              <div class="vendor-name-wrapper">
+                <span class="vendor-name">---</span>
+                <span class="account-boost-badge-container"></span>
+              </div>
+              <span class="vendor-location">
+                <span class="v-country">---</span>, <span class="v-city">---</span>
+              </span>
+            </div>
+          </a>
+          <div class="vendor-flag-container vendor-flag">🌐</div>
+        </div>
+
+        <div class="product-details">
+          <label for="storyMusicSelect" class="product-meta">Musique de la story</label>
+          <select id="storyMusicSelect" aria-label="Choisir la musique de la story" style="padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.85);color:#fff;border:1px solid rgba(255,255,255,0.25);font-size:0.95rem;">
+            ${optionsHTML}
+          </select>
+        </div>
+      `;
+
+      const selectEl = card.querySelector("#storyMusicSelect");
+      const lancerMusique = () => {
+        pubCourante = { play: lancerMusique, stop: pubPauseMusique };
+        pubMuet = false;
+        pubJouerMusique(selectEl.value);
+      };
+
+      selectEl.addEventListener("change", lancerMusique);
+
+      new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting && e.intersectionRatio >= 0.6) {
+            lancerMusique();
+          } else {
+            pubPauseMusique();
+          }
+        });
+      }, { threshold: [0.6] }).observe(card);
+
+      return card;
     }
 
     function buildProductCard(product) {
