@@ -700,13 +700,15 @@ html { overscroll-behavior-y:contain; }
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
     initializeFirestore, collection, query, where, orderBy, limit,
-    getDocs, getDoc, addDoc, updateDoc, setDoc, doc, serverTimestamp, Timestamp,
+    getDocs, getDoc, getDocFromServer, addDoc, updateDoc, setDoc, deleteDoc, doc, serverTimestamp, Timestamp,
     writeBatch, runTransaction, increment, arrayUnion, arrayRemove
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const CLOUD_NAME = "t7p90uie";
   const UPLOAD_PRESET = "vea-upload";
+  const CLOUDINARY_API_KEY = "897827468582151";
+const CLOUDINARY_API_SECRET = "fptH9ot6EpUSKh2aiICiUqTtY8c";
   const DUREE = 12 * 3600 * 1000;
   const SLOTS = ["s0", "s1", "s2"];
   const MAX_STORIES = SLOTS.length;   // stories actives maximum par vendeur   // stories actives maximum par vendeur
@@ -933,6 +935,62 @@ html { overscroll-behavior-y:contain; }
   const vendeurs = new Map();
   const vuesEnregistrees = new Set();
 
+// ---------- HORLOGE DU SERVEUR ----------
+let decalage = 0;
+const nowServeur = () => Date.now() + decalage;
+
+async function synchroniserHorloge(uid) {
+  try {
+    const ref = doc(db, "horloge", uid);
+    const t0 = Date.now();
+    await setDoc(ref, { t: serverTimestamp() });
+    const snap = await getDocFromServer(ref);
+    const t1 = Date.now();
+    decalage = snap.data().t.toMillis() - (t0 + t1) / 2;
+  } catch (e) { console.error("horloge :", e); }
+}
+
+// Fin réelle d'une story : jamais plus de 12 h après sa création (heure serveur)
+const finDe = (s) => {
+  const e = s.expiresAt?.toMillis?.() || 0;
+  const c = s.createdAt?.toMillis?.() || 0;
+  return c ? Math.min(e || Infinity, c + DUREE) : e;
+};
+
+// ---------- SUPPRESSION CLOUDINARY + FIRESTORE ----------
+async function sha1Hex(texte) {
+  const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(texte));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function supprimerPhotoCloudinary(publicId) {
+  const timestamp = Math.floor(nowServeur() / 1000);
+  const signature = await sha1Hex(`public_id=${publicId}&timestamp=${timestamp}${CLOUDINARY_API_SECRET}`);
+  const fd = new FormData();
+  fd.append("public_id", publicId);
+  fd.append("timestamp", String(timestamp));
+  fd.append("api_key", CLOUDINARY_API_KEY);
+  fd.append("signature", signature);
+  const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/destroy`, { method: "POST", body: fd });
+  const j = await r.json();
+  return j.result === "ok" || j.result === "not found";
+}
+
+let nettoyageFait = false;
+async function nettoyerExpirees() {
+  if (nettoyageFait) return;
+  nettoyageFait = true;
+  try {
+    const limite = Timestamp.fromMillis(nowServeur() - DUREE);
+    const snap = await getDocs(query(collection(db, "stories"), where("createdAt", "<", limite), limit(20)));
+    for (const d of snap.docs) {
+      const { publicId } = d.data();
+      if (publicId && !(await supprimerPhotoCloudinary(publicId))) continue; // photo non supprimée : on garde la story pour réessayer
+      await deleteDoc(d.ref);
+    }
+  } catch (e) { console.error("nettoyage :", e); }
+}
+
   onAuthStateChanged(auth, async (user) => {
     if (!user) { window.location.href = "index.html"; return; }
     moi = user;
@@ -955,8 +1013,10 @@ html { overscroll-behavior-y:contain; }
     userProvince = addr.province || profil.province || "";
     userCountry = addr.country || profil.country || profil.pays || "";
 
+    await synchroniserHorloge(user.uid);
     await charger();
     await chargerPubs();
+    nettoyerExpirees();
   });
 
   const monNomBoutique = () => lireShopName(profil, dict().defaultShop);
@@ -974,8 +1034,8 @@ async function chargerAbonnements() {
     try {
       const snap = await getDocs(query(
         collection(db, "stories"),
-        where("expiresAt", ">", Timestamp.now()),
-        orderBy("expiresAt", "desc"),
+        where("createdAt", ">", Timestamp.fromMillis(nowServeur() - DUREE)),
+        orderBy("createdAt", "desc"),
         limit(150)
       ));
       stories = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -1032,10 +1092,6 @@ async function chargerAbonnements() {
     const v = infosVendeur(s.vendeurId);
     return String(v.telephone || v.phone || v.whatsapp || s.whatsapp || "").replace(/[^\d+]/g, "");
   };
-  const niveau = (fin) => {
-    const r = fin - Date.now();
-    return r <= 3600000 ? "t-low" : r <= 6 * 3600000 ? "t-mid" : "t-ok";
-  };
 
   function contenuAvatar(id, nom) {
     const v = infosVendeur(id);
@@ -1044,19 +1100,22 @@ async function chargerAbonnements() {
   }
   const avatar = (id, nom) => `<span class="avatar">${contenuAvatar(id, nom)}</span>`;
 
+  const niveau = (fin) => {
+    const r = fin - nowServeur();
+    return r <= 3600000 ? "t-low" : r <= 6 * 3600000 ? "t-mid" : "t-ok";
+  };
   const estBientotExpire = (fin) => {
-    const reste = fin - Date.now();
+    const reste = fin - nowServeur();
     return reste > 0 && reste <= 60 * 60 * 1000;
   };
-
   const tempsRestant = (fin, estProprietaire = false) => {
-    const reste = Math.max(0, fin - Date.now());
+    const reste = Math.max(0, fin - nowServeur());
     const h = Math.floor(reste / 3600000);
     const m = Math.floor(reste / 60000) % 60;
     const base = dict().remaining(h, m);
     return (estProprietaire && estBientotExpire(fin)) ? `${base} • ${dict().expiringSoon}` : base;
   };
-  const largeur = (fin) => Math.max(0, Math.min(100, (fin - Date.now()) / DUREE * 100));
+  const largeur = (fin) => Math.max(0, Math.min(100, (fin - nowServeur()) / DUREE * 100));
 
   // Une seule vue par utilisateur, même après rechargement ou sur un autre appareil
   async function compterVueUnique(col, id, donnees) {
@@ -1110,7 +1169,7 @@ async function chargerAbonnements() {
   }, { threshold: 0.55 });
 
   function post(s) {
-    const fin = s.expiresAt.toMillis();
+    const fin = finDe(s);
     const lienProduit = `article.html?story=${encodeURIComponent(s.id)}`;
     const image = String(s.image || "").replace("/upload/", "/upload/f_auto,q_auto,w_900/");
     const boutique = nomDeBoutiqueStory(s);
@@ -1365,7 +1424,7 @@ function creerCartePub(p) {
   function dessiner() {
     storyObserver.disconnect();
     const actives = stories
-      .filter((s) => s.expiresAt && s.expiresAt.toMillis() > Date.now())
+      .filter((s) => finDe(s) > nowServeur())
       .sort((a, b) => rangGeo(a) - rangGeo(b) || dateStory(b) - dateStory(a));
 
     const boutiques = new Map();
@@ -1588,7 +1647,7 @@ $("fil").addEventListener("click", async (e) => {
     applyLang(lang);
   };
 const mesActives = () => stories.filter((s) =>
-  s.vendeurId === moi?.uid && s.expiresAt && s.expiresAt.toMillis() > Date.now()).length;
+  s.vendeurId === moi?.uid && finDe(s) > nowServeur()).length;
 
 function ouvrir() {
   if (mesActives() >= MAX_STORIES) return showStoryToast(dict().limitReached(MAX_STORIES));
@@ -1613,7 +1672,7 @@ $("formulaire").onsubmit = async (e) => {
     // 1. Trouver un emplacement libre avant d'envoyer la photo
     const quotaRef = doc(db, "story_quota", moi.uid);
     const q = (await getDoc(quotaRef)).data() || {};
-    const slot = SLOTS.find((k) => !q[k] || q[k].exp.toMillis() <= Date.now());
+    const slot = SLOTS.find((k) => !q[k] || q[k].exp.toMillis() <= nowServeur());
     if (!slot) throw new Error(dict().limitReached(MAX_STORIES));
 
     // 2. Envoyer la photo
@@ -1627,7 +1686,7 @@ $("formulaire").onsubmit = async (e) => {
 
     // 3. Créer la story ET réserver l'emplacement dans le même batch
     const storyRef = doc(collection(db, "stories"));
-    const expiresAt = Timestamp.fromMillis(Date.now() + DUREE);
+    const expiresAt = Timestamp.fromMillis(nowServeur() + DUREE);
     const lot = writeBatch(db);
     lot.set(storyRef, {
       vendeurId: moi.uid,
