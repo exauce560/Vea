@@ -1316,27 +1316,35 @@ try { const c = JSON.parse(localStorage.getItem("vea_pubs_cache") || "null"); if
 async function chargerPubs() {
   try {
     const c = JSON.parse(localStorage.getItem("vea_pubs_cache") || "null");
-    if (c && Date.now() - c.t < 10 * 60 * 1000) return;
+    if (c && Array.isArray(c.items) && c.items.length && Date.now() - c.t < 10 * 60 * 1000) return;
     const snap = await getDocs(query(collection(db, "pubs"), where("statut", "==", "active"), limit(100)));
     pubsActives = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    localStorage.setItem("vea_pubs_cache", JSON.stringify({ t: Date.now(), items: pubsActives }));
+    if (pubsActives.length) localStorage.setItem("vea_pubs_cache", JSON.stringify({ t: Date.now(), items: pubsActives }));
     dessiner();
   } catch (e) { console.error("pubs :", e); }
 }
 
 function roueDePubs() {
-  const now = Date.now(), v = normGeo(userCity), pr = normGeo(userProvince), pa = clePays(userCountry);
-  const ok = [];
+  const now = nowServeur(), v = normGeo(userCity), pr = normGeo(userProvince), pa = clePays(userCountry);
+  const ok = [], bilan = [];
   for (const p of pubsActives) {
-    if (msDe(p.startAt) > now || msDe(p.endAt) <= now) continue;
     const a = p.audience || {};
     const ap = clePays(a.pays || a.paysKey);
-    if (ap && pa && ap !== pa) continue;
-    const vise = a.type === "ville" ? !!v && a.villeKey === v
-      : a.type === "province" ? !!pr && a.provinceKey === pr
-      : a.type === "pays" ? !!ap && ap === pa : false;
-    if (vise) ok.push({ p, w: PUB_POIDS[a.type] || 1 });
+    let raison = "OK";
+    if (msDe(p.startAt) > now) raison = "pas encore commencée";
+    else if (msDe(p.endAt) <= now) raison = "terminée";
+    else if (ap && pa && ap !== pa) raison = `pays différent (pub=${ap}, moi=${pa})`;
+    else {
+      const vise = a.type === "ville" ? !!v && a.villeKey === v
+        : a.type === "province" ? !!pr && a.provinceKey === pr
+        : a.type === "pays" ? !!ap && ap === pa : false;
+      if (!vise) raison = `audience ${a.type} non ciblée (ville=${v}, province=${pr})`;
+      else ok.push({ p, w: PUB_POIDS[a.type] || 1 });
+    }
+    bilan.push({ titre: p.titre, raison });
   }
+  console.log("Pubs chargées :", pubsActives.length, "| Ma zone :", userCity, "/", userProvince, "/", userCountry);
+  console.table(bilan);
   ok.sort((x, y) => y.w - x.w);
   const roue = [];
   for (let r = 0; r < 3; r++) ok.forEach((x) => { if (x.w > r) roue.push(x.p); });
