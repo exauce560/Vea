@@ -3,20 +3,57 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Portefeuille & Premium Pro</title>
+  <title>Premium & Boost</title>
+  <script>
+    (function () {
+      var set = function () {
+        var t = "light";
+        try { t = localStorage.getItem("app_theme") || "light"; } catch (e) {}
+        document.documentElement.setAttribute("data-theme", t);
+      };
+      set();
+      window.addEventListener("storage", function (e) { if (e.key === "app_theme") set(); });
+    })();
+  </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    :root {
-      --bg-main: #0B0F19;
-      --card-bg: #151C2C;
-      --card-border: rgba(255, 255, 255, 0.08);
-      --accent-gold: linear-gradient(135deg, #FFD700, #FFA500);
-      --accent-purple: linear-gradient(135deg, #6366F1, #8B5CF6);
-      --accent-green: #10B981;
-      --accent-red: #EF4444;
-      --text-white: #FFFFFF;
-      --text-muted: #94A3B8;
-    }
+:root {
+  --bg-main: #f3f5f8;
+  --card-bg: #ffffff;
+  --card-border: rgba(15, 23, 42, 0.10);
+  --accent-gold: linear-gradient(135deg, #FFD700, #FFA500);
+  --accent-purple: linear-gradient(135deg, #6366F1, #8B5CF6);
+  --accent-green: #059669;
+  --accent-red: #EF4444;
+  --text-white: #0f172a;      /* texte principal */
+  --text-muted: #64748b;
+  --text-soft: #475569;
+  --soft: rgba(15, 23, 42, 0.04);
+  --soft2: rgba(15, 23, 42, 0.08);
+  --input-bg: #f1f5f9;
+  --toast-bg: #ffffff;
+  --thumb-bg: #e2e8f0;
+  --blue: #0284c7;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-main: #0B0F19;
+  --card-bg: #151C2C;
+  --card-border: rgba(255, 255, 255, 0.08);
+  --accent-green: #10B981;
+  --text-white: #FFFFFF;
+  --text-muted: #94A3B8;
+  --text-soft: #CBD5E1;
+  --soft: rgba(255, 255, 255, 0.03);
+  --soft2: rgba(255, 255, 255, 0.08);
+  --input-bg: rgba(0, 0, 0, 0.3);
+  --toast-bg: #1E293B;
+  --thumb-bg: #1E293B;
+  --blue: #38BDF8;
+  color-scheme: dark;
+}
+
 
     * {
       box-sizing: border-box;
@@ -571,9 +608,9 @@
       justify-content: center;
       gap: 6px;
     }
- * {
+* {
     -webkit-tap-highlight-color: transparent;
- }
+  }
 /* Pas d'espace vide quand il n'y a aucun boost / VIP actif */
 .active-status-container:empty { display: none; }
 
@@ -693,88 +730,153 @@
   .ub-thumb { height: 130px; }
   .ub-btn:hover { filter: brightness(1.12); }
 }
-.pp-notif{display:none;margin:12px 0 16px;padding:12px;border-radius:14px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);font-size:.8rem;gap:10px;align-items:center}
-.pp-notif button{margin-left:auto;border:0;border-radius:10px;padding:8px 12px;font-weight:800;background:#38bdf8;color:#0b0f19}
-.pub-promo{margin:26px 0 10px}
-.pp-hero{position:relative;border-radius:22px;overflow:hidden;min-height:230px;background:#1e293b url(habit.jpg) center/cover}
-.pp-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,15,25,.15),rgba(11,15,25,.92))}
-.pp-hero-in{position:relative;padding:22px 18px;display:flex;flex-direction:column;justify-content:flex-end;min-height:230px;gap:8px}
-.pp-kicker{font-size:.7rem;font-weight:800;letter-spacing:.08em;color:#f472b6;text-transform:uppercase}
-.pp-hero h2{font-size:1.4rem;line-height:1.2;font-weight:800}
-.pp-hero p{font-size:.85rem;color:#cbd5e1}
-.pp-actions{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
-.pp-btn{border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:.85rem;cursor:pointer;color:#fff;background:linear-gradient(135deg,#a855f7,#ec4899)}
-.pp-btn.ghost{background:rgba(255,255,255,.16)}
-.pp-btn:disabled{opacity:.5}
-.pp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.pp-stat{background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:12px 6px;text-align:center}
-.pp-stat b{display:block;font-size:1.15rem}
-.pp-stat span{font-size:.68rem;color:var(--text-muted)}
-.pp-h{font-size:1rem;font-weight:800;margin:20px 0 8px}
-.pp-steps{display:grid;gap:8px}
-.pp-step{display:flex;gap:12px;align-items:center;background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:12px}
-.pp-step i{flex:0 0 38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(168,85,247,.16);color:#c084fc}
-.pp-step div{font-size:.8rem;color:var(--text-muted)}
-.pp-step strong{display:block;color:#fff;font-size:.9rem}
-.pp-ex{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-.pp-ex::-webkit-scrollbar{display:none}
-.pp-ex div{flex:0 0 82%;scroll-snap-align:center;aspect-ratio:16/9;border-radius:16px;background:#1e293b center/cover;position:relative}
-.pp-ex span{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:10px}
-.pp-tabs{display:flex;gap:6px}
-.pp-tab{flex:1;border:1px solid var(--card-border);background:var(--card-bg);color:var(--text-muted);border-radius:14px;padding:0;overflow:hidden;cursor:pointer;font-weight:700;font-size:.78rem}
-.pp-tab .im{height:56px;background:#1e293b center/cover}
-.pp-tab em{display:block;padding:7px 2px;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pp-tab.on{border-color:#ec4899;color:#fff}
-.pp-prices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.pp-price{position:relative;text-align:left;background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:12px;color:#fff;cursor:pointer}
-.pp-price.on{border-color:#ec4899;background:rgba(236,72,153,.08)}
-.pp-price b{font-size:1.15rem;display:block}
-.pp-price small{color:var(--text-muted);font-size:.7rem}
-.pp-price i{position:absolute;top:-8px;right:8px;background:#ec4899;color:#fff;font-style:normal;font-size:.58rem;font-weight:800;padding:2px 7px;border-radius:8px}
-.pp-places{margin-top:10px;font-size:.78rem;color:#fbbf24;text-align:center;min-height:1em}
-.pp-guar{display:grid;gap:6px}
-.pp-guar div{font-size:.8rem;color:var(--text-muted)}
-.pp-guar i{color:#34d399;margin-right:8px}
-.pp-cta{width:100%;margin-top:14px;padding:15px;font-size:.95rem}
-.pv{border-radius:16px;overflow:hidden;background:var(--bg-main);border:1px solid var(--card-border)}
-.pv-img{aspect-ratio:16/9;background:#1e293b center/cover;position:relative}
-.pv-img span{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:10px}
-.pv-b{padding:10px 12px}
-.pv-b strong{display:block;font-size:.95rem}
-.pv-b p{font-size:.78rem;color:var(--text-muted);margin:2px 0 8px}
-.pv-b em{font-style:normal;display:inline-block;background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;font-size:.74rem;font-weight:800;padding:6px 12px;border-radius:10px}
-.pw-steps{display:flex;gap:5px;margin:12px 0}
-.pw-steps i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.12)}
-.pw-steps i.on{background:#ec4899}
-.pw-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
-.pw-thumbs div{aspect-ratio:1;border-radius:10px;background:#1e293b center/cover;position:relative}
-.pw-thumbs b{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-size:.7rem;display:flex;align-items:center;justify-content:center}
-.pw-row{display:flex;gap:8px;margin-top:14px}
-.pw-row .pp-btn{flex:1}
-.pw-total{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 0;font-size:.85rem;color:var(--text-muted)}
-.pw-total b{font-size:1.3rem;color:#fff}
-.pw-field{display:block;margin-top:10px;font-size:.78rem;color:var(--text-muted)}
-.pw-field input,.pw-field select,.pw-field textarea{width:100%;margin-top:4px;background:var(--bg-main);border:1px solid var(--card-border);color:#fff;border-radius:12px;padding:11px;font-size:.9rem}
-.pw-note{font-size:.75rem;color:var(--text-muted);margin-top:8px}
-.demo{position:fixed;inset:0;z-index:3000;background:#000;display:none}
-.demo.on{display:block}
-.demo-img{position:absolute;inset:0;background:#000 center/cover no-repeat}
-.demo-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 25%,rgba(0,0,0,0) 45%,rgba(0,0,0,.88) 100%)}
-.demo-bars{position:absolute;top:0;left:0;right:0;display:flex;gap:3px;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 8px;pointer-events:none}
-.demo-bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}
-.demo-bars i b{display:block;height:100%;width:0;background:#fff}
-.demo-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 22px);right:14px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;z-index:2}
-.demo-over{position:absolute;left:0;right:0;bottom:0;padding:20px 20px calc(env(safe-area-inset-bottom,0px) + 28px);color:#fff;pointer-events:none;z-index:1}
-.demo-tag{display:inline-block;background:rgba(236,72,153,.9);font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:10px}
-.demo-titre{font-size:1.5rem;font-weight:800;line-height:1.2;margin-top:10px}
-.demo-texte{font-size:.95rem;color:#e2e8f0;margin-top:6px}
-.demo-cta{display:none;margin-top:16px;width:100%;padding:15px;font-size:1rem;pointer-events:auto}
+    /* ================= PUBLICITÉ ================= */
+    .pub-promo{margin:26px 0 10px}
+    .pp-hero{position:relative;border-radius:22px;overflow:hidden;min-height:230px;background:#1e293b url(habit.jpg) center/cover}
+    .pp-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,15,25,.15),rgba(11,15,25,.92))}
+    .pp-hero-in{position:relative;padding:22px 18px;display:flex;flex-direction:column;justify-content:flex-end;min-height:230px;gap:8px}
+    .pp-kicker{font-size:.7rem;font-weight:800;letter-spacing:.08em;color:#f472b6;text-transform:uppercase}
+    .pp-hero h2{font-size:1.4rem;line-height:1.2;font-weight:800}
+    .pp-hero p{font-size:.85rem;color:#cbd5e1}
+    .pp-actions{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+    .pp-btn{border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:.85rem;cursor:pointer;color:#fff;background:linear-gradient(135deg,#a855f7,#ec4899)}
+    .pp-btn.ghost{background:rgba(255,255,255,.16)}
+    .pp-btn:disabled{opacity:.5}
+    .pp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+    .pp-stat{background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:12px 6px;text-align:center}
+    .pp-stat b{display:block;font-size:1.15rem}
+    .pp-stat span{font-size:.68rem;color:var(--text-muted)}
+    .pp-h{font-size:1rem;font-weight:800;margin:20px 0 8px}
+    .pp-steps{display:grid;gap:8px}
+    .pp-step{display:flex;gap:12px;align-items:center;background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:12px}
+    .pp-step i{flex:0 0 38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(168,85,247,.16);color:#c084fc}
+    .pp-step div{font-size:.8rem;color:var(--text-muted)}
+    .pp-step strong{display:block;color:#fff;font-size:.9rem}
+    .pp-ex{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+    .pp-ex::-webkit-scrollbar{display:none}
+    .pp-ex div{flex:0 0 82%;scroll-snap-align:center;aspect-ratio:16/9;border-radius:16px;background:#1e293b center/cover;position:relative}
+    .pp-ex span{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:10px}
+    .pp-tabs{display:flex;gap:6px}
+    .pp-tab{flex:1;border:1px solid var(--card-border);background:var(--card-bg);color:var(--text-muted);border-radius:14px;padding:0;overflow:hidden;cursor:pointer;font-weight:700;font-size:.78rem}
+    .pp-tab .im{height:56px;background:#1e293b center/cover}
+    .pp-tab em{display:block;padding:7px 2px;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pp-tab.on{border-color:#ec4899;color:#fff}
+    .pp-prices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    .pp-price{position:relative;text-align:left;background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:12px;color:#fff;cursor:pointer}
+    .pp-price.on{border-color:#ec4899;background:rgba(236,72,153,.08)}
+    .pp-price b{font-size:1.15rem;display:block}
+    .pp-price small{color:var(--text-muted);font-size:.7rem}
+    .pp-price i{position:absolute;top:-8px;right:8px;background:#ec4899;color:#fff;font-style:normal;font-size:.58rem;font-weight:800;padding:2px 7px;border-radius:8px}
+    .pp-places{margin-top:10px;font-size:.78rem;color:#fbbf24;text-align:center;min-height:1em}
+    .pp-guar{display:grid;gap:6px}
+    .pp-guar div{font-size:.8rem;color:var(--text-muted)}
+    .pp-guar i{color:#34d399;margin-right:8px}
+    .pp-cta{width:100%;margin-top:14px;padding:15px;font-size:.95rem}
+    .pv{border-radius:16px;overflow:hidden;background:var(--bg-main);border:1px solid var(--card-border)}
+    .pv-img{aspect-ratio:16/9;background:#1e293b center/cover;position:relative}
+    .pv-img span{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:10px}
+    .pv-b{padding:10px 12px}
+    .pv-b strong{display:block;font-size:.95rem}
+    .pv-b p{font-size:.78rem;color:var(--text-muted);margin:2px 0 8px}
+    .pv-b em{font-style:normal;display:inline-block;background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;font-size:.74rem;font-weight:800;padding:6px 12px;border-radius:10px}
+    .pw-steps{display:flex;gap:5px;margin:12px 0}
+    .pw-steps i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.12)}
+    .pw-steps i.on{background:#ec4899}
+    .pw-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+    .pw-thumbs div{aspect-ratio:1;border-radius:10px;background:#1e293b center/cover;position:relative}
+    .pw-thumbs b{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-size:.7rem;display:flex;align-items:center;justify-content:center}
+    .pw-row{display:flex;gap:8px;margin-top:14px}
+    .pw-row .pp-btn{flex:1}
+    .pw-total{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 0;font-size:.85rem;color:var(--text-muted)}
+    .pw-total b{font-size:1.3rem;color:#fff}
+    .pw-field{display:block;margin-top:10px;font-size:.78rem;color:var(--text-muted)}
+    .pw-field input,.pw-field select,.pw-field textarea{width:100%;margin-top:4px;background:var(--bg-main);border:1px solid var(--card-border);color:#fff;border-radius:12px;padding:11px;font-size:.9rem}
+    .pw-note{font-size:.75rem;color:var(--text-muted);margin-top:8px}
+    .demo{position:fixed;inset:0;z-index:3000;background:#000;display:none}
+    .demo.on{display:block}
+    .demo-img{position:absolute;inset:0;background:#000 center/cover no-repeat}
+    .demo-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 25%,rgba(0,0,0,0) 45%,rgba(0,0,0,.88) 100%)}
+    .demo-bars{position:absolute;top:0;left:0;right:0;display:flex;gap:3px;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 8px;pointer-events:none}
+    .demo-bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}
+    .demo-bars i b{display:block;height:100%;width:0;background:#fff}
+    .demo-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 22px);right:14px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;z-index:2}
+    .demo-over{position:absolute;left:0;right:0;bottom:0;padding:20px 20px calc(env(safe-area-inset-bottom,0px) + 28px);color:#fff;pointer-events:none;z-index:1}
+    .demo-tag{display:inline-block;background:rgba(236,72,153,.9);font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:10px}
+    .demo-titre{font-size:1.5rem;font-weight:800;line-height:1.2;margin-top:10px}
+    .demo-texte{font-size:.95rem;color:#e2e8f0;margin-top:6px}
+    .demo-cta{display:none;margin-top:16px;width:100%;padding:15px;font-size:1rem;pointer-events:auto}
 
-/* PC : la section pub reste lisible */
+/* ===== THÈME CLAIR / SOMBRE ===== */
+body { transition: background-color .3s, color .3s; }
+
+.plan-price, .article-item-title, .pp-step strong, .pp-price, .pw-total b,
+.input-box input, .pw-field input, .pw-field select, .pw-field textarea { color: var(--text-white); }
+
+.input-box input { background: var(--input-bg); }
+.modal-content   { background: var(--card-bg); }
+.toast           { background: var(--toast-bg); }
+.ub-thumb        { background: var(--thumb-bg); }
+.plan-features li { color: var(--text-soft); }
+.status-timer    { color: var(--blue); }
+
+.progress-bar, .pw-steps i, .btn-buy-standard { background: var(--soft2); }
+.payment-opt, .article-item-card, .ub-card    { background: var(--soft); }
+
+.confirm-btn.no, .pp-btn.ghost { background: var(--soft2); color: var(--text-white); }
+.pp-tab.on { color: var(--text-white); }
+
+/* Le texte sur la grande photo reste blanc dans les deux thèmes */
+.pp-hero h2 { color: #fff; }
+.pp-hero p  { color: #cbd5e1; }
+.pp-hero .pp-btn.ghost { background: rgba(255,255,255,.16); color: #fff; }
+
+@media (min-width: 768px) {
+  .back-btn { background: var(--soft); }
+  .back-btn:hover { background: var(--soft2); }
+}
+
+/* PC : la section pub reste lisible (spécifique web) */
 @media (min-width: 768px) {
   .pub-promo { max-width: 760px; margin-left: auto; margin-right: auto; }
 }
 
+/* Mode clair : le doré pâle est illisible sur fond blanc */
+[data-theme="light"] .plan-card.gold-border h3,
+[data-theme="light"] .status-card.vip .status-title { color: #b45309 !important; }
+[data-theme="light"] .plan-card,
+[data-theme="light"] .status-card,
+[data-theme="light"] .pp-stat,
+[data-theme="light"] .pp-step { box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); }
+/* Contraste en mode clair */
+[data-theme="light"] .pp-places { color: #b45309; }
+[data-theme="light"] .trust-footer a { color: #0284c7 !important; }
+[data-theme="light"] .pp-guar i { color: #059669; }
+/* Boutons grisés pendant qu'un paiement est en cours */
+body.paiement-en-cours .btn-buy-plan,
+body.paiement-en-cours .ub-btn,
+body.paiement-en-cours #pwPayBtn,
+body.paiement-en-cours #confirmBoostArticleBtn {
+  opacity: .45;
+  pointer-events: none;
+}
+/* ===== Écran d'attente du paiement ===== */
+.pay-overlay{display:none;position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:20px}
+.pay-overlay.on{display:flex}
+.pay-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:24px;padding:28px 22px;width:100%;max-width:400px;text-align:center}
+.pay-ico{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;background:rgba(99,102,241,.15);color:#818CF8}
+.pay-ico.ok{background:rgba(16,185,129,.15);color:var(--accent-green)}
+.pay-ico.ko{background:rgba(239,68,68,.15);color:var(--accent-red)}
+.pay-ico.wait{background:rgba(245,158,11,.15);color:#d97706}
+.pay-card h3{font-size:1.15rem;font-weight:800;margin-bottom:6px}
+.pay-card p{font-size:.88rem;color:var(--text-muted);line-height:1.45}
+.pay-summary{margin:16px 0 4px;padding:12px;border-radius:14px;background:var(--soft);border:1px solid var(--card-border);font-size:.92rem;font-weight:700}
+.pay-summary small{display:block;font-weight:400;color:var(--text-muted);font-size:.74rem;margin-top:3px}
+.pay-timer{margin-top:14px;font-size:1.6rem;font-weight:900;font-variant-numeric:tabular-nums}
+.pay-timer:empty{display:none}
+.pay-ref{margin-top:14px;font-size:.78rem;color:var(--text-muted);word-break:break-all}
+.pay-ref:empty{display:none}
+.pay-ref b{display:block;margin-top:2px;font-size:.95rem;color:var(--text-white);user-select:all}
+.pay-info{font-size:.82rem;color:var(--text-muted);margin:-8px 0 14px;line-height:1.4}
   </style>
 
 <meta name="mobile-web-app-capable" content="yes">
@@ -837,9 +939,9 @@
     <button class="back-btn" onclick="history.back()">
       <i class="fa-solid fa-arrow-left"></i>
     </button>
-    <div class="header-title" data-i18n="header_title">Portefeuille & Boost</div>
+    <div class="header-title" data-i18n="header_title">Premium & Boost</div>
     <div class="security-badge">
-      <i class="fa-solid fa-shield-halved"></i> 256-bit
+      <i class="fa-solid fa-shield-halved"></i> Paiement sécurisé
     </div>
   </div>
 
@@ -871,9 +973,9 @@
         <div class="plan-price">1.50 $ <span data-i18n="per_7days">/ 7 jours</span></div>
       </div>
       <ul class="plan-features">
-        <li><i class="fa-solid fa-circle-check"></i> <span data-i18n="feat_boost_1">Positionné en tête de recherche</span></li>
-        <li><i class="fa-solid fa-circle-check"></i> <span data-i18n="feat_boost_2">Badge "Sponsorisé" attractif</span></li>
-        <li><i class="fa-solid fa-circle-check"></i> <span data-i18n="feat_boost_3">+300% de vues estimées</span></li>
+        <li><i class="fa-solid fa-circle-check"></i> <span data-i18n="feat_boost_1">Votre article remonte dans le fil d'accueil</span></li>
+        <li><i class="fa-solid fa-circle-check"></i> <span data-i18n="feat_boost_2">Badge bleu visible sur votre article</span></li>
+        <li><i class="fa-solid fa-circle-check"></i> <span data-i18n="feat_boost_3">Actif pendant 7 jours</span></li>
       </ul>
       <button class="btn-buy-plan btn-buy-standard" onclick="startBoostProcess()" data-i18n="btn_boost_item">
         Booster un article
@@ -886,19 +988,20 @@
         <div class="plan-info">
           <h3 style="color: #FFD700;" data-i18n="vip_title">Vendeur VIP Premium</h3>
         </div>
-        <div class="plan-price">5.00 $ <span data-i18n="per_month">/ mois</span></div>
+        <div class="plan-price">5.00 $ <span data-i18n="per_month">/ 30 jours</span></div>
       </div>
       <ul class="plan-features">
-        <li><i class="fa-solid fa-circle-check"></i> <span data-i18n="feat_vip_1">Badge "Vendeur VIP" Doré</span></li>
-        <li><i class="fa-solid fa-circle-check"></i> <span data-i18n="feat_vip_2">Publication d'articles en illimité</span></li>
-        <li><i class="fa-solid fa-circle-check"></i> <span data-i18n="feat_vip_3">Accès au tableau de bord des vues</span></li>
-        <li><i class="fa-solid fa-circle-check"></i> <span data-i18n="feat_vip_4">Support WhatsApp prioritaire 24/7</span></li>
+        <li><i class="fa-solid fa-circle-check"></i> <span data-i18n="feat_vip_1">Badge « Pro » doré sur vos articles</span></li>
+        <li><i class="fa-solid fa-circle-check"></i> <span data-i18n="feat_vip_2">Tous vos articles remontés dans le fil d'accueil</span></li>
+        <li><i class="fa-solid fa-circle-check"></i> <span data-i18n="feat_vip_3">Actif pendant 30 jours</span></li>
+        <li><i class="fa-solid fa-circle-check"></i> <span data-i18n="feat_vip_4">Sans renouvellement automatique</span></li>
       </ul>
       <button class="btn-buy-plan btn-buy-gold" onclick="payService('vip_subscription', 5.00, 30)" data-i18n="btn_activate_vip">
         Activer le Mode VIP
       </button>
     </div>
   </div>
+
   <!-- ================= PUBLICITÉ ================= -->
   <section class="pub-promo" id="pub">
     <div class="pp-hero"><div class="pp-hero-in">
@@ -943,12 +1046,13 @@
 
     <div class="pp-h">Nos engagements</div>
     <div class="pp-guar">
-      <div><i class="fa-solid fa-circle-check"></i>Pub non conforme : retirée et remboursée</div>
+      <div><i class="fa-solid fa-circle-check"></i>Pub non conforme : retirée de l'application</div>
       <div><i class="fa-solid fa-circle-check"></i>Vues et clics suivis en direct sur cette page</div>
       <div><i class="fa-solid fa-circle-check"></i>Paiement sécurisé par Mobile Money</div>
     </div>
     <button class="pp-btn pp-cta" onclick="ouvrirPubWizard()">Créer ma pub</button>
   </section>
+
   <div class="trust-footer" style="flex-direction: column; gap: 4px;">
     <div><i class="fa-solid fa-lock"></i> Transactions sécurisées par Mobile Money (M-Pesa, Airtel, Orange)</div>
     <div style="font-size: 0.7rem; color: #94A3B8;">
@@ -1089,8 +1193,9 @@
       <div class="modal-title">Numéro de paiement</div>
       <button class="close-btn" onclick="closePhonePaymentModal()"><i class="fa-solid fa-xmark"></i></button>
     </div>
+    <p class="pay-info" id="phonePayInfo"></p>
     <div class="input-box">
-      <label>Entrez votre numéro Mobile Money</label>
+      <label>Entrez votre numéro Mobile Money (Orange Money, Afri Money, Airtel Money ou M-Pesa)</label>
       <input type="tel" id="servicePhoneNumber" placeholder="ex: 0812345678">
     </div>
     <button class="btn-submit-deposit" id="confirmPhonePaymentBtn">
@@ -1099,9 +1204,22 @@
   </div>
 </div>
 
+<!-- Écran d'attente du paiement -->
+<div class="pay-overlay" id="payOverlay">
+  <div class="pay-card">
+    <div class="pay-ico" id="payIco"></div>
+    <h3 id="payTitle"></h3>
+    <p id="payText"></p>
+    <div class="pay-summary" id="paySummary"></div>
+    <div class="pay-timer" id="payTimer"></div>
+    <div class="pay-ref" id="payRef"></div>
+    <button class="btn-submit-deposit" id="payClose" onclick="payHide()" style="display:none">Continuer</button>
+  </div>
+</div>
+
 <script type="module">
   // ============================================================
-  // IMPORTS FIREBASE
+  // IMPORTS FIREBASE (CDN pour le web)
   // ============================================================
 
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -1132,7 +1250,7 @@
 
   const translations = {
     fr: {
-      header_title: "Portefeuille & Boost",
+      header_title: "Premium & Boost",
       active_balance: "SOLDE ACTIF",
       available_in_account: "Disponible dans le compte",
       btn_recharge: "Recharger",
@@ -1141,17 +1259,9 @@
       boost_section_sub: "Choisissez une formule pour multiplier vos ventes",
       item_boost_title: "Boost Article",
       per_7days: "/ 7 jours",
-      feat_boost_1: "Positionné en tête de recherche",
-      feat_boost_2: "Badge 'Sponsorisé' attractif",
-      feat_boost_3: "+300% de vues estimées",
       btn_boost_item: "Booster un article",
       badge_pro: "RECOMMANDÉ PRO",
       vip_title: "Vendeur VIP Premium",
-      per_month: "/ mois",
-      feat_vip_1: "Badge 'Vendeur VIP' Doré",
-      feat_vip_2: "Publication d'articles en illimité",
-      feat_vip_3: "Accès au tableau de bord des vues",
-      feat_vip_4: "Support WhatsApp prioritaire 24/7",
       btn_activate_vip: "Activer le Mode VIP",
       trust_text: "Transactions sécurisées par Mobile Money (M-Pesa, Airtel, Orange)",
       modal_deposit_title: "Recharger votre portefeuille",
@@ -1164,7 +1274,6 @@
       deposit_ussd_sent: "Demande envoyée. Veuillez valider le pop-up USSD sur votre téléphone.",
       deposit_success: "Votre compte a été crédité avec succès !",
       insufficient_balance: "Solde insuffisant ({balance}$). Vous avez besoin de {cost}$ pour cet achat.",
-      confirm_purchase: "Confirmez-vous le paiement de {cost}$ pour : {service} ?",
       purchase_success: "Félicitations ! L'option '{service}' est maintenant active.",
       transaction_error: "Erreur lors de la transaction.",
       vip_status_title: "Compte VIP Premium",
@@ -1175,11 +1284,20 @@
       sec_short: "s",
       expired: "Expiré",
       unboosted_title: "{count} article(s) pas encore boosté(s)",
-      unboosted_msg: "Boostez-les pour passer en tête de recherche et gagner jusqu'à +300% de vues.",
+      feat_boost_1: "Votre article remonte dans le fil d'accueil",
+      feat_boost_2: "Badge bleu visible sur votre article",
+      feat_boost_3: "Actif pendant 7 jours",
+      per_month: "/ 30 jours",
+      feat_vip_1: "Badge « Pro » doré sur vos articles",
+      feat_vip_2: "Tous vos articles remontés dans le fil d'accueil",
+      feat_vip_3: "Actif pendant 30 jours",
+      feat_vip_4: "Sans renouvellement automatique",
+      unboosted_msg: "Boostez-les pour les faire remonter dans le fil d'accueil.",
+      confirm_purchase: "Confirmez-vous le paiement de {cost}$ pour : {service} ? Des frais de l'opérateur Mobile Money peuvent s'ajouter.",
       btn_boost_short: "Booster · 1.50 $"
     },
     en: {
-      header_title: "Wallet & Boost",
+      header_title: "Premium & Boost",
       active_balance: "ACTIVE BALANCE",
       available_in_account: "Available in account",
       btn_recharge: "Top Up",
@@ -1188,17 +1306,9 @@
       boost_section_sub: "Choose a plan to multiply your sales",
       item_boost_title: "Item Boost",
       per_7days: "/ 7 days",
-      feat_boost_1: "Positioned at top of search",
-      feat_boost_2: "Attractive 'Sponsored' badge",
-      feat_boost_3: "+300% estimated views",
       btn_boost_item: "Boost an item",
       badge_pro: "PRO RECOMMENDED",
       vip_title: "VIP Premium Seller",
-      per_month: "/ month",
-      feat_vip_1: "Golden 'VIP Seller' Badge",
-      feat_vip_2: "Unlimited item listings",
-      feat_vip_3: "Access to views dashboard",
-      feat_vip_4: "24/7 Priority WhatsApp support",
       btn_activate_vip: "Activate VIP Mode",
       trust_text: "Transactions secured by Mobile Money (M-Pesa, Airtel, Orange)",
       modal_deposit_title: "Top up your wallet",
@@ -1211,7 +1321,6 @@
       deposit_ussd_sent: "Payment request sent. Please approve the USSD pop-up on your phone.",
       deposit_success: "Your account has been credited successfully!",
       insufficient_balance: "Insufficient balance ({balance}$). You need {cost}$ for this purchase.",
-      confirm_purchase: "Do you confirm payment of {cost}$ for: {service}?",
       purchase_success: "Congratulations! '{service}' is now active.",
       transaction_error: "An error occurred during transaction.",
       vip_status_title: "VIP Premium Account",
@@ -1222,7 +1331,16 @@
       sec_short: "s",
       expired: "Expired",
       unboosted_title: "{count} item(s) not boosted yet",
-      unboosted_msg: "Boost them to reach the top of search and get up to +300% more views.",
+      feat_boost_1: "Your item moves up in the home feed",
+      feat_boost_2: "Blue badge shown on your item",
+      feat_boost_3: "Active for 7 days",
+      per_month: "/ 30 days",
+      feat_vip_1: "Golden “Pro” badge on your items",
+      feat_vip_2: "All your items moved up in the home feed",
+      feat_vip_3: "Active for 30 days",
+      feat_vip_4: "No automatic renewal",
+      unboosted_msg: "Boost them to move them up in the home feed.",
+      confirm_purchase: "Do you confirm payment of {cost}$ for: {service}? Mobile Money operator fees may apply.",
       btn_boost_short: "Boost · $1.50"
     }
   };
@@ -1266,6 +1384,7 @@
     const span = document.createElement("span");
     span.textContent = message;
     toast.appendChild(span);
+    container.appendChild(toast);   // (manquait dans l'ancienne version web : les toasts n'apparaissaient pas)
 
     setTimeout(() => {
       toast.style.opacity = "0";
@@ -1347,31 +1466,79 @@
   let currentBalance = 0;
   let timerInterval = null;
   let userData = null;
+  let myPubsData = [];
+  let unsubPubs = null;
   let userRoleCollection = "vendeurs_clients";
   let selectedArticleId = null;
   let selectedOperator = "airtel";
   let productsUnsubscribe = null;
   let boostedProductsData = {};
-  let myPubsData = [];
-  let unsubPubs = null;
+
+  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // ============================================================
+  // MESSAGE DE BIENVENUE (toast à chaque arrivée, push max 1 fois par jour)
+  // ============================================================
+  const PUSH_BIENVENUE_1_FOIS_PAR_JOUR = true;
+  let bienvenueAffichee = false;
+
+  function bienvenuePremium(user) {
+    if (bienvenueAffichee) return;
+    bienvenueAffichee = true;
+    window.showToast("Bienvenue sur Premium 👋 Boostez vos articles ou lancez votre pub.", "success");
+    envoyerBienvenuePush(user);
+  }
+
+  // Attend que l'appareil soit abonné aux notifications (OneSignal web)
+  function attendreAbonnementWeb() {
+    return new Promise((resolve) => {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function (OneSignal) {
+        for (let i = 0; i < 15; i++) {
+          try { if (OneSignal.User.PushSubscription.optedIn) { resolve(true); return; } } catch (_) {}
+          await dormir(1000);
+        }
+        resolve(false);
+      });
+    });
+  }
+
+  async function envoyerBienvenuePush(user) {
+    try {
+      if (!user) return;
+      const cle = "premium_push_" + user.uid;
+      const jour = new Date().toLocaleDateString("sv-SE");
+      if (PUSH_BIENVENUE_1_FOIS_PAR_JOUR && localStorage.getItem(cle) === jour) return;
+      if (!(await attendreAbonnementWeb())) return;
+      await dormir(1500);
+      const ok = await envoyerPushCustom({
+        idDestinataire: user.uid,
+        titre: "Bienvenue sur Premium ⭐",
+        message: "Boostez vos articles ou lancez une pub pour toucher plus d'acheteurs.",
+        lienUrl: "https://vea-market.duckdns.org/premium.html",
+        soundFile: "notif.mp3"
+      });
+      if (ok) localStorage.setItem(cle, jour);
+    } catch (e) { console.error("bienvenue push :", e); }
+  }
 
   // ============================================================
   // AUTHENTIFICATION
   // ============================================================
 
   onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-      currentUser = null;
-      return;
-    }
+    if (!user) { window.location.href = "index.html"; return; }
+
+    currentUser = user;
 
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     window.OneSignalDeferred.push(async function(OneSignal) {
       await OneSignal.login(user.uid);
     });
 
+    bienvenuePremium(user);
+
     try {
-      currentUser = user;
       let userSnap = await getDoc(doc(db, "vendeurs_clients", user.uid));
 
       if (userSnap.exists()) {
@@ -1400,6 +1567,14 @@
       if (!userSnap.exists()) return;
 
       userData = userSnap.data();
+
+      // Thème : reprend la préférence du profil si aucun thème n'est encore choisi sur cet appareil
+      if (!localStorage.getItem("app_theme") && userData.darkMode !== undefined) {
+        const th = userData.darkMode === true ? "dark" : "light";
+        localStorage.setItem("app_theme", th);
+        document.documentElement.setAttribute("data-theme", th);
+      }
+
       currentBalance = Number(userData.solde) || 0;
 
       const balanceElement = document.getElementById("userBalance");
@@ -1439,50 +1614,24 @@
     return /^0\d{9}$/.test(phone);
   }
 
-async function envoyerPushCustom({
-  idDestinataire,
-  titre,
-  message,
-  lienUrl,
-  soundFile
-}) {
-  const payload = {
-    idDestinataire,
-    titre,
-    message,
-    lienUrl,
-    soundFile
-  };
-
+async function envoyerPushCustom({ idDestinataire, titre, message, lienUrl, soundFile }) {
   try {
-    const response = await fetch(
-      "https://vea-push-worker.vea-payment.workers.dev",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-      }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.error || "Erreur du Worker");
-    }
-
-    console.log("Notification envoyée :", result);
-
+    const jeton = await auth.currentUser.getIdToken();
+    const response = await fetch("https://vea-push-worker.vea-payment.workers.dev", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + jeton },
+      body: JSON.stringify({ idDestinataire, titre, message, lienUrl, soundFile })
+    });
+    return response.ok;
   } catch (err) {
     console.error("Erreur d'envoi de la notification :", err);
+    return false;
   }
 }
 
 async function createRealPayment(params) {
   const amount = params.amount;
   const phone = params.phone;
-  const userId = currentUser?.uid || params.userId;
   const type = params.type;
   const articleId = params.articleId || null;
 
@@ -1492,10 +1641,10 @@ async function createRealPayment(params) {
       method: "POST",
       headers: headers,
       body: JSON.stringify({
-        montant: parseFloat(Number(amount).toFixed(2)), // "montant" au lieu de "amount"
-        mobilemoney: phone,                             // "mobilemoney" au lieu de "phone"
-        devise: "USD",                                  // Devise obligatoire ("USD" ou "CDF")
-        serviceType: type,                              // "serviceType" au lieu de "type"
+        montant: parseFloat(Number(amount).toFixed(2)),
+        mobilemoney: phone,
+        devise: "USD",
+        serviceType: type,
         articleId: articleId,
         pubDraft: params.pubDraft || null
       })
@@ -1526,16 +1675,13 @@ async function createRealPayment(params) {
 async function checkRealPayment(refTransa) {
   if (!refTransa) throw new Error("Référence de transaction manquante.");
 
-  // 1. Récupération de l'utilisateur Firebase connecté
   const user = auth.currentUser;
   if (!user) {
     throw new Error("Authentification Firebase manquante. Veuillez vous connecter.");
   }
 
-  // 2. Génération du token ID pour le Worker
   const token = await user.getIdToken();
 
-  // 3. Appel sécurisé avec le header Authorization
   const response = await fetch(`${CHECK_PAYMENT_URL}?ref=${encodeURIComponent(refTransa)}`, {
     method: "GET",
     headers: {
@@ -1555,7 +1701,6 @@ async function checkRealPayment(refTransa) {
     throw new Error(result.error || result.message || `Erreur serveur (${response.status})`);
   }
 
-  // 4. Analyse et formatage du statut
   const status = extractPaymentStatus(result);
   const completedStatuses = ["completed", "success", "successful", "succes", "recu", "reussi", "réussi"];
   const failedStatuses = ["failed", "failure", "cancelled", "canceled", "rejected", "echec", "échoué", "refused", "refuse"];
@@ -1572,20 +1717,20 @@ async function checkRealPayment(refTransa) {
   };
 }
 
-  async function waitForPaymentConfirmation(refTransa) {
-    const startTime = Date.now();
-    while (Date.now() - startTime < PAYMENT_TIMEOUT) {
-      await new Promise((r) => setTimeout(r, 3000));
-      try {
-        const status = await checkRealPayment(refTransa);
-        if (status.completed) return { success: true, status: "completed", refTransa };
-        if (status.failed) return { success: false, status: "failed", refTransa, raw: status.raw };
-      } catch (e) {
-        console.warn("Statut paiement, nouvel essai :", e.message);
-      }
+async function waitForPaymentConfirmation(refTransa) {
+  const startTime = Date.now();
+  while (Date.now() - startTime < PAYMENT_TIMEOUT) {
+    await new Promise((r) => setTimeout(r, 3000));
+    try {
+      const status = await checkRealPayment(refTransa);
+      if (status.completed) return { success: true, status: "completed", refTransa };
+      if (status.failed) return { success: false, status: "failed", refTransa, raw: status.raw };
+    } catch (e) {
+      console.warn("Statut paiement, nouvel essai :", e.message);
     }
-    return { success: false, status: "timeout", refTransa };
   }
+  return { success: false, status: "timeout", refTransa };
+}
 
   // ============================================================
   // GESTION DES TIMERS ET ARTICLES
@@ -1612,7 +1757,6 @@ async function checkRealPayment(refTransa) {
           // Clé unique : une seule notification par boost, même si la page se recharge
           const notifKey = `push_sent_3days_${docSnap.id}_${dateBoost.getTime()}`;
 
-          // Si le boost expire dans exactement 3 jours
           if (diffJours === 3 && !localStorage.getItem(notifKey)) {
             envoyerPushCustom({
               idDestinataire: currentUser.uid,
@@ -1711,11 +1855,9 @@ async function checkRealPayment(refTransa) {
     section.style.display = "block";
     items.forEach((it) => track.appendChild(buildUnboostedCard(it, false)));
 
-    // Défilement automatique seulement si ça dépasse, et si l'utilisateur ne l'a pas désactivé
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || track.scrollWidth <= track.clientWidth + 4) return;
 
-    // On duplique la liste pour une boucle sans coupure
     items.forEach((it) => track.appendChild(buildUnboostedCard(it, true)));
     const loopAt = track.children[items.length].offsetLeft - track.children[0].offsetLeft;
 
@@ -1731,7 +1873,6 @@ async function checkRealPayment(refTransa) {
       unboostedRaf = requestAnimationFrame(step);
     };
 
-    // Pause quand on touche ou survole, reprise ensuite
     const resume = () => { pos = track.scrollLeft; unboostedPaused = false; };
     track.onmouseenter = () => { unboostedPaused = true; };
     track.onmouseleave = resume;
@@ -1777,9 +1918,9 @@ async function checkRealPayment(refTransa) {
       const now = Date.now();
       let html = "";
 
-      // Timer VIP
+      // Timer VIP (corrigé : vipUntil, comme dans l'APK ; l'ancien code lisait premiumUntil)
       if (hasVip) {
-        const expiry = toMillis(userData.premiumUntil);
+        const expiry = toMillis(userData.vipUntil);
         const diff = expiry - now;
         if (diff > 0) {
           const pct = Math.max(0, Math.min(100, (diff / (30 * 24 * 60 * 60 * 1000)) * 100));
@@ -1836,7 +1977,8 @@ async function checkRealPayment(refTransa) {
             <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
           </div>`;
       }
-      // Pubs actives
+
+      // Pubs actives : barre de progression jusqu'à la fin de la diffusion
       for (const p of myPubsData) {
         if (p.statut !== "active") continue;
         const diff = toMillis(p.endAt) - now;
@@ -1857,6 +1999,7 @@ async function checkRealPayment(refTransa) {
             <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#a855f7,#ec4899)"></div></div>
           </div>`;
       }
+
       container.innerHTML = html;
     };
 
@@ -2061,6 +2204,35 @@ window.closePhonePaymentModal = () => {
   if (modal) modal.style.display = "none";
 };
 
+// ===== Écran d'attente du paiement =====
+let payTick = null;
+function payShow(o = {}) {
+  const g = (id) => document.getElementById(id);
+  g("payIco").className = "pay-ico " + (o.cls || "");
+  g("payIco").innerHTML = `<i class="fa-solid ${o.icon || "fa-spinner fa-spin"}"></i>`;
+  g("payTitle").textContent = o.title || "";
+  g("payText").textContent = o.text || "";
+  g("paySummary").innerHTML = o.summary || "";
+  g("payTimer").textContent = "";
+  g("payRef").innerHTML = o.ref ? `Référence de paiement<b>${escapeHtml(o.ref)}</b>` : "";
+  g("payClose").style.display = o.close ? "block" : "none";
+  g("payOverlay").classList.add("on");
+}
+function payCountdown() {
+  clearInterval(payTick);
+  const fin = Date.now() + PAYMENT_TIMEOUT;
+  const tick = () => {
+    const s = Math.max(0, Math.ceil((fin - Date.now()) / 1000));
+    document.getElementById("payTimer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  };
+  tick();
+  payTick = setInterval(tick, 1000);
+}
+window.payHide = () => {
+  clearInterval(payTick); payTick = null;
+  document.getElementById("payOverlay").classList.remove("on");
+};
+
 window.payService = async (serviceType, cost, durationDays, articleId = null, articleImg = null, extra = {}) => {
   if (!currentUser) {
     window.showToast("Vous devez être connecté.", "error");
@@ -2068,45 +2240,28 @@ window.payService = async (serviceType, cost, durationDays, articleId = null, ar
   }
 
   const serviceName = serviceType === "vip_subscription" ? window.getTranslation("vip_title") : serviceType === "ad_campaign" ? "Publicité" : window.getTranslation("item_boost_title");
-  const confirmed = await window.customConfirm(window.getTranslation("confirm_purchase", { cost: Number(cost).toFixed(2), service: serviceName }));
-
+  const montant = Number(cost).toFixed(2);
+  const confirmed = await window.customConfirm(window.getTranslation("confirm_purchase", { cost: montant, service: serviceName }));
   if (!confirmed) return;
 
-  // Affichage du showToast d'information demandé
-  window.showToast("Payer votre boost avec Orange Money, Airtel Money ou M-Pesa", "info");
-
-  // Ouverture de la modal pour la saisie du numéro
   const phoneModal = document.getElementById("phonePaymentModal");
   const phoneInput = document.getElementById("servicePhoneNumber");
   const confirmBtn = document.getElementById("confirmPhonePaymentBtn");
-
   if (!phoneModal || !phoneInput || !confirmBtn) return;
 
+  document.getElementById("phonePayInfo").textContent =
+    `${serviceName} · ${montant} $. Des frais de l'opérateur peuvent s'ajouter.`;
   phoneInput.value = "";
   phoneModal.style.display = "flex";
 
-  // Attente de la validation de la modal par l'utilisateur
   const rawPhone = await new Promise((resolve) => {
     const closeBtn = phoneModal.querySelector(".close-btn");
-
-    const handleConfirm = () => {
-      const val = phoneInput.value;
-      cleanup();
-      phoneModal.style.display = "none";
-      resolve(val);
-    };
-
-    const handleClose = () => {
-      cleanup();
-      phoneModal.style.display = "none";
-      resolve(null);
-    };
-
+    const handleConfirm = () => { const val = phoneInput.value; cleanup(); phoneModal.style.display = "none"; resolve(val); };
+    const handleClose = () => { cleanup(); phoneModal.style.display = "none"; resolve(null); };
     const cleanup = () => {
       confirmBtn.removeEventListener("click", handleConfirm);
       if (closeBtn) closeBtn.removeEventListener("click", handleClose);
     };
-
     confirmBtn.addEventListener("click", handleConfirm);
     if (closeBtn) closeBtn.addEventListener("click", handleClose);
   });
@@ -2119,29 +2274,75 @@ window.payService = async (serviceType, cost, durationDays, articleId = null, ar
     return;
   }
 
+  const resume = `${escapeHtml(serviceName)} · ${montant} $<small>Numéro : ${escapeHtml(phone)} · frais d'opérateur possibles</small>`;
+  const isPub = serviceType === "ad_campaign";
+
   try {
-    window.showToast("Préparation du paiement Mobile Money...", "info");
+    payShow({ title: "Envoi de la demande…", text: "Connexion à Mobile Money, quelques secondes.", summary: resume });
     const payment = await createRealPayment({ type: serviceType, amount: Number(cost), phone, articleId, pubDraft: extra.pubDraft });
     const refTransa = payment.refTransa;
 
-    window.showToast("Demande envoyée. Validez le paiement sur votre téléphone.", "info");
-    const finalStatus = await waitForPaymentConfirmation(refTransa);
+    payShow({
+      cls: "wait", icon: "fa-mobile-screen-button",
+      title: "Validez sur votre téléphone",
+      text: `Une demande de paiement de ${montant} $ arrive sur le ${phone}. Saisissez votre code PIN pour confirmer. Ne fermez pas cette page.`,
+      summary: resume, ref: refTransa
+    });
+    payCountdown();
 
-    if (finalStatus.status === "completed" && finalStatus.success) {
+    const finalStatus = await waitForPaymentConfirmation(refTransa);
+    clearInterval(payTick); payTick = null;
+
+    if (finalStatus.success && finalStatus.status === "completed") {
       await loadUserData();
-      window.showToast(window.getTranslation("purchase_success", { service: serviceName }), "success");
+      payShow({
+        cls: "ok", icon: "fa-circle-check", title: "Paiement confirmé",
+        text: isPub ? "Paiement reçu. Votre pub est en cours d'envoi, ne fermez pas la page."
+                    : `Merci ! « ${serviceName} » est maintenant actif.`,
+        summary: resume, ref: refTransa, close: true
+      });
       return { status: "completed", refTransa };
     }
     if (finalStatus.status === "failed") {
-      window.showToast("Le paiement a échoué ou a été refusé.", "error");
+      payShow({
+        cls: "ko", icon: "fa-circle-xmark", title: "Paiement non abouti",
+        text: "Le paiement a été refusé ou annulé et rien n'a été activé. Si de l'argent a été débité, gardez cette référence et contactez le support. Sinon, vous pouvez réessayer.",
+        summary: resume, ref: refTransa, close: true
+      });
       return { status: "failed", refTransa };
     }
-    window.showToast("Paiement toujours en attente de confirmation.", "info");
+    payShow({
+      cls: "wait", icon: "fa-clock", title: "Confirmation en attente",
+      text: "Nous n'avons pas encore reçu la confirmation de l'opérateur. Si vous avez validé et été débité, gardez cette référence et contactez le support. Sinon, vous pouvez réessayer.",
+      summary: resume, ref: refTransa, close: true
+    });
     return { status: "timeout", refTransa };
   } catch (error) {
     console.error("Erreur achat :", error);
-    window.showToast(error.message || window.getTranslation("transaction_error"), "error");
+    payShow({
+      cls: "ko", icon: "fa-circle-xmark", title: "Paiement impossible",
+      text: error.message || window.getTranslation("transaction_error"),
+      summary: resume, close: true
+    });
     return { status: "error" };
+  }
+};
+
+// ===== Un seul paiement à la fois =====
+let paiementEnCours = false;
+const payServiceInterne = window.payService;
+window.payService = async (...args) => {
+  if (paiementEnCours) {
+    window.showToast("Un paiement est déjà en cours. Patientez ou validez-le sur votre téléphone.", "info");
+    return { status: "busy" };
+  }
+  paiementEnCours = true;
+  document.body.classList.add("paiement-en-cours");
+  try {
+    return await payServiceInterne(...args);
+  } finally {
+    paiementEnCours = false;
+    document.body.classList.remove("paiement-en-cours");
   }
 };
 
@@ -2155,7 +2356,7 @@ window.payService = async (serviceType, cost, durationDays, articleId = null, ar
   const qid = (id) => document.getElementById(id);
   const norm = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   let ppScope = "ville", ppDuree = 30, pwStep = 1, pwFiles = [], statArtFait = false;
-  let pubPaye = null;
+  let pubPaye = null;   // { refTransa, scope, jours, g, prix, pubId } : payé, mais pas encore en ligne
 
   function profilGeo() {
     const a = (userData && userData.address) || {};
@@ -2311,77 +2512,82 @@ window.payService = async (serviceType, cost, durationDays, articleId = null, ar
     }
   };
 
-  function pwReset() {
-    pwFiles.forEach((f) => URL.revokeObjectURL(f.url));
-    pwFiles = []; pubPaye = null;
-    ["pwTitre", "pwTexte", "pwContact"].forEach((i) => { qid(i).value = ""; });
-    pwThumbs(); pvMaj();
-  }
-  window.pwAnnuler = () => {
-    if (pubPaye) { window.showToast("Votre paiement est déjà fait : terminez votre pub.", "info"); return; }
-    pwReset(); fermerPubWizard();
-  };
+function pwReset() {
+  pwFiles.forEach((f) => URL.revokeObjectURL(f.url));
+  pwFiles = []; pubPaye = null;
+  ["pwTitre", "pwTexte", "pwContact"].forEach((i) => { qid(i).value = ""; });
+  pwThumbs(); pvMaj();
+}
+// "Tout effacer" : uniquement local, rien n'a été envoyé nulle part
+window.pwAnnuler = () => {
+  if (pubPaye) { window.showToast("Votre paiement est déjà fait : terminez votre pub.", "info"); return; }
+  pwReset(); fermerPubWizard();
+};
 
-  window.pwPayer = async () => {
-    const btn = qid("pwPayBtn"), txt = btn.textContent;
-    btn.disabled = true;
-    try {
-      if (!pubPaye) {
-        const g = pwGeo(), cle = cleScope(g, ppScope);
-        if ((await placesLibres(ppScope, cle)) <= 0) throw new Error("Plus de place disponible pour cette audience.");
-        const prix = PUB_TARIFS[ppScope][ppDuree];
-        const r = (await window.payService("ad_campaign", prix, ppDuree, null, null,
-          { pubDraft: { scope: ppScope, jours: ppDuree, zoneKey: cle } })) || {};
-        if (r.status !== "completed") return;
-        pubPaye = { refTransa: r.refTransa, scope: ppScope, jours: ppDuree, g, prix, pubId: null };
-        try { localStorage.setItem("pub_payee_non_terminee", r.refTransa); } catch (_) {}
-      }
-
-      btn.textContent = "Envoi des photos...";
-      const urls = [];
-      for (const f of pwFiles) {
-        if (!f.cloudUrl) f.cloudUrl = await envoyerCloudinary(f.blob);
-        urls.push(f.cloudUrl);
-      }
-
-      const type = qid("pwAction").value;
-      let valeur = qid("pwContact").value.trim();
-      if (type !== "lien") { valeur = valeur.replace(/\D/g, ""); if (valeur.startsWith("0")) valeur = "243" + valeur.slice(1); }
-      const p = pubPaye, g = p.g;
-
-      if (!p.pubId) {
-        const ref = await addDoc(collection(db, "pubs"), {
-          ownerId: currentUser.uid,
-          titre: qid("pwTitre").value.trim(), texte: qid("pwTexte").value.trim(),
-          bouton: boutonLabel(type), action: { type, valeur },
-          images: urls,
-          audience: { type: p.scope, ville: g.ville, province: g.province, pays: g.pays, villeKey: norm(g.ville), provinceKey: norm(g.province), paysKey: norm(g.pays) },
-          jours: p.jours, prix: p.prix, refTransa: p.refTransa,
-          statut: "en_attente_paiement", vues: 0, clics: 0, createdAt: new Date().toISOString()
-        });
-        p.pubId = ref.id;
-      }
-
-      btn.textContent = "Activation...";
-      const rep = await fetch(`${PAYMENT_WORKER_URL}/api/pub/activer`, {
-        method: "POST",
-        headers: await getFirebaseAuthHeaders(),
-        body: JSON.stringify({ pubId: p.pubId, refTransa: p.refTransa })
-      });
-      const j = await rep.json().catch(() => ({}));
-      if (!rep.ok || !j.success) throw new Error(j.error || "Activation impossible pour le moment.");
-
-      try { localStorage.removeItem("pub_payee_non_terminee"); } catch (_) {}
-      pwReset(); fermerPubWizard();
-      window.showToast("Votre pub est en ligne ! 🎉", "success");
-    } catch (e) {
-      console.error("pub :", e);
-      window.showToast((e.message || "Erreur.") + (pubPaye ? " Votre paiement est enregistré : appuyez sur « Terminer ma pub »." : ""), "error");
-    } finally {
-      btn.disabled = false;
-      btn.textContent = pubPaye ? "Terminer ma pub (déjà payé)" : txt;
+window.pwPayer = async () => {
+  const btn = qid("pwPayBtn"), txt = btn.textContent;
+  btn.disabled = true;
+  try {
+    // ---------- ÉTAPE 1 : le paiement (rien n'est envoyé avant) ----------
+    if (!pubPaye) {
+      const g = pwGeo(), cle = cleScope(g, ppScope);
+      if ((await placesLibres(ppScope, cle)) <= 0) throw new Error("Plus de place disponible pour cette audience.");
+      const prix = PUB_TARIFS[ppScope][ppDuree];
+      const r = (await window.payService("ad_campaign", prix, ppDuree, null, null,
+        { pubDraft: { scope: ppScope, jours: ppDuree, zoneKey: cle } })) || {};
+      if (r.status !== "completed") return;      // abandon / échec : rien n'a été créé, rien à supprimer
+      pubPaye = { refTransa: r.refTransa, scope: ppScope, jours: ppDuree, g, prix, pubId: null };
+      try { localStorage.setItem("pub_payee_non_terminee", r.refTransa); } catch (_) {}
     }
-  };
+
+    // ---------- ÉTAPE 2 : paiement reçu, on envoie maintenant ----------
+    btn.textContent = "Envoi des photos...";
+    const urls = [];
+    for (const f of pwFiles) {
+      if (!f.cloudUrl) f.cloudUrl = await envoyerCloudinary(f.blob);   // mémorisé : un nouvel essai ne renvoie pas deux fois
+      urls.push(f.cloudUrl);
+    }
+
+    const type = qid("pwAction").value;
+    let valeur = qid("pwContact").value.trim();
+    if (type !== "lien") { valeur = valeur.replace(/\D/g, ""); if (valeur.startsWith("0")) valeur = "243" + valeur.slice(1); }
+    const p = pubPaye, g = p.g;
+
+    if (!p.pubId) {
+      const ref = await addDoc(collection(db, "pubs"), {
+        ownerId: currentUser.uid,
+        titre: qid("pwTitre").value.trim(), texte: qid("pwTexte").value.trim(),
+        bouton: boutonLabel(type), action: { type, valeur },
+        images: urls,
+        audience: { type: p.scope, ville: g.ville, province: g.province, pays: g.pays, villeKey: norm(g.ville), provinceKey: norm(g.province), paysKey: norm(g.pays) },
+        jours: p.jours, prix: p.prix, refTransa: p.refTransa,
+        statut: "en_attente_paiement", vues: 0, clics: 0, createdAt: new Date().toISOString()
+      });
+      p.pubId = ref.id;
+    }
+
+    // Le worker vérifie le paiement et met la pub en ligne
+    btn.textContent = "Activation...";
+    const rep = await fetch(`${PAYMENT_WORKER_URL}/api/pub/activer`, {
+      method: "POST",
+      headers: await getFirebaseAuthHeaders(),
+      body: JSON.stringify({ pubId: p.pubId, refTransa: p.refTransa })
+    });
+    const j = await rep.json().catch(() => ({}));
+    if (!rep.ok || !j.success) throw new Error(j.error || "Activation impossible pour le moment.");
+
+    try { localStorage.removeItem("pub_payee_non_terminee"); } catch (_) {}
+    pwReset(); fermerPubWizard();
+    window.payHide();
+    window.showToast("Votre pub est en ligne ! 🎉", "success");
+  } catch (e) {
+    console.error("pub :", e);
+    window.showToast((e.message || "Erreur.") + (pubPaye ? " Votre paiement est enregistré : appuyez sur « Terminer ma pub »." : ""), "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = pubPaye ? "Terminer ma pub (déjà payé)" : txt;
+  }
+};
 
   // ============================================================
   // PHOTOS DE LA SECTION PUB
@@ -2408,7 +2614,7 @@ window.payService = async (serviceType, cost, durationDays, articleId = null, ar
       `<div style="background-image:url(${IMG(n)})"><span>Exemple · ${label}</span></div>`).join("");
   }
 
-  // ----- Démo plein écran -----
+  // ----- Démo plein écran : photos + explications + musique -----
   const prixMin = Math.min(...Object.values(PUB_TARIFS.ville));
   const DEMO_SLIDES = [
     { img: "mannequin",   tag: "Publicité",               titre: "Votre pub dans le fil d'accueil", texte: "Voici ce que vos futurs clients verront sur Vea Market." },
@@ -2424,7 +2630,7 @@ window.payService = async (serviceType, cost, durationDays, articleId = null, ar
     { img: "goma-1",      tag: "Ciblage",                  titre: "Touchez votre ville", texte: "Votre pub s'affiche d'abord aux acheteurs de votre ville." },
     { img: "k-goma",      tag: "Ciblage",                  titre: "Ou toute votre province", texte: "Élargissez votre audience pour un petit supplément." },
     { img: "goma-2",      tag: "Ciblage",                  titre: "Ou tout le pays", texte: "Pour les marques qui veulent être vues partout." },
-    { img: "mannequin",   tag: "À vous de jouer",          titre: "Lancez votre pub", texte: `Dès ${prixMin} $ pour 7 jours dans votre ville.` }
+    { img: "fin",         tag: "À vous de jouer",          titre: "Lancez votre pub", texte: `Dès ${prixMin} $ pour 7 jours dans votre ville.` }
   ];
   const DEMO_MS = 3200;
   let demoI = 0, demoT = null, demoAudio = null;
@@ -2451,12 +2657,13 @@ window.payService = async (serviceType, cost, durationDays, articleId = null, ar
 
   window.ouvrirDemo = () => {
     demoI = 0;
-    DEMO_SLIDES.forEach((s) => { new Image().src = IMG(s.img); });
+    DEMO_SLIDES.forEach((s) => { new Image().src = IMG(s.img); });   // préchargement : pas de blanc entre les photos
     qid("demoBars").innerHTML = DEMO_SLIDES.map(() => "<i><b></b></i>").join("");
     qid("demo").classList.add("on");
     try { demoAudio = new Audio("musique-1.mp3"); demoAudio.loop = true; demoAudio.volume = 0.7; demoAudio.play().catch(() => {}); } catch (_) {}
     demoAfficher();
   };
+  // Toucher à droite : photo suivante. Toucher à gauche : photo précédente.
   window.demoTap = (e) => {
     const suivant = e.clientX > window.innerWidth / 2;
     demoI = Math.max(0, Math.min(DEMO_SLIDES.length - 1, demoI + (suivant ? 1 : -1)));
