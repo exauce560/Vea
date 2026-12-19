@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VÉA Vendeur - Mon Compte</title>
   <style>
     :root {
@@ -298,12 +298,27 @@
     .social-item-url { color: var(--text-muted); font-size: 0.75rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
 
     /* Grille des produits du vendeur */
-    .products-container {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-top: 8px;
-    }
+.products-container {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: auto;
+  grid-auto-columns: 160px;
+  gap: 12px;
+  margin-top: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.products-container::-webkit-scrollbar { display: none; }
+.products-container .product-card { scroll-snap-align: start; }
+.products-empty {
+  width: min(448px, calc(100vw - 32px));
+  text-align: center;
+  color: var(--text-muted);
+  padding: 16px;
+}
 
     .product-card {
       background: var(--card-bg);
@@ -544,24 +559,46 @@
       opacity: 1;
       transform: translateY(0);
     }
- * {
+* {
     -webkit-tap-highlight-color: transparent;
- }
+  }
+
+.brand-svg { width: 20px; height: 20px; fill: var(--primary); stroke: none; flex-shrink: 0; }
+.g-status { font-size: .75rem; font-weight: 700; padding: 3px 8px; border-radius: 10px; background: rgba(34,197,94,.15); color: #22c55e; white-space: nowrap; flex-shrink: 0; }
+.g-status.off { background: rgba(245,158,11,.15); color: #f59e0b; }
+.retry-bar {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 448px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  font-size: 0.85rem;
+  z-index: 9000;
+}
+
+/* ===== WEB / PWA : tablette & ordinateur ===== */
 /* Conteneurs invisibles sur téléphone (la mise en page mobile ne change pas) */
 .col-main, .col-side { display: contents; }
 
-/* Barre "connexion instable" */
-.retry-bar {
-  display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-  z-index: 200; align-items: center; gap: 12px;
-  background: #1e293b; color: #fff; padding: 10px 14px; border-radius: 12px;
-  font-size: 0.85rem; box-shadow: 0 4px 15px rgba(0,0,0,0.3); max-width: calc(100% - 24px);
-}
-
-/* Tablette */
+/* Tablette : les produits passent en grille de 3 colonnes */
 @media (min-width: 700px) and (max-width: 1023px) {
   .app-container { max-width: 720px; }
-  .products-container { grid-template-columns: repeat(3, 1fr); }
+  .products-container {
+    grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, 1fr);
+    overflow-x: visible; scroll-snap-type: none; padding-bottom: 0;
+  }
+  .products-empty { grid-column: 1 / -1; width: auto; }
 }
 
 /* Ordinateur */
@@ -593,11 +630,16 @@
   .profile-location-container { font-size: 0.95rem; }
   .edit-profile-btn:hover { background: rgba(37,99,235,0.1); border-color: var(--primary); }
 
-  /* Colonne gauche : liens + produits */
+  /* Colonne gauche : liens + produits (grille, pas de défilement horizontal) */
   .col-main { display: flex; flex-direction: column; gap: 16px; grid-column: 1; grid-row: 3; min-width: 0; }
   .section-title { margin-top: 8px; font-size: 0.8rem; }
   .social-links-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .products-container { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .products-container {
+    grid-auto-flow: row; grid-auto-columns: auto;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;
+    overflow-x: visible; scroll-snap-type: none; padding-bottom: 0;
+  }
+  .products-empty { grid-column: 1 / -1; width: auto; }
   .product-img-wrapper { height: 160px; }
   .product-card { transition: border-color 0.2s, transform 0.2s; }
   .product-card:hover { border-color: var(--primary); transform: translateY(-2px); }
@@ -624,12 +666,12 @@
   });
 </script>
 
-</head>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="manifest" href="site.webmanifest">
+</head>
 
 <body>
 
@@ -638,8 +680,8 @@
   <div class="app-container">
     <div class="header">
       <div class="brand-logo-container">
-        <div class="cart-icon-wrapper" title="Panier">
-          <img id="cartCustomPhoto" class="cart-custom-img" src="https://via.placeholder.com/150" alt="Icone Panier Vendeur" style="display:none;" />
+        <div class="cart-icon-wrapper" data-i18n-title="title_cart" title="Panier">
+          <img id="cartCustomPhoto" class="cart-custom-img" alt="" style="display:none;" />
           <svg id="cartSvgDefault" class="cart-svg-mini" viewBox="0 0 1254.000000 1254.000000" preserveAspectRatio="xMidYMid meet">
             <g transform="translate(0.000000,1254.000000) scale(0.100000,-0.100000)">
               <path d="M6030 10989 c-447 -52 -834 -216 -1160 -494 -272 -232 -491 -592 -584 -964 -56 -219 -59 -264 -63 -873 l-5 -567 25 -25 c21 -21 37 -25 133 -32 60 -5 270 -9 467 -9 l359 0 19 24 c18 22 19 46 19 536 0 645 8 714 113 930 99 203 234 341 432 440 149 75 268 105 446 112 220 9 383 -26 566 -121 233 -121 416 -357 490 -631 l27 -100 6 -578 5 -579 24 -19 c22 -18 43 -19 319 -19 163 0 371 5 462 11 157 10 166 12 188 35 l22 25 0 505 c0 278 -5 560 -11 627 -61 700 -495 1307 -1137 1591 -203 89 -408 145 -630 171 -136 16 -409 18 -532 4z m485 -119 c245 -27 458 -87 672 -190 499 -239 842 -656 978 -1190 48 -187 54 -290 55 -837 l0 -503 -37 0 c-21 0 -146 -5 -278 -11 -132 -6 -291 -8 -352 -4 l-113 7 0 466 c0 257 -5 508 -10 557 -50 473 -361 853 -801 979 -297 85 -639 54 -904 -82 -303 -156 -496 -418 -576 -780 -20 -91 -22 -131 -26 -618 l-5 -522 -97 -6 c-93 -7 -657 11 -673 20 -5 3 -8 227 -8 499 0 393 3 518 16 617 87 670 504 1208 1132 1459 154 62 336 110 487 128 50 6 101 13 115 15 56 8 341 5 425 -4z"/>
@@ -658,42 +700,44 @@
 
     <!-- Profil Vendeur -->
     <div class="profile-card">
-      <div class="avatar-wrapper" onclick="openAvatarModal()" title="Changer la photo de profil">
-        <img id="userAvatar" class="profile-avatar" src="https://via.placeholder.com/150" alt="Avatar">
+      <div class="avatar-wrapper" onclick="openAvatarModal()" data-i18n-title="title_avatar" title="Changer la photo de profil">
+        <img id="userAvatar" class="profile-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Crect width='150' height='150' fill='%23333'/%3E%3C/svg%3E" alt="Avatar" onerror="this.onerror=null;this.src=PLACEHOLDER_IMG">
         <div class="avatar-overlay">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
         </div>
       </div>
       <div class="profile-info">
         <div class="profile-name-container">
-          <span id="userName" class="profile-name">Chargement...</span>
-          <span class="account-badge-vendeur" id="userRoleBadge" data-i18n="badge_seller">Vendeur</span>
+          <span id="userName" class="profile-name" data-i18n="loading">Chargement...</span>
+          <span class="account-badge-vendeur" id="userRoleBadge">Vendeur</span>
         </div>
         <div class="profile-location-container">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="location-svg"><path d="M15 22a1 1 0 0 1-1-1v-4a1 1 0 0 1 .445-.832l3-2a1 1 0 0 1 1.11 0l3 2A1 1 0 0 1 22 17v4a1 1 0 0 1-1 1z"/><path d="M18 10a8 8 0 0 0-16 0c0 4.993 5.539 10.193 7.399 11.799a1 1 0 0 0 .601.2"/><path d="M18 22v-3"/><circle cx="10" cy="10" r="3"/></svg>
-          <span id="userAddress" data-i18n="no_address">Adresse non définie</span>
+          <span id="userAddress">Adresse non définie</span>
         </div>
         <button type="button" class="edit-profile-btn" onclick="openProfileModal()" data-i18n="btn_edit_profile">Modifier le profil</button>
       </div>
     </div>
+
     <div class="col-main">
     <!-- Section Liens Sociaux -->
     <div class="section-title">
-      <span>Réseaux & Liens</span>
-      <button class="btn btn-primary btn-icon" onclick="openSocialModal()">+ Ajouter / Modifier</button>
+      <span data-i18n="social_title">Réseaux & Liens</span>
+      <button class="btn btn-primary btn-icon" onclick="openSocialModal()" data-i18n="btn_add_edit">+ Ajouter / Modifier</button>
     </div>
     <div id="socialLinksContainer" class="social-links-list">
-      <span style="color: var(--text-muted); font-size: 0.85rem; padding: 4px;">Aucun lien configuré</span>
+      <span data-i18n="no_links" style="color: var(--text-muted); font-size: 0.85rem; padding: 4px;">Aucun lien configuré</span>
     </div>
 
     <!-- Gestion des Produits Postés -->
     <div class="section-title" data-i18n="section_products">Mes Produits Postés</div>
     <div id="vendorProductsContainer" class="products-container">
-      <span style="grid-column: span 2; text-align: center; color: var(--text-muted); padding: 16px;" data-i18n="loading_products">Chargement des produits...</span>
+      <span class="products-empty" data-i18n="loading_products">Chargement des produits...</span>
     </div>
     </div>
-    <!-- Paramètres & Menus -->
+
     <div class="col-side">
+    <!-- Paramètres & Menus -->
     <div class="section-title" data-i18n="section_config">Configuration</div>
     <div class="menu-list">
 
@@ -738,7 +782,7 @@
       <div class="menu-item">
         <span class="menu-item-left">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-svg-icon"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span>Demande confirmation produit vendu</span>
+          <span data-i18n="menu_ask_sold">Demande confirmation produit vendu</span>
         </span>
         <label class="switch">
           <input type="checkbox" id="askHomeSoldToggle" onchange="toggleAskHomeSold(this.checked)">
@@ -774,7 +818,47 @@
         <span>&rsaquo;</span>
       </a>
     </div>
+<!-- Compte Google -->
+<div class="section-title"><span data-i18n="google_title">Compte Google</span></div>
+<div class="menu-list">
+  <div class="menu-item" style="cursor:default;">
+    <span class="menu-item-left" style="min-width:0; flex:1;">
+      <img id="gAvatar" src="" alt="" referrerpolicy="no-referrer" style="width:36px;height:36px;border-radius:50%;object-fit:cover;display:none;flex-shrink:0;">
+      <svg id="gIcon" class="menu-svg-icon" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span style="display:flex;flex-direction:column;min-width:0;">
+        <span id="gName" style="font-weight:600;">—</span>
+        <span id="gEmail" class="menu-value" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">—</span>
+      </span>
+    </span>
+    <span id="gStatus" class="g-status">…</span>
+  </div>
+</div>
 
+<!-- Communauté -->
+<div class="section-title"><span data-i18n="community_title">Communauté</span></div>
+<div class="menu-list">
+  <a id="linkFacebook" class="menu-item" href="#" target="_blank" rel="noopener">
+    <span class="menu-item-left">
+      <svg class="brand-svg" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
+      <span data-i18n="link_facebook">Vea Market sur Facebook</span>
+    </span>
+    <span>&rsaquo;</span>
+  </a>
+  <a id="linkTiktok" class="menu-item" href="#" target="_blank" rel="noopener">
+    <span class="menu-item-left">
+      <svg class="brand-svg" viewBox="0 0 24 24"><path d="M12.525 0h3.08c.12 1.662.903 3.123 2.152 4.103 1.238.97 2.805 1.44 4.382 1.326v3.284a8.775 8.775 0 0 1-4.382-1.171v8.138c0 4.542-3.69 8.232-8.232 8.232-4.542 0-8.232-3.69-8.232-8.232 0-4.542 3.69-8.232 8.232-8.232.41 0 .816.03 1.215.09v3.297a4.932 4.932 0 0 0-1.215-.155c-2.721 0-4.935 2.214-4.935 4.935 0 2.721 2.214 4.935 4.935 4.935 2.721 0 4.935-2.214 4.935-4.935V0z"/></svg>
+      <span data-i18n="link_tiktok">Vea Market sur TikTok</span>
+    </span>
+    <span>&rsaquo;</span>
+  </a>
+  <button type="button" class="menu-item" onclick="inviteFriend()">
+    <span class="menu-item-left">
+      <svg class="menu-svg-icon" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+      <span data-i18n="invite_friend">Inviter un ami sur Vea Market</span>
+    </span>
+    <span>&rsaquo;</span>
+  </button>
+</div>
     <div class="menu-list" style="margin-top: 10px;">
       <button type="button" class="menu-item" onclick="logoutUser()" style="color: #ef4444;">
         <span class="menu-item-left">
@@ -786,11 +870,11 @@
     </div>
 
     <footer style="text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-top: 10px;">
-      VEA Market © 2026
+      VÉA Market © 2026
     </footer>
   </div>
 
-  <button class="back-button" onclick="history.back()" title="Retour">
+  <button class="back-button" onclick="history.back()" data-i18n-title="back" title="Retour">
     <svg style="width:20px;height:20px;fill:currentColor;" viewBox="0 0 24 24">
       <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
     </svg>
@@ -800,30 +884,30 @@
   <div class="modal-overlay" id="profileModal">
     <div class="modal-content">
       <div class="modal-title" data-i18n="modal_profile_title">Modifier le Profil</div>
-      <label style="font-size:0.85rem; color:var(--text-muted);" data-i18n="label_shopname">Nom de la boutique (ShopName)</label>
-      <input type="text" id="editShopName" class="modal-input" placeholder="Ex: Ma Super Boutique">
+      <label style="font-size:0.85rem; color:var(--text-muted);" data-i18n="label_shopname">Nom de la boutique</label>
+      <input type="text" id="editShopName" class="modal-input" data-i18n-placeholder="ph_shopname" placeholder="Ex: Ma Super Boutique">
 
-      <label style="font-size:0.85rem; color:var(--text-muted);">Pays</label>
+      <label style="font-size:0.85rem; color:var(--text-muted);" data-i18n="label_country">Pays</label>
       <select id="editCountrySelect" class="modal-select" onchange="handleCountryChange()">
-        <option value="">Sélectionner un pays</option>
-        <option value="RDC">RDC</option>
+        <option value="" data-i18n="select_country">Sélectionner un pays</option>
+        <option value="RDC" data-i18n="country_rdc">RDC</option>
         <option value="Rwanda">Rwanda</option>
         <option value="Burundi">Burundi</option>
       </select>
 
-      <label style="font-size:0.85rem; color:var(--text-muted);">Province / Région</label>
+      <label style="font-size:0.85rem; color:var(--text-muted);" data-i18n="label_province">Province / Région</label>
       <select id="editProvinceSelect" class="modal-select">
-        <option value="">Sélectionner d'abord un pays</option>
+        <option value="" data-i18n="select_country_first">Sélectionner d'abord un pays</option>
       </select>
 
-      <label style="font-size:0.85rem; color:var(--text-muted);">Ville / Commune</label>
-      <input type="text" id="editCityInput" class="modal-input" placeholder="Ex: Goma, Kinshasa, Kigali...">
+      <label style="font-size:0.85rem; color:var(--text-muted);" data-i18n="label_city">Ville / Commune</label>
+      <input type="text" id="editCityInput" class="modal-input" data-i18n-placeholder="ph_city" placeholder="Ex: Goma, Kinshasa, Kigali...">
 
       <label style="font-size:0.85rem; color:var(--text-muted);" data-i18n="label_avatar">URL de l'Avatar / Photo</label>
       <input type="text" id="editAvatarUrl" class="modal-input" placeholder="https://...">
 
-      <label style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Lien Photo du Panier (Header)</label>
-      <input type="text" id="editCartPhotoUrl" class="modal-input" placeholder="https://... (Lien image panier)">
+      <label style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;" data-i18n="label_cart_photo">Lien Photo du Panier (Header)</label>
+      <input type="text" id="editCartPhotoUrl" class="modal-input" data-i18n-placeholder="ph_cart_photo" placeholder="https://... (Lien image panier)">
 
       <div class="modal-buttons">
         <button class="btn btn-secondary" onclick="closeProfileModal()" data-i18n="btn_cancel">Annuler</button>
@@ -834,17 +918,17 @@
 
   <div class="modal-overlay" id="avatarModal">
     <div class="modal-content">
-      <div class="modal-title">Changer la Photo de Profil</div>
-      <label style="font-size:0.85rem; color:var(--text-muted);">Importer une image locale</label>
+      <div class="modal-title" data-i18n="modal_avatar_title">Changer la Photo de Profil</div>
+      <label style="font-size:0.85rem; color:var(--text-muted);" data-i18n="label_import_local">Importer une image locale</label>
       <input type="file" id="avatarFileInput" accept="image/*" class="modal-input" onchange="previewAvatarFile(event)">
-      <label style="font-size:0.85rem; color:var(--text-muted); margin-top:8px;">Ou coller une URL d'image</label>
+      <label style="font-size:0.85rem; color:var(--text-muted); margin-top:8px;" data-i18n="label_or_url">Ou coller une URL d'image</label>
       <input type="text" id="avatarUrlDirectInput" class="modal-input" placeholder="https://...">
       <div style="text-align:center; margin-top:8px;">
         <img id="avatarPreview" src="" style="width:80px; height:80px; border-radius:50%; object-fit:cover; display:none; margin: 0 auto; border:2px solid var(--primary);">
       </div>
       <div class="modal-buttons">
-        <button class="btn btn-secondary" onclick="closeAvatarModal()">Annuler</button>
-        <button class="btn btn-primary" onclick="saveAvatarChange()">Enregistrer</button>
+        <button class="btn btn-secondary" onclick="closeAvatarModal()" data-i18n="btn_cancel">Annuler</button>
+        <button class="btn btn-primary" onclick="saveAvatarChange()" data-i18n="btn_save">Enregistrer</button>
       </div>
     </div>
   </div>
@@ -852,7 +936,7 @@
   <div class="modal-overlay" id="descModal">
     <div class="modal-content">
       <div class="modal-title" data-i18n="modal_desc_title">Description de la boutique</div>
-      <textarea id="descInput" class="modal-textarea" placeholder="Décrivez vos produits..."></textarea>
+      <textarea id="descInput" class="modal-textarea" data-i18n-placeholder="ph_desc" placeholder="Décrivez vos produits..."></textarea>
       <div class="modal-buttons">
         <button class="btn btn-secondary" onclick="closeDescModal()" data-i18n="btn_cancel">Annuler</button>
         <button class="btn btn-primary" onclick="updateDescription()" data-i18n="btn_update">Mettre à jour</button>
@@ -873,25 +957,25 @@
 
   <div class="modal-overlay" id="socialModal">
     <div class="modal-content">
-      <div class="modal-title">Lien Social (socialLinks)</div>
-      <label style="font-size:0.85rem; color:var(--text-muted);">Plateforme</label>
-      <select id="socialPlatformInput" class="modal-select">
+      <div class="modal-title" data-i18n="modal_social_title">Lien Social</div>
+      <label style="font-size:0.85rem; color:var(--text-muted);" data-i18n="label_platform">Plateforme</label>
+      <select id="socialPlatformInput" class="modal-select" onchange="fillSocialForm()">
         <option value="Facebook">Facebook</option>
         <option value="Instagram">Instagram</option>
         <option value="TikTok">TikTok</option>
         <option value="WhatsApp">WhatsApp</option>
-        <option value="Autre">Autre</option>
+        <option value="Autre" data-i18n="platform_other">Autre</option>
       </select>
 
-      <label style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">URL du Lien</label>
+      <label style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;" data-i18n="label_url">URL du Lien</label>
       <input type="url" id="socialUrlInput" class="modal-input" placeholder="https://facebook.com/MaPage">
 
-      <label style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Numéro WhatsApp (optionnel)</label>
+      <label style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;" data-i18n="label_whatsapp_opt">Numéro WhatsApp (optionnel)</label>
       <input type="tel" id="socialWhatsappInput" class="modal-input" placeholder="+243 982869702">
 
       <div class="modal-buttons">
-        <button class="btn btn-secondary" onclick="closeSocialModal()">Annuler</button>
-        <button class="btn btn-primary" onclick="saveSocialLink()">Enregistrer</button>
+        <button class="btn btn-secondary" onclick="closeSocialModal()" data-i18n="btn_cancel">Annuler</button>
+        <button class="btn btn-primary" onclick="saveSocialLink()" data-i18n="btn_save">Enregistrer</button>
       </div>
     </div>
   </div>
@@ -914,84 +998,258 @@
         </label>
       </div>
       <div class="modal-buttons">
+        <button class="btn btn-secondary" onclick="closeLangModal()" data-i18n="btn_cancel">Annuler</button>
         <button class="btn btn-primary" onclick="saveLangSettings()" data-i18n="btn_save">Enregistrer</button>
       </div>
     </div>
   </div>
 
   <script>
-    const translations = {
-      fr: {
-        header_title: "Paramètres Vendeur",
-        badge_seller: "Vendeur",
-        no_address: "Adresse non définie",
-        btn_edit_profile: "Modifier le profil",
-        section_products: "Mes Produits Postés",
-        loading_products: "Chargement des produits...",
-        section_config: "Configuration",
-        menu_subscriptions: "Abonnements",
-        menu_desc: "Description de la boutique",
-        menu_whatsapp: "Numéro WhatsApp",
-        menu_notifications: "Notifications",
-        menu_lang_appearance: "Langue & Apparence",
-        menu_logout: "Se déconnecter",
-        modal_profile_title: "Modifier le Profil",
-        label_shopname: "Nom de la boutique (ShopName)",
-        label_address: "Adresse / Ville / Pays",
-        label_avatar: "URL de l'Avatar / Photo",
-        modal_desc_title: "Description de la boutique",
-        modal_phone_title: "Numéro WhatsApp",
-        modal_lang_title: "Langue & Apparence",
-        label_lang: "Langue",
-        label_darkmode: "Mode Sombre",
-        btn_cancel: "Annuler",
-        btn_save: "Enregistrer",
-        btn_update: "Mettre à jour",
-        profile_updated: "Profil mis à jour !",
-        desc_updated: "Description mise à jour !",
-        phone_updated: "Numéro mis à jour !",
-        menu_favorites: "Favoris",
-        status_error: "Erreur lors de la mise à jour du statut.",
-        delete_confirm: "Produit supprimé avec succès !",
-        delete_error: "Erreur lors de la suppression.",
-        settings_saved: "Paramètres enregistrés !"
-      },
-      en: {
-        header_title: "Vendor Settings",
-        badge_seller: "Seller",
-        no_address: "Address not set",
-        btn_edit_profile: "Edit Profile",
-        section_products: "My Posted Products",
-        loading_products: "Loading products...",
-        section_config: "Configuration",
-        menu_subscriptions: "Subscriptions",
-        menu_favorites: "Favorites",
-        menu_desc: "Shop Description",
-        menu_whatsapp: "WhatsApp Number",
-        menu_notifications: "Notifications",
-        menu_lang_appearance: "Language & Appearance",
-        menu_logout: "Log out",
-        modal_profile_title: "Edit Profile",
-        label_shopname: "Shop Name",
-        label_address: "Address / City / Country",
-        label_avatar: "Avatar / Photo URL",
-        modal_desc_title: "Shop Description",
-        modal_phone_title: "WhatsApp Number",
-        modal_lang_title: "Language & Appearance",
-        label_lang: "Language",
-        label_darkmode: "Dark Mode",
-        btn_cancel: "Cancel",
-        btn_save: "Save",
-        btn_update: "Update",
-        profile_updated: "Profile updated!",
-        desc_updated: "Description updated!",
-        phone_updated: "Number updated!",
-        status_error: "Error updating status.",
-        delete_confirm: "Product deleted successfully!",
-        delete_error: "Error deleting product.",
-        settings_saved: "Settings saved!"
-      }
-    };
+
+// Image par défaut (remplace via.placeholder.com, qui est souvent hors service)
+const PLACEHOLDER_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150"><rect width="150" height="150" fill="#333"/><circle cx="75" cy="60" r="24" fill="#666"/><rect x="35" y="95" width="80" height="40" rx="20" fill="#666"/></svg>'
+);
+
+// Protège contre l'injection de code (XSS)
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+
+// N'accepte que les liens http(s)
+function safeUrl(u, fallback = "") {
+  try {
+    const x = new URL(String(u).trim());
+    return (x.protocol === "https:" || x.protocol === "http:") ? x.href : fallback;
+  } catch (e) { return fallback; }
+}
+
+const translations = {
+  fr: {
+    header_title: "Paramètres Vendeur",
+    badge_seller: "Vendeur",
+    badge_seller_client: "Vendeur-Client",
+    loading: "Chargement...",
+    no_address: "Adresse non définie",
+    btn_edit_profile: "Modifier le profil",
+    social_title: "Réseaux & Liens",
+    btn_add_edit: "+ Ajouter / Modifier",
+    no_links: "Aucun lien configuré",
+    section_products: "Mes Produits Postés",
+    loading_products: "Chargement des produits...",
+    no_products: "Aucun produit disponible",
+    load_error: "Erreur de chargement.",
+    section_config: "Configuration",
+    menu_subscriptions: "Abonnements",
+    menu_favorites: "Favoris",
+    menu_desc: "Description de la boutique",
+    menu_whatsapp: "Numéro WhatsApp",
+    menu_ask_sold: "Demande confirmation produit vendu",
+    menu_notifications: "Notifications Push",
+    menu_lang_appearance: "Langue & Apparence",
+    menu_logout: "Se déconnecter",
+    google_title: "Compte Google",
+    google_linked: "Lié",
+    google_not_linked: "Non lié",
+    google_no_name: "Sans nom",
+    google_no_email: "Aucun e-mail",
+    community_title: "Communauté",
+    link_facebook: "Vea Market sur Facebook",
+    link_tiktok: "Vea Market sur TikTok",
+    invite_friend: "Inviter un ami sur Vea Market",
+    modal_profile_title: "Modifier le Profil",
+    label_shopname: "Nom de la boutique",
+    label_country: "Pays",
+    label_province: "Province / Région",
+    label_city: "Ville / Commune",
+    label_avatar: "URL de l'Avatar / Photo",
+    label_cart_photo: "Lien Photo du Panier (Header)",
+    country_rdc: "RDC",
+    select_country: "Sélectionner un pays",
+    select_country_first: "Sélectionner d'abord un pays",
+    select_province: "Sélectionner une province",
+    ph_shopname: "Ex: Ma Super Boutique",
+    ph_city: "Ex: Goma, Kinshasa, Kigali...",
+    ph_desc: "Décrivez vos produits...",
+    ph_cart_photo: "https://... (Lien image panier)",
+    modal_avatar_title: "Changer la Photo de Profil",
+    label_import_local: "Importer une image locale",
+    label_or_url: "Ou coller une URL d'image",
+    modal_desc_title: "Description de la boutique",
+    modal_phone_title: "Numéro WhatsApp",
+    modal_social_title: "Lien Social",
+    label_platform: "Plateforme",
+    label_url: "URL du Lien",
+    label_whatsapp_opt: "Numéro WhatsApp (optionnel)",
+    platform_other: "Autre",
+    modal_lang_title: "Langue & Apparence",
+    label_lang: "Langue",
+    label_darkmode: "Mode Sombre",
+    theme_dark: "Sombre",
+    theme_light: "Clair",
+    btn_cancel: "Annuler",
+    btn_save: "Enregistrer",
+    btn_update: "Mettre à jour",
+    add: "Ajouter",
+    back: "Retour",
+    title_cart: "Panier",
+    title_avatar: "Changer la photo de profil",
+    shop_default: "Ma Boutique",
+    product_default: "Produit",
+    stock_left: "Stock restant : {n}",
+    sold: "Vendu",
+    delete_ask: "Supprimer ce produit définitivement ?",
+    retry_msg: "Connexion instable. Votre session est conservée.",
+    retry_btn: "Réessayer",
+    profile_updated: "Profil mis à jour !",
+    desc_updated: "Description mise à jour !",
+    phone_updated: "Numéro mis à jour !",
+    settings_saved: "Paramètres enregistrés !",
+    status_error: "Erreur lors de la mise à jour du statut.",
+    delete_confirm: "Produit supprimé avec succès !",
+    delete_error: "Erreur lors de la suppression.",
+    access_denied: "Accès refusé. Compte réservé aux vendeurs.",
+    link_url_required: "Veuillez entrer une URL valide",
+    link_saved: "Lien mis à jour avec succès",
+    link_save_error: "Erreur lors de la sauvegarde du lien",
+    link_removed: "Lien supprimé",
+    link_remove_error: "Erreur lors de la suppression du lien",
+    already_sold: "Cet article est déjà épuisé/vendu.",
+    sold_out: "Stock épuisé ! Marqué comme VENDU.",
+    sale_recorded: "Vente enregistrée ! Stock restant : {n}",
+    desc_error: "Erreur lors de la mise à jour de la description.",
+    phone_error: "Erreur lors de la mise à jour du numéro.",
+    avatar_required: "Veuillez sélectionner ou saisir une photo.",
+    avatar_updated: "Photo de profil mise à jour !",
+    avatar_error: "Erreur lors de la mise à jour de la photo",
+    avatar_not_image: "Ce fichier n'est pas une image.",
+    avatar_too_big: "Image trop lourde (15 Mo maximum).",
+    logout_error: "Erreur lors de la déconnexion. Réessayez.",
+    reminders_on: "Rappels de stock activés (toutes les 1.5 semaines).",
+    reminders_off: "Rappels de stock désactivés.",
+    push_on: "Notifications push activées !",
+    push_off: "Notifications push désactivées.",
+    push_error: "Erreur lors de l'activation des notifications.",
+    reminder_toast: "Rappel : Pensez à vérifier si vos articles en vente sont épuisés !",
+    reminder_notif_title: "Rappel VÉA Market",
+    reminder_notif_body: "Avez-vous des articles vendus ? Pensez à mettre à jour vos stocks !",
+    invite_text: "Rejoins-moi sur Vea Market, achète et vends près de chez toi :",
+    invite_copied: "Lien d'invitation copié !"
+  },
+  en: {
+    header_title: "Vendor Settings",
+    badge_seller: "Seller",
+    badge_seller_client: "Seller-Client",
+    loading: "Loading...",
+    no_address: "Address not set",
+    btn_edit_profile: "Edit Profile",
+    social_title: "Networks & Links",
+    btn_add_edit: "+ Add / Edit",
+    no_links: "No links configured",
+    section_products: "My Posted Products",
+    loading_products: "Loading products...",
+    no_products: "No products available",
+    load_error: "Loading error.",
+    section_config: "Configuration",
+    menu_subscriptions: "Subscriptions",
+    menu_favorites: "Favorites",
+    menu_desc: "Shop Description",
+    menu_whatsapp: "WhatsApp Number",
+    menu_ask_sold: "Ask to confirm sold products",
+    menu_notifications: "Push Notifications",
+    menu_lang_appearance: "Language & Appearance",
+    menu_logout: "Log out",
+    google_title: "Google Account",
+    google_linked: "Linked",
+    google_not_linked: "Not linked",
+    google_no_name: "No name",
+    google_no_email: "No email",
+    community_title: "Community",
+    link_facebook: "Vea Market on Facebook",
+    link_tiktok: "Vea Market on TikTok",
+    invite_friend: "Invite a friend to Vea Market",
+    modal_profile_title: "Edit Profile",
+    label_shopname: "Shop Name",
+    label_country: "Country",
+    label_province: "Province / Region",
+    label_city: "City / Town",
+    label_avatar: "Avatar / Photo URL",
+    label_cart_photo: "Cart Photo Link (Header)",
+    country_rdc: "DR Congo",
+    select_country: "Select a country",
+    select_country_first: "Select a country first",
+    select_province: "Select a province",
+    ph_shopname: "Ex: My Great Shop",
+    ph_city: "Ex: Goma, Kinshasa, Kigali...",
+    ph_desc: "Describe your products...",
+    ph_cart_photo: "https://... (cart image link)",
+    modal_avatar_title: "Change Profile Photo",
+    label_import_local: "Upload a local image",
+    label_or_url: "Or paste an image URL",
+    modal_desc_title: "Shop Description",
+    modal_phone_title: "WhatsApp Number",
+    modal_social_title: "Social Link",
+    label_platform: "Platform",
+    label_url: "Link URL",
+    label_whatsapp_opt: "WhatsApp number (optional)",
+    platform_other: "Other",
+    modal_lang_title: "Language & Appearance",
+    label_lang: "Language",
+    label_darkmode: "Dark Mode",
+    theme_dark: "Dark",
+    theme_light: "Light",
+    btn_cancel: "Cancel",
+    btn_save: "Save",
+    btn_update: "Update",
+    add: "Add",
+    back: "Back",
+    title_cart: "Cart",
+    title_avatar: "Change profile photo",
+    shop_default: "My Shop",
+    product_default: "Product",
+    stock_left: "Stock left: {n}",
+    sold: "Sold",
+    delete_ask: "Delete this product permanently?",
+    retry_msg: "Unstable connection. Your session is safe.",
+    retry_btn: "Retry",
+    profile_updated: "Profile updated!",
+    desc_updated: "Description updated!",
+    phone_updated: "Number updated!",
+    settings_saved: "Settings saved!",
+    status_error: "Error updating status.",
+    delete_confirm: "Product deleted successfully!",
+    delete_error: "Error deleting product.",
+    access_denied: "Access denied. Sellers only.",
+    link_url_required: "Please enter a valid URL",
+    link_saved: "Link updated successfully",
+    link_save_error: "Error saving the link",
+    link_removed: "Link removed",
+    link_remove_error: "Error removing the link",
+    already_sold: "This item is already sold out.",
+    sold_out: "Out of stock! Marked as SOLD.",
+    sale_recorded: "Sale recorded! Stock left: {n}",
+    desc_error: "Error updating the description.",
+    phone_error: "Error updating the number.",
+    avatar_required: "Please select or enter a photo.",
+    avatar_updated: "Profile photo updated!",
+    avatar_error: "Error updating the photo",
+    avatar_not_image: "This file is not an image.",
+    avatar_too_big: "Image too large (15 MB max).",
+    logout_error: "Error logging out. Please try again.",
+    reminders_on: "Stock reminders enabled (every 1.5 weeks).",
+    reminders_off: "Stock reminders disabled.",
+    push_on: "Push notifications enabled!",
+    push_off: "Push notifications disabled.",
+    push_error: "Error enabling notifications.",
+    reminder_toast: "Reminder: check whether your listed items are sold out!",
+    reminder_notif_title: "VÉA Market reminder",
+    reminder_notif_body: "Have you sold any items? Remember to update your stock!",
+    invite_text: "Join me on Vea Market, buy and sell near you:",
+    invite_copied: "Invitation link copied!"
+  }
+};
 
     function showToast(message) {
       const container = document.getElementById("toast-container");
@@ -1006,20 +1264,34 @@
       }, 3000);
     }
 
-    function applyTranslations(lang) {
-      const elements = document.querySelectorAll("[data-i18n]");
-      elements.forEach(el => {
-        const key = el.getAttribute("data-i18n");
-        if (translations[lang] && translations[lang][key]) {
-          el.textContent = translations[lang][key];
-        }
-      });
-    }
+function updateLangLabel() {
+  const lang = localStorage.getItem("app_lang") || "fr";
+  const isDark = (localStorage.getItem("app_theme") || "dark") === "dark";
+  document.getElementById("currentLangLabel").textContent =
+    `${lang.toUpperCase()} / ${t(isDark ? "theme_dark" : "theme_light")}`;
+}
 
-    function getTranslation(key) {
-      const lang = localStorage.getItem("app_lang") || "fr";
-      return translations[lang][key] || key;
-    }
+function closeLangModal() {
+  document.getElementById("langSelect").value = localStorage.getItem("app_lang") || "fr";
+  document.getElementById("langModal").style.display = "none";
+}
+
+function t(key, vars = {}) {
+  const lang = localStorage.getItem("app_lang") || "fr";
+  let s = (translations[lang] && translations[lang][key]) || translations.fr[key] || key;
+  Object.entries(vars).forEach(([k, v]) => { s = s.replace(`{${k}}`, v); });
+  return s;
+}
+const getTranslation = t;   // l'ancien nom continue de marcher
+
+function applyTranslations(lang) {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  handleCountryChange();                              // re-traduit la liste des provinces
+  document.dispatchEvent(new Event("langchange"));    // re-dessine produits, liens, adresse, Google...
+}
 
     const provincesByCountry = {
       "RDC": ["Nord-Kivu", "Sud-Kivu", "Kinshasa", "Haut-Katanga", "Ituri", "Kasaï-Central", "Equateur", "Autre"],
@@ -1027,28 +1299,30 @@
       "Burundi": ["Bujumbura Mairie", "Bujumbura Rural", "Gitega", "Ngozi", "Rumonge", "Autre"]
     };
 
-    function handleCountryChange() {
-      const country = document.getElementById("editCountrySelect").value;
-      const provinceSelect = document.getElementById("editProvinceSelect");
-      provinceSelect.innerHTML = "";
+const provinceLabelsEn = {
+  "Nord-Kivu": "North Kivu", "Sud-Kivu": "South Kivu", "Haut-Katanga": "Haut-Katanga",
+  "Kasaï-Central": "Kasaï-Central", "Equateur": "Equateur", "Autre": "Other",
+  "Province du Nord": "Northern Province", "Province du Sud": "Southern Province",
+  "Province de l'Est": "Eastern Province", "Province de l'Ouest": "Western Province"
+};
+function provinceLabel(p) {
+  return ((localStorage.getItem("app_lang") === "en") && provinceLabelsEn[p]) || p;
+}
 
-      if (!country || !provincesByCountry[country]) {
-        provinceSelect.innerHTML = '<option value="">Sélectionner d\'abord un pays</option>';
-        return;
-      }
+function handleCountryChange() {
+  const country = document.getElementById("editCountrySelect").value;
+  const sel = document.getElementById("editProvinceSelect");
+  const prev = sel.value;
+  sel.innerHTML = "";
 
-      const defaultOpt = document.createElement("option");
-      defaultOpt.value = "";
-      defaultOpt.textContent = "Sélectionner une province";
-      provinceSelect.appendChild(defaultOpt);
-
-      provincesByCountry[country].forEach(prov => {
-        const opt = document.createElement("option");
-        opt.value = prov;
-        opt.textContent = prov;
-        provinceSelect.appendChild(opt);
-      });
-    }
+  if (!country || !provincesByCountry[country]) {
+    sel.appendChild(new Option(t("select_country_first"), ""));
+    return;
+  }
+  sel.appendChild(new Option(t("select_province"), ""));
+  provincesByCountry[country].forEach(p => sel.appendChild(new Option(provinceLabel(p), p)));
+  if (prev && provincesByCountry[country].includes(prev)) sel.value = prev;
+}
   </script>
 
   <!-- Script Firebase & Logique Vendeur -->
@@ -1074,6 +1348,23 @@
     let currentUser = null;
     let userCollection = null;
     let socialLinksArray = [];
+let profileState = { address: "", phone: "" };
+
+function renderProfileTexts() {
+  if (!userCollection) return;
+  document.getElementById("userAddress").textContent = profileState.address || t("no_address");
+  document.getElementById("userRoleBadge").textContent =
+    t(userCollection === "vendeurs_clients" ? "badge_seller_client" : "badge_seller");
+  document.getElementById("userPhoneDisplay").textContent = profileState.phone || t("add");
+}
+
+// Quand la langue change : on re-dessine tout ce qui est dynamique
+document.addEventListener("langchange", () => {
+  if (currentUser) renderGoogleAccount(currentUser);
+  renderProfileTexts();
+  renderSocialLinks();
+  renderProducts();
+});
 
     window.ASK_ON_HOMEPAGE_WHEN_SOLD = localStorage.getItem("ask_homepage_when_sold") === "true";
 
@@ -1103,16 +1394,39 @@
         bar.innerHTML = '<span></span><button type="button" class="btn btn-primary btn-icon"></button>';
         document.body.appendChild(bar);
       }
-      const en = (localStorage.getItem("app_lang") || "fr") === "en";
-      bar.querySelector("span").textContent = en ? "Unstable connection. Your session is safe." : "Connexion instable. Votre session est conservée.";
+      bar.querySelector("span").textContent = t("retry_msg");
       const btn = bar.querySelector("button");
-      btn.textContent = en ? "Retry" : "Réessayer";
+      btn.textContent = t("retry_btn");
       btn.onclick = onRetry;
       bar.style.display = "flex";
     }
 
+function renderGoogleAccount(user) {
+  const providers = user.providerData || [];
+  const google = providers.find((p) => p.providerId === "google.com");
+  const info = google || providers[0] || {};
+  const email = info.email || user.email || "";
+  const name = info.displayName || user.displayName || "";
+  const photo = info.photoURL || user.photoURL || "";
+  document.getElementById("gName").textContent = name || t("google_no_name");
+  document.getElementById("gEmail").textContent = email || t("google_no_email");
+
+
+  if (photo) {
+    const img = document.getElementById("gAvatar");
+    img.src = photo;
+    img.style.display = "block";
+    document.getElementById("gIcon").style.display = "none";
+  }
+
+  const st = document.getElementById("gStatus");
+  st.textContent = google ? t("google_linked") : t("google_not_linked");
+  st.className = "g-status" + (google ? "" : " off");
+}
+
     async function chargerCompte(user) {
       hideRetryBar();
+      renderGoogleAccount(user);
       const etat = await verifyAndLoadUserData(user.uid);
 
       if (etat === "ok") {
@@ -1120,7 +1434,7 @@
         checkAndScheduleSoldReminder(user.uid);
       } else if (etat === "absent") {
         // Seul cas où on déconnecte : le compte n'existe vraiment pas
-        showToast("Accès refusé. Compte réservé aux vendeurs.");
+        showToast(t("access_denied"));
         setTimeout(() => signOut(auth).then(() => window.location.href = "index.html"), 2000);
       } else {
         // Erreur réseau ou d'affichage : on garde la session
@@ -1161,7 +1475,7 @@
         if (!snap.exists() || !userCollection) return "absent";
 
         const data = snap.data();
-        const shopName = data.shopName || data.nom || "Ma Boutique";
+        const shopName = data.shopName || data.nom || t("shop_default");
 
         const menuAbonnement = document.getElementById("menuAbonnement");
         const menuFavoris = document.getElementById("menuFavoris");
@@ -1188,30 +1502,25 @@
         }
 
         if (!formattedAddress) {
-          const parts = [cityVal, provinceVal, countryVal].filter(p => p !== "");
-          formattedAddress = parts.join(", ") || "Localisation non définie";
+          formattedAddress = [cityVal, provinceVal, countryVal].filter(Boolean).join(", ");
         }
 
-        const photo = data.photoUrl || data.photoURL || data.avatar || "https://via.placeholder.com/150";
+        const realPhoto = data.photoUrl || data.photoURL || data.avatar || "";
+        const photo = realPhoto || PLACEHOLDER_IMG;
         const cartPhoto = data.cartPhotoUrl || "";
         const phone = data.telephone || data.whatsapp || "";
         const desc = data.description || "";
 
-        socialLinksArray = data.socialLinks || [
-          {
-            platform: "Facebook",
-            url: "https://facebook.com/Mig%20kb",
-            uid: uid,
-            updatedAt: "27 août 2026 à 20:45:37 UTC+2",
-            whatsapp: "+243 982869702"
-          }
-        ];
+        socialLinksArray = Array.isArray(data.socialLinks) ? data.socialLinks : [];
 
-        document.getElementById("userName").textContent = shopName;
-        document.getElementById("userAddress").textContent = formattedAddress;
+        profileState.address = formattedAddress;
+        profileState.phone = phone;
+        const nameEl = document.getElementById("userName");
+        nameEl.textContent = shopName;
+        nameEl.removeAttribute("data-i18n");
         document.getElementById("userAvatar").src = photo;
-        document.getElementById("userPhoneDisplay").textContent = phone || "Ajouter";
-        document.getElementById("userRoleBadge").textContent = userCollection === "vendeurs_clients" ? "Vendeur-Client" : "Vendeur";
+        document.getElementById("phoneInput").value = phone;
+        renderProfileTexts();
 
         setCartPhoto(cartPhoto);
 
@@ -1221,7 +1530,7 @@
         document.getElementById("editProvinceSelect").value = provinceVal;
         document.getElementById("editCityInput").value = cityVal;
 
-        document.getElementById("editAvatarUrl").value = photo;
+        document.getElementById("editAvatarUrl").value = realPhoto.startsWith("data:") ? "" : realPhoto;
         document.getElementById("editCartPhotoUrl").value = cartPhoto;
         document.getElementById("descInput").value = desc;
 
@@ -1308,13 +1617,13 @@
             window.OneSignalDeferred.push(async function(OneSignal) {
               const isOptedIn = await OneSignal.User.PushSubscription.optedIn;
               if (isOptedIn && Notification.permission === "granted") {
-                new Notification("Rappel VÉA Market", {
-                  body: "Avez-vous des articles vendus ? Pensez à mettre à jour vos stocks !",
+                new Notification(t("reminder_notif_title"), {
+                  body: t("reminder_notif_body"),
                   icon: "favicon-32x32.png"
                 });
               }
             });
-            showToast("Rappel : Pensez à vérifier si vos articles en vente sont épuisés !");
+            showToast(t("reminder_toast"));
           }
           localStorage.setItem("last_sold_check_time", now.toString());
         } catch (err) {
@@ -1339,7 +1648,7 @@
     function renderSocialLinks() {
       const container = document.getElementById("socialLinksContainer");
       if (!socialLinksArray || socialLinksArray.length === 0) {
-        container.innerHTML = `<span style="color: var(--text-muted); font-size: 0.85rem; padding: 4px;">Aucun lien configuré</span>`;
+        container.innerHTML = `<span style="color: var(--text-muted); font-size: 0.85rem; padding: 4px;">${escapeHtml(t("no_links"))}</span>`;
         return;
       }
       container.innerHTML = "";
@@ -1347,114 +1656,159 @@
         const item = document.createElement("div");
         item.className = "social-item";
         item.innerHTML = `
-          <div class="social-item-info">
-            <span class="social-item-platform">${link.platform}</span>
-            <span class="social-item-url">${link.url}</span>
-          </div>
-          <button class="btn btn-secondary btn-icon" onclick="removeSocialLink(${idx})">&times;</button>
+            <div class="social-item-info">
+                <span class="social-item-platform">${escapeHtml(link.platform)}</span>
+                <span class="social-item-url">${escapeHtml(link.url)}</span>
+            </div>
+            <button class="btn btn-secondary btn-icon" onclick="removeSocialLink(${Number(idx)})">&times;</button>
         `;
         container.appendChild(item);
       });
     }
 
-    window.saveSocialLink = async function() {
-      const platform = document.getElementById("socialPlatformInput").value;
-      const url = document.getElementById("socialUrlInput").value.trim();
-      const whatsapp = document.getElementById("socialWhatsappInput").value.trim() || "+243 982869702";
+// Pré-remplit le formulaire si la plateforme existe déjà
+window.fillSocialForm = function() {
+  const platform = document.getElementById("socialPlatformInput").value;
+  const existing = platform === "Autre" ? null : socialLinksArray.find(l => l.platform === platform);
+  document.getElementById("socialUrlInput").value = existing ? existing.url : "";
+  document.getElementById("socialWhatsappInput").value = existing ? (existing.whatsapp || "") : "";
+};
 
-      if (!url) {
-        showToast("Veuillez entrer une URL valide");
-        return;
-      }
+window.saveSocialLink = async function() {
+  const platform = document.getElementById("socialPlatformInput").value;
+  const url = safeUrl(document.getElementById("socialUrlInput").value);
+  const whatsapp = document.getElementById("socialWhatsappInput").value.trim();
 
-      const newSocialLink = {
-        platform: platform,
-        url: url,
-        uid: currentUser.uid,
-        updatedAt: new Date().toISOString(),
-        whatsapp: whatsapp
-      };
+  if (!url) {
+    showToast(t("link_url_required"));
+    return;
+  }
 
-      socialLinksArray.push(newSocialLink);
+  const newLink = {
+    platform,
+    url,
+    uid: currentUser.uid,
+    updatedAt: new Date().toISOString(),
+    whatsapp
+  };
 
-      try {
-        const ref = doc(db, userCollection, currentUser.uid);
-        await updateDoc(ref, { socialLinks: socialLinksArray });
-        renderSocialLinks();
-        closeSocialModal();
-        showToast("Lien mis à jour avec succès");
-      } catch (err) {
-        showToast("Erreur lors de la sauvegarde du lien");
-      }
-    };
+  // On travaille sur une copie : si Firestore échoue, la liste locale reste correcte
+  const next = [...socialLinksArray];
+  const i = platform === "Autre" ? -1 : next.findIndex(l => l.platform === platform);
+  if (i >= 0) next[i] = newLink; else next.push(newLink);
 
-    window.removeSocialLink = async function(index) {
-      socialLinksArray.splice(index, 1);
-      try {
-        const ref = doc(db, userCollection, currentUser.uid);
-        await updateDoc(ref, { socialLinks: socialLinksArray });
-        renderSocialLinks();
-        showToast("Lien supprimé");
-      } catch (err) {
-        showToast("Erreur lors de la suppression");
-      }
-    };
+  try {
+    await updateDoc(doc(db, userCollection, currentUser.uid), { socialLinks: next });
+    socialLinksArray = next;
+    renderSocialLinks();
+    closeSocialModal();
+    showToast(t("link_saved"));
+  } catch (err) {
+    console.error(err);
+    showToast(t("link_save_error"));
+  }
+};
 
-    async function loadVendorProducts(uid) {
-      const container = document.getElementById("vendorProductsContainer");
-      container.innerHTML = "";
-      try {
-        const q = query(collection(db, "produits"), where("vendeurId", "==", uid));
-        const querySnapshot = await getDocs(q);
+window.removeSocialLink = async function(index) {
+  const next = socialLinksArray.filter((_, i) => i !== index);
+  try {
+    await updateDoc(doc(db, userCollection, currentUser.uid), { socialLinks: next });
+    socialLinksArray = next;
+    renderSocialLinks();
+    showToast(t("link_removed"));
+  } catch (err) {
+    console.error(err);
+    showToast(t("link_remove_error"));
+  }
+};
+function dateMs(p) {
+  const v = p.createdAt || p.dateCreation || p.date;
+  if (!v) return 0;
+  if (typeof v.toMillis === "function") return v.toMillis();
+  if (typeof v === "number") return v;
+  const t = new Date(v).getTime();
+  return Number.isFinite(t) ? t : 0;
+}
 
-        if (querySnapshot.empty) {
-          container.innerHTML = `<span style="grid-column: span 2; text-align: center; color: var(--text-muted); padding: 16px;">Aucun produit disponible</span>`;
-          return;
-        }
+let vendorProducts = [];
+let vendorProductsLoaded = false;
 
-        querySnapshot.forEach((documentSnap) => {
-          const prod = documentSnap.data();
-          const prodId = documentSnap.id;
+async function loadVendorProducts(uid) {
+  const container = document.getElementById("vendorProductsContainer");
+  container.innerHTML = `<span class="products-empty">${escapeHtml(t("loading_products"))}</span>`;
+  try {
+    const q = query(collection(db, "produits"), where("vendeurId", "==", uid));
+    const snap = await getDocs(q);
+    vendorProducts = snap.docs
+      .map(d => ({ ...d.data(), id: d.id }))
+      .sort((a, b) => dateMs(b) - dateMs(a));
+    vendorProductsLoaded = true;
+    renderProducts();
+  } catch (err) {
+    console.error("Erreur chargement produits:", err);
+    container.innerHTML = `<span class="products-empty" style="color:#ef4444;">${escapeHtml(t("load_error"))}</span>`;
+  }
+}
 
-          const stockVal = prod.stock !== undefined ? Number(prod.stock) : 0;
-          const isSold = prod.vendu === true || stockVal <= 0;
+function renderProducts() {
+  if (!vendorProductsLoaded) return;
+  const container = document.getElementById("vendorProductsContainer");
+  container.innerHTML = "";
 
-          const card = document.createElement("div");
-          card.className = `product-card ${isSold ? 'sold' : ''}`;
-          card.innerHTML = `
-            <div class="product-img-wrapper">
-              <img class="product-img" src="${prod.imageUrl || prod.image || 'https://via.placeholder.com/150'}" alt="Produit">
-              <div class="sold-badge-overlay" style="display: ${isSold ? 'flex' : 'none'};">
-                <div class="sold-check">
-                  <svg class="sold-check-svg" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
-                </div>
-              </div>
-            </div>
-            <div class="product-info">
-              <span class="product-title">${prod.titre || prod.nom || 'Produit'}</span>
-              <span class="product-stock">Stock restant : ${stockVal}</span>
-              <div class="product-actions">
-                <button class="btn-action btn-sold" ${isSold ? 'disabled' : ''} onclick="handleSellProduct('${prodId}', ${stockVal})">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="action-svg"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-                  ${isSold ? 'Vendu' : 'Vendu'}
-                </button>
-                <button class="btn-action btn-delete" onclick="deleteProduct('${prodId}')">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="action-svg"><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                </button>
-              </div>
-            </div>
-          `;
-          container.appendChild(card);
-        });
-      } catch (err) {
-        console.error("Erreur chargement produits:", err);
-        container.innerHTML = `<span style="grid-column: span 2; text-align: center; color: #ef4444;">Erreur de chargement.</span>`;
-      }
-    }
+  if (vendorProducts.length === 0) {
+    container.innerHTML = `<span class="products-empty">${escapeHtml(t("no_products"))}</span>`;
+    return;
+  }
+
+  vendorProducts.forEach((prod) => {
+    const hasStock = prod.stock !== undefined && prod.stock !== null && prod.stock !== ""
+                     && !Number.isNaN(Number(prod.stock));
+    const stockVal = hasStock ? Number(prod.stock) : 1;
+    const isSold = prod.vendu === true || (hasStock && stockVal <= 0);
+    const title = escapeHtml(prod.titre || prod.nom || t("product_default"));
+    const rawImg = String(prod.imageUrl || prod.image || "");
+    const img = escapeHtml(rawImg.startsWith("data:image/") ? rawImg : safeUrl(rawImg, PLACEHOLDER_IMG));
+
+    const card = document.createElement("div");
+    card.className = `product-card ${isSold ? "sold" : ""}`;
+    card.innerHTML = `
+      <div class="product-img-wrapper">
+        <img class="product-img" src="${img}" alt="${title}" onerror="this.onerror=null;this.src=PLACEHOLDER_IMG">
+        <div class="sold-badge-overlay">
+          <div class="sold-check">
+            <svg class="sold-check-svg" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="product-info">
+        <span class="product-title">${title}</span>
+        <span class="product-stock">${escapeHtml(t("stock_left", { n: hasStock ? stockVal : "—" }))}</span>
+        <div class="product-actions">
+          <button class="btn-action btn-sold" data-action="sell" data-id="${escapeHtml(prod.id)}" data-stock="${stockVal}" ${isSold ? "disabled" : ""}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="action-svg"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+            ${escapeHtml(t("sold"))}
+          </button>
+          <button class="btn-action btn-delete" data-action="delete" data-id="${escapeHtml(prod.id)}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="action-svg"><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// Un seul écouteur de clics pour tous les boutons (plus de onclick dans le HTML généré)
+document.getElementById("vendorProductsContainer").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-action]");
+  if (!btn || btn.disabled) return;
+  if (btn.dataset.action === "sell") window.handleSellProduct(btn.dataset.id, Number(btn.dataset.stock));
+  if (btn.dataset.action === "delete") window.deleteProduct(btn.dataset.id);
+});
 
     window.handleSellProduct = async function(prodId, currentStock) {
       if (currentStock <= 0) {
-        showToast("Cet article est déjà épuisé/vendu.");
+        showToast(t("already_sold"));
         return;
       }
 
@@ -1467,7 +1821,7 @@
           vendu: isNowSold
         });
 
-        showToast(isNowSold ? "Stock épuisé ! Marqué comme VENDU." : `Vente enregistrée ! Stock restant : ${newStock}`);
+        showToast(isNowSold ? t("sold_out") : t("sale_recorded", { n: newStock }));
         loadVendorProducts(currentUser.uid);
       } catch (err) {
         console.error("Erreur mise à jour stock:", err);
@@ -1476,6 +1830,7 @@
     };
 
     window.deleteProduct = async function(prodId) {
+      if (!confirm(t("delete_ask"))) return;
       try {
         await deleteDoc(doc(db, "produits", prodId));
         showToast(getTranslation('delete_confirm'));
@@ -1491,8 +1846,8 @@
         const province = document.getElementById("editProvinceSelect").value;
         const city = document.getElementById("editCityInput").value.trim();
 
-        const photoUrl = document.getElementById("editAvatarUrl").value.trim();
-        const cartPhotoUrl = document.getElementById("editCartPhotoUrl").value.trim();
+        const photoUrl = safeUrl(document.getElementById("editAvatarUrl").value);
+        const cartPhotoUrl = safeUrl(document.getElementById("editCartPhotoUrl").value);
 
         const formattedAddress = [city, province, country].filter(Boolean).join(", ");
 
@@ -1504,12 +1859,8 @@
             address: formattedAddress
         };
 
-        if (photoUrl !== "") {
-            updateData.photoUrl = photoUrl;
-        }
-        if (cartPhotoUrl !== "") {
-            updateData.cartPhotoUrl = cartPhotoUrl;
-        }
+        if (photoUrl !== "") { updateData.photoUrl = photoUrl; }
+        updateData.cartPhotoUrl = cartPhotoUrl;
 
         try {
             const ref = doc(db, userCollection, currentUser.uid);
@@ -1526,17 +1877,22 @@
 
 window.logoutUser = async function() {
   try {
+    // Déconnecter l'utilisateur de Firebase
     await signOut(auth);
 
-    // Effacer TOUT le LocalStorage
+    const keep = {
+      app_theme: localStorage.getItem("app_theme"),
+      app_lang: localStorage.getItem("app_lang")
+    };
     localStorage.clear();
+    sessionStorage.clear();
+    Object.entries(keep).forEach(([k, v]) => { if (v) localStorage.setItem(k, v); });
 
-    // Retour à la page de connexion
     window.location.replace("index.html");
 
-  } catch (err) {
-    console.error("Erreur lors de la déconnexion :", err);
-    showToast("Erreur lors de la déconnexion.");
+  } catch (error) {
+    console.error("Erreur lors de la déconnexion :", error);
+    showToast(t("logout_error"));
   }
 };
 
@@ -1548,7 +1904,7 @@ window.logoutUser = async function() {
         closeDescModal();
         showToast(getTranslation('desc_updated'));
       } catch (err) {
-        showToast("Erreur lors de la mise à jour de la description.");
+        showToast(t("desc_error"));
       }
     };
 
@@ -1556,60 +1912,126 @@ window.logoutUser = async function() {
       const phone = document.getElementById("phoneInput").value.trim();
       try {
         await updateDoc(doc(db, userCollection, currentUser.uid), { telephone: phone, whatsapp: phone });
-        document.getElementById("userPhoneDisplay").textContent = phone;
+        profileState.phone = phone;
+        renderProfileTexts();
         closePhoneModal();
         showToast(getTranslation('phone_updated'));
       } catch (err) {
-        showToast("Erreur lors de la mise à jour du numéro.");
+        showToast(t("phone_error"));
       }
     };
 
-    window.previewAvatarFile = function(e) {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          const preview = document.getElementById("avatarPreview");
-          preview.src = evt.target.result;
-          preview.style.display = "block";
-        };
-        reader.readAsDataURL(file);
-      }
+// Réduit la photo en carré 256x256 JPEG (environ 15 à 30 Ko)
+function compressImage(file, size = 256, quality = 0.75) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const side = Math.min(img.width, img.height);
+      const sx = (img.width - side) / 2;
+      const sy = (img.height - side) / 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      canvas.getContext("2d").drawImage(img, sx, sy, side, side, 0, 0, size, size);
+      resolve(canvas.toDataURL("image/jpeg", quality));
     };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image")); };
+    img.src = url;
+  });
+}
 
-    window.saveAvatarChange = async function() {
-      const previewSrc = document.getElementById("avatarPreview").src;
-      const urlDirect = document.getElementById("avatarUrlDirectInput").value.trim();
-      const finalPhoto = urlDirect || previewSrc;
+window.previewAvatarFile = function(e) {
+  const file = e.target.files[0];
+  const preview = document.getElementById("avatarPreview");
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    showToast(t("avatar_not_image"));
+    e.target.value = "";
+    return;
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    showToast(t("avatar_too_big"));
+    e.target.value = "";
+    return;
+  }
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+};
 
-      if (!finalPhoto) {
-        showToast("Veuillez sélectionner ou saisir une photo.");
-        return;
-      }
+window.saveAvatarChange = async function() {
+  const file = document.getElementById("avatarFileInput").files[0];
+  const urlDirect = safeUrl(document.getElementById("avatarUrlDirectInput").value);
 
-      try {
-        const ref = doc(db, userCollection, currentUser.uid);
-        await updateDoc(ref, { photoUrl: finalPhoto });
-        document.getElementById("userAvatar").src = finalPhoto;
-        closeAvatarModal();
-        showToast("Photo de profil mise à jour !");
-      } catch (err) {
-        showToast("Erreur lors de la mise à jour de la photo");
-      }
-    };
+  try {
+    let finalPhoto = urlDirect;
+    if (!finalPhoto && file) {
+      finalPhoto = await compressImage(file);
+    }
+    if (!finalPhoto) {
+      showToast(t("avatar_required"));
+      return;
+    }
+    await updateDoc(doc(db, userCollection, currentUser.uid), { photoUrl: finalPhoto });
+    document.getElementById("userAvatar").src = finalPhoto;
+    document.getElementById("editAvatarUrl").value = finalPhoto.startsWith("data:") ? "" : finalPhoto;
+    closeAvatarModal();
+    showToast(t("avatar_updated"));
+  } catch (err) {
+    console.error(err);
+    showToast(t("avatar_error"));
+  }
+};
   </script>
 
   <!-- Gestionnaire d'interface & Synchro Globale -->
   <script>
+// ⚠️ À MODIFIER : les liens de Vea Market
+const FB_URL = "https://www.facebook.com/Vea_Market";     // remplace par le lien exact de votre page Facebook
+const TIKTOK_URL = "https://www.tiktok.com/@VeaMarket";  // vérifie que c'est bien ce nom
+const INVITE_URL = "https://vea-market.duckdns.org/";    // remplace par le lien de téléchargement de l'appli
+
+window.addEventListener("DOMContentLoaded", () => {
+  [["linkFacebook", FB_URL], ["linkTiktok", TIKTOK_URL]].forEach(([id, url]) => {
+    const a = document.getElementById(id);
+    if (!a) return;
+    if (!url || url.includes("VOTRE_")) { a.style.display = "none"; return; }
+    a.href = url;
+  });
+});
+
+async function inviteFriend() {
+  const text = t("invite_text");
+  try {
+    if (navigator.share) { await navigator.share({ title: "Vea Market", text, url: INVITE_URL }); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  try {
+    await navigator.clipboard.writeText(`${text} ${INVITE_URL}`);
+    showToast(t("invite_copied"));
+  } catch (e) {
+    window.open("https://wa.me/?text=" + encodeURIComponent(`${text} ${INVITE_URL}`), "_blank");
+  }
+}
     function openProfileModal() { document.getElementById("profileModal").style.display = "flex"; }
     function closeProfileModal() { document.getElementById("profileModal").style.display = "none"; }
     function openAvatarModal() { document.getElementById("avatarModal").style.display = "flex"; }
-    function closeAvatarModal() { document.getElementById("avatarModal").style.display = "none"; }
+    function closeAvatarModal() {
+      document.getElementById("avatarModal").style.display = "none";
+      document.getElementById("avatarFileInput").value = "";
+      document.getElementById("avatarUrlDirectInput").value = "";
+      const p = document.getElementById("avatarPreview");
+      p.removeAttribute("src");
+      p.style.display = "none";
+    }
     function openDescModal() { document.getElementById("descModal").style.display = "flex"; }
     function closeDescModal() { document.getElementById("descModal").style.display = "none"; }
     function openPhoneModal() { document.getElementById("phoneModal").style.display = "flex"; }
     function closePhoneModal() { document.getElementById("phoneModal").style.display = "none"; }
-    function openSocialModal() { document.getElementById("socialModal").style.display = "flex"; }
+    function openSocialModal() {
+      document.getElementById("socialModal").style.display = "flex";
+      if (window.fillSocialForm) window.fillSocialForm();
+    }
     function closeSocialModal() { document.getElementById("socialModal").style.display = "none"; }
     function openLangModal() { document.getElementById("langModal").style.display = "flex"; }
 
@@ -1621,6 +2043,7 @@ window.logoutUser = async function() {
         document.body.classList.add("light-mode");
         localStorage.setItem("app_theme", "light");
       }
+      updateLangLabel();
     }
 
     // Gestion de l'interrupteur pour la demande de confirmation (Rappel 1.5 semaines)
@@ -1628,9 +2051,9 @@ window.logoutUser = async function() {
       window.ASK_ON_HOMEPAGE_WHEN_SOLD = enabled;
       localStorage.setItem("ask_homepage_when_sold", enabled ? "true" : "false");
       if (enabled) {
-        showToast("Rappels de stock activés (toutes les 1.5 semaines).");
+        showToast(t("reminders_on"));
       } else {
-        showToast("Rappels de stock désactivés.");
+        showToast(t("reminders_off"));
       }
     }
 
@@ -1644,15 +2067,15 @@ window.logoutUser = async function() {
           try {
             await OneSignal.Notifications.requestPermission();
             await OneSignal.User.PushSubscription.optIn();
-            showToast("Notifications push activées !");
+            showToast(t("push_on"));
           } catch (e) {
             console.error(e);
-            showToast("Erreur lors de l'activation des notifications.");
+            showToast(t("push_error"));
           }
         } else {
           try {
             await OneSignal.User.PushSubscription.optOut();
-            showToast("Notifications push désactivées.");
+            showToast(t("push_off"));
           } catch (e) {
             console.error(e);
           }
@@ -1667,8 +2090,8 @@ window.logoutUser = async function() {
 
       applyTranslations(lang);
 
-      const themeText = isDark ? (lang === 'en' ? 'Dark' : 'Sombre') : (lang === 'en' ? 'Light' : 'Clair');
-      document.getElementById("currentLangLabel").textContent = `${lang.toUpperCase()} / ${themeText}`;
+      localStorage.setItem("app_theme", isDark ? "dark" : "light");
+      updateLangLabel();
       document.getElementById("langModal").style.display = "none";
       showToast(getTranslation('settings_saved'));
     }
@@ -1688,8 +2111,7 @@ window.logoutUser = async function() {
       document.getElementById("langSelect").value = savedLang;
       applyTranslations(savedLang);
 
-      const themeText = isDark ? (savedLang === 'en' ? 'Dark' : 'Sombre') : (savedLang === 'en' ? 'Light' : 'Clair');
-      document.getElementById("currentLangLabel").textContent = `${savedLang.toUpperCase()} / ${themeText}`;
+      updateLangLabel();
 
       // Synchronisation de l'état du switch notification avec OneSignal
       window.OneSignalDeferred = window.OneSignalDeferred || [];

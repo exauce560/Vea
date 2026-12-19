@@ -628,7 +628,6 @@
 .whatsapp-btn:disabled, .whatsapp-btn:disabled:hover {
   background: #374151; color: #9ca3af; box-shadow: none; cursor: not-allowed; transform: none;
 }
-
 .bg-blur { display: none; }
 
 /* ===== Publicité en grand ===== */
@@ -687,7 +686,6 @@
   }
   .vendor-flag-container { background: rgba(10, 12, 16, 0.6); }
 }
-
 /* ===== Story immersive (.is-story) ===== */
 .product-view.is-story .bg-image {
   animation: storyKenBurns 12s ease-in-out infinite alternate;
@@ -785,17 +783,15 @@
   .product-view.is-story .story-pill {
     margin-top: 0;
   }
-
   .product-view.is-story .image-carousel {
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65),
-    0 0 0 1px rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.65),
+      0 0 0 1px rgba(255, 255, 255, 0.14);
   }
-
   .product-view.is-story .story-bottom-hint {
     align-self: flex-start;
   }
 }
-
   </style>
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
@@ -831,6 +827,7 @@
     <button id="feedNext" aria-label="Article suivant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
   </div>
   <script type="module">
+    import { partager, SITE_URL } from "./partage.js";
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, doc, getDoc, collection, getDocs, query, orderBy, limit, startAfter, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -1394,8 +1391,8 @@ document.addEventListener("keydown", (e) => {
 
 // ----- Musiques aléatoires pour les stories (sans sélecteur visible) -----
     const STORY_MUSIQUES = [
-      "musique-4.mp3",
       "musique-5.mp3",
+      "musique-4.mp3",
       "musique-6.mp3"
     ];
 
@@ -1470,6 +1467,11 @@ document.addEventListener("keydown", (e) => {
 
       return card;
     }
+
+// Lien partagé d'un article (SITE_URL vient de partage.js)
+function lienPartage(id) {
+  return `${SITE_URL}/article.html?id=${encodeURIComponent(id)}`;
+}
 
     function buildProductCard(product) {
       const card = document.createElement("div");
@@ -1557,7 +1559,7 @@ document.addEventListener("keydown", (e) => {
         </div>
 
         <div class="vendor-header">
-          <a class="vendor-link" href="visit-visit-v.html?vendeurId=${product.vendeurId || ''}">
+          <a class="vendor-link" href="visit-visit-v.html?vendeurId=${esc(product.vendeurId || '')}">
             <img class="vendor-avatar" src="${DEFAULT_AVATAR}" alt="Vendeur">
             <div class="vendor-info">
               <div class="vendor-name-wrapper">
@@ -1592,11 +1594,11 @@ document.addEventListener("keydown", (e) => {
           </div>
 
           <div class="product-price">
-            ${product.prix ?? '0'} ${product.devise || 'FC'}
+            ${esc(product.prix ?? '0')} ${esc(product.devise || 'FC')}
           </div>
 
           <div class="product-meta">
-            <span>${product.stock ?? '1'} - ${product.nom || product.type || 'ARTICLE'}</span>
+            <span>${esc(product.stock ?? '1')} - ${esc(product.nom || product.type || 'ARTICLE')}</span>
             ${isArticleBoosted ? '<span class="article-boost-badge">⭐ VIP Boost</span>' : ''}
           </div>
 
@@ -1668,26 +1670,25 @@ document.addEventListener("keydown", (e) => {
       const shareBtn = card.querySelector(".share-btn");
       const shareMenu = card.querySelector(".share-menu");
 
-      shareBtn.addEventListener("click", (e) => {
+      shareBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
-        const productUrl = `${window.location.origin}${window.location.pathname}?id=${product.id}`;
-        const encodedUrl = encodeURIComponent(productUrl);
+        const lien = lienPartage(product.id);
+        const titre = product.nom || "Article";
+        const image = (Array.isArray(product.images) && product.images[0]) || product.image || "";
+        const texte = `${titre} - ${product.prix ?? ""} ${product.devise || "FC"}`;
 
-        if (navigator.share && window.innerWidth < 768) {
-          navigator.share({
-            title: product.nom || 'Article',
-            url: productUrl
-          }).catch(() => {});
-          return;
-        }
+        // Téléphone / PWA : partage natif (retourne true si c'est géré)
+        if (await partager({ titre, texte, lien, image })) return;
 
+        // PC : menu habituel
+        const encodedUrl = encodeURIComponent(lien);
         card.querySelector(".share-wa").href = `https://api.whatsapp.com/send?text=${encodedUrl}`;
         card.querySelector(".share-fb").href = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
         shareMenu.classList.toggle("active");
       });
 
       card.querySelector(".share-insta").addEventListener("click", () => {
-        const productUrl = `${window.location.origin}${window.location.pathname}?id=${product.id}`;
+        const productUrl = lienPartage(product.id);
         navigator.clipboard.writeText(productUrl).then(() => {
           showToast("Lien de l'article copié dans le presse-papier !");
         });

@@ -2,575 +2,314 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>VÉA Client - Mon Compte</title>
+
+  <!-- Thème appliqué avant l'affichage : pas de flash blanc/noir -->
+  <script>
+    (function () {
+      var set = function () {
+        var t = "light";
+        try { t = localStorage.getItem("app_theme") || "light"; } catch (e) {}
+        document.documentElement.setAttribute("data-theme", t);
+      };
+      set();
+    })();
+  </script>
+
   <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: rgba(15, 23, 42, 0.08);
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --input: #f1f5f9;
+      --shadow: 0 4px 14px rgba(37, 99, 235, 0.10);
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      color-scheme: light;
+    }
+    [data-theme="dark"] {
+      --bg: #121212;
+      --card: #1e1e1e;
+      --text: #ffffff;
+      --muted: #a0a0a0;
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --input: #2a2a2a;
+      --shadow: 0 4px 14px rgba(37, 99, 235, 0.18);
+      color-scheme: dark;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background-color: #121212;
-      color: #ffffff;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 16px;
-      padding-bottom: 80px;
-      transition: background-color 0.3s, color 0.3s;
+      padding: 16px 16px calc(96px + env(safe-area-inset-bottom, 0px));
+      transition: background-color .3s, color .3s;
     }
 
-    body.light-mode {
-      background-color: #f8fafc;
-      color: #0f172a;
+    .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
     }
 
-    .app-container {
-      width: 100%;
-      max-width: 480px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      flex: 1;
-    }
+    /* ---------- En-tête ---------- */
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 4px; }
+    .brand { font-size: 1.15rem; font-weight: 800; letter-spacing: 1.5px; }
+    .brand span { color: var(--accent); }
 
-    /* Ombre légèrement bleue pour encadrer les fonctionnalités */
-    .card-box {
-      background: #1e1e1e;
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.18);
-      border: 1px solid rgba(37, 99, 235, 0.2);
-    }
-    body.light-mode .card-box {
-      background: #ffffff;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
-      border: 1px solid rgba(37, 99, 235, 0.15);
-    }
+    /* ---------- Profil ---------- */
+    .hero { overflow: hidden; }
+    .cover { height: 84px; background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #2563eb 130%); position: relative; }
+    .cover::after { content: ""; position: absolute; right: -40px; top: -60px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,.08); }
 
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    body.light-mode .header {
-      border-bottom-color: rgba(0, 0, 0, 0.1);
-    }
+    .hero-body { padding: 0 16px 14px; margin-top: -38px; display: flex; align-items: flex-end; gap: 14px; position: relative; }
 
-    .brand-title {
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: 1px;
+    .avatar-wrap { position: relative; border: none; background: none; cursor: pointer; flex-shrink: 0; }
+    .avatar {
+      width: 80px; height: 80px; border-radius: 50%; object-fit: cover; display: block;
+      border: 3px solid var(--card); background: var(--input);
     }
-
-    .notif-wrapper {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .notif-label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #a0a0a0;
-    }
-    body.light-mode .notif-label {
-      color: #64748b;
-    }
-
-    .switch-large {
-      position: relative;
-      display: inline-block;
-      width: 58px;
-      height: 32px;
-    }
-    .switch-large input { opacity: 0; width: 0; height: 0; }
-    .slider-large {
-      position: absolute; cursor: pointer; inset: 0;
-      background-color: #333333; transition: .3s; border-radius: 32px;
-    }
-    body.light-mode .slider-large { background-color: #cbd5e1; }
-    .slider-large:before {
-      position: absolute; content: ""; height: 24px; width: 24px;
-      left: 4px; bottom: 4px; background-color: white; transition: .3s; border-radius: 50%;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-    }
-    input:checked + .slider-large { background-color: #2563eb; }
-    input:checked + .slider-large:before { transform: translateX(26px); }
-
-    /* Profil Utilisateur */
-    .profile-card {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .avatar-wrapper {
-      position: relative;
-      cursor: pointer;
-    }
-
-    .profile-avatar {
-      width: 76px;
-      height: 76px;
-      border-radius: 50%;
-      object-fit: cover;
-      background-color: #2a2a2a;
-      border: 2px solid rgba(241, 245, 249, 0.9);
-      padding: 3px;
-      background-clip: content-box;
-    }
-    body.light-mode .profile-avatar {
-      border-color: #cbd5e1;
-    }
-
     .avatar-badge {
-      position: absolute;
-      bottom: 2px;
-      right: 2px;
-      background: #2563eb;
-      border-radius: 50%;
-      width: 24px;
-      height: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid #121212;
+      position: absolute; right: 0; bottom: 2px; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--accent); border: 2px solid var(--card);
+      display: flex; align-items: center; justify-content: center;
     }
-    body.light-mode .avatar-badge {
-      border-color: #f8fafc;
-    }
+    .avatar-badge svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-    .avatar-badge svg {
-      width: 12px;
-      height: 12px;
-      fill: #fff;
+    .hero-info { flex: 1; min-width: 0; padding-bottom: 2px; }
+    .user-name { font-size: 1.2rem; font-weight: 800; line-height: 1.2; word-break: break-word; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+      font-size: .76rem; font-weight: 600; color: var(--muted);
+      background: var(--input); border: 1px solid var(--border); border-radius: 14px; padding: 5px 10px; cursor: pointer;
     }
+    .chip svg { width: 13px; height: 13px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .profile-info {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--border); }
+    .stat { text-align: center; padding: 12px 6px; text-decoration: none; color: inherit; }
+    .stat + .stat { border-left: 1px solid var(--border); }
+    .stat b { display: block; font-size: 1.25rem; font-weight: 800; }
+    .stat span { font-size: .7rem; color: var(--muted); font-weight: 600; }
 
-    .profile-name {
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
+    /* ---------- Favoris ---------- */
+    .fav-card { padding: 14px 0 12px; }
+    .fav-head { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 10px; }
+    .section-label { font-size: .78rem; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); }
+    .see-all { font-size: .8rem; font-weight: 700; color: var(--accent); text-decoration: none; }
 
-    .profile-country {
-      font-size: 0.9rem;
-      color: #a0a0a0;
+    .fav-list {
+      display: flex; gap: 14px; overflow-x: auto; padding: 2px 16px 4px;
+      scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch;
     }
+    .fav-list::-webkit-scrollbar { display: none; }
+    .fav-item { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 auto; width: 76px; text-decoration: none; color: inherit; scroll-snap-align: start; }
+    .fav-circle { position: relative; width: 70px; height: 70px; border-radius: 50%; overflow: hidden; border: 2px solid var(--accent); background: var(--input); }
+    .fav-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sold-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; }
+    .sold-check { width: 26px; height: 26px; border-radius: 50%; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; }
+    .fav-label { font-size: .75rem; font-weight: 600; width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fav-price { font-size: .7rem; color: var(--muted); margin-top: -4px; width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .profile-city {
-      font-size: 0.85rem;
-      color: #a0a0a0;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    body.light-mode .profile-country,
-    body.light-mode .profile-city {
-      color: #64748b;
-    }
+    /* ---------- Groupes de réglages ---------- */
+    .group-title { font-size: .78rem; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); padding: 6px 6px 0; }
+    .group { padding: 4px 0; overflow: hidden; }
 
-    .location-icon {
-      width: 16px;
-      height: 16px;
-      stroke: #3b82f6;
-      flex-shrink: 0;
+    .row {
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      padding: 12px 16px; background: none; border: none; border-bottom: 1px solid var(--border);
+      color: inherit; text-decoration: none; text-align: left; cursor: pointer; font-size: 1rem;
     }
+    .row:last-child { border-bottom: none; }
+    .row:active { background: var(--input); }
+    .row.static { cursor: default; }
+    .row.static:active { background: none; }
 
-    /* Carrousel des Favoris */
-    .favorites-section {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .ico {
+      width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+      background: var(--accent-soft); color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
     }
+    .ico svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .ico svg.brand { fill: currentColor; stroke: none; }
+    .ico.red { background: rgba(239,68,68,.12); color: var(--red); }
 
-    .favorites-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      color: #a0a0a0;
-      text-transform: uppercase;
-    }
-    body.light-mode .favorites-title {
-      color: #64748b;
-    }
+    .row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .row-title { font-size: .95rem; font-weight: 600; }
+    .row-sub { font-size: .78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row-end { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .row.danger .row-title { color: var(--red); }
 
-    .favorites-list {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      padding: 4px 0;
-      scrollbar-width: none;
-    }
-    .favorites-list::-webkit-scrollbar {
-      display: none;
-    }
+    .new-badge { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px rgba(34,197,94,.6); display: none; }
 
-    .fav-item {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-      color: inherit;
-      flex-shrink: 0;
-    }
+    .pill { font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 10px; white-space: nowrap; background: rgba(34,197,94,.15); color: var(--green); }
+    .pill.off { background: rgba(245,158,11,.15); color: var(--amber); }
 
-    .fav-circle {
-      position: relative;
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 2px solid #3b82f6;
-      background: #2a2a2a;
-    }
+    .g-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex-shrink: 0; display: none; }
 
-    .fav-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .sold-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .sold-check {
-      width: 26px;
-      height: 26px;
-      background: #22c55e;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      font-weight: bold;
-      font-size: 16px;
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
-    }
-
-    .fav-label {
-      font-size: 0.75rem;
-      width: 68px;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Menu & Navigation */
-    .menu-list {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding: 4px 12px;
-    }
-
-    .menu-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 4px;
-      text-decoration: none;
-      color: inherit;
-      font-size: 1.05rem;
-      font-weight: 600;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      cursor: pointer;
-      background: none;
-      border-top: none;
-      border-left: none;
-      border-right: none;
-      width: 100%;
-      text-align: left;
-    }
-    body.light-mode .menu-item {
-      border-bottom-color: rgba(0, 0, 0, 0.08);
-    }
-
-    .menu-item:last-child {
-      border-bottom: none;
-    }
-
-    .menu-item:active {
-      opacity: 0.7;
-    }
-
-    .menu-item-logout {
-      color: #ef4444;
-    }
-
-    .menu-value {
-      font-size: 0.9rem;
-      color: #3b82f6;
-      font-weight: 500;
-    }
-
-    .menu-item-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .new-badge {
-      width: 10px;
-      height: 10px;
-      background-color: #22c55e;
-      border-radius: 50%;
-      display: none;
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
-    }
-
-    .app-footer {
-      margin-top: 24px;
-      text-align: center;
-      font-size: 0.85rem;
-      color: #71717a;
-      letter-spacing: 0.5px;
-    }
-
-    .back-button {
-      position: fixed;
-      bottom: 20px;
-      left: 20px;
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: #2a2a2a;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
-      z-index: 90;
-      transition: background 0.2s, transform 0.2s;
-    }
-    .back-button:active {
-      transform: scale(0.95);
-    }
-    body.light-mode .back-button {
-      background: #ffffff;
-      border-color: rgba(0,0,0,0.15);
-      color: #0f172a;
-    }
-
-    .back-icon {
-      width: 22px;
-      height: 22px;
-      fill: currentColor;
-    }
-
-    /* Modales */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 20px;
-    }
-
-    .modal-content {
-      background: #1e1e1e;
-      width: 100%;
-      max-width: 380px;
-      border-radius: 16px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
-      border: 1px solid rgba(37, 99, 235, 0.3);
-    }
-    body.light-mode .modal-content {
-      background: #ffffff;
-    }
-
-    .modal-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-
-    .modal-option {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 0;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-group label {
-      font-size: 0.85rem;
-      color: #a0a0a0;
-    }
-    body.light-mode .form-group label {
-      color: #64748b;
-    }
-
-    .modal-input, .modal-select {
-      width: 100%;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #444;
-      background: #2a2a2a;
-      color: #fff;
-      font-size: 1rem;
-    }
-    body.light-mode .modal-input,
-    body.light-mode .modal-select {
-      background: #f1f5f9;
-      color: #0f172a;
-      border-color: #cbd5e1;
-    }
-
-    .modal-buttons {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .btn {
-      padding: 8px 16px;
-      border-radius: 8px;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-secondary { background: #444; color: #fff; }
-
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 46px;
-      height: 24px;
-    }
+    /* Interrupteur */
+    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; cursor: pointer; inset: 0;
-      background-color: #444; transition: .3s; border-radius: 24px;
+    .slider { position: absolute; inset: 0; cursor: pointer; background: #94a3b8; transition: .3s; border-radius: 26px; }
+    .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background: #fff; transition: .3s; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    .footer { text-align: center; font-size: .8rem; color: var(--muted); margin-top: 6px; letter-spacing: .5px; }
+
+    /* ---------- Bouton retour ---------- */
+    .back-button {
+      position: fixed; left: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); box-shadow: 0 4px 14px rgba(37,99,235,.25);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 90;
     }
-    .slider:before {
-      position: absolute; content: ""; height: 18px; width: 18px;
-      left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%;
+    .back-button:active { transform: scale(.95); }
+    .back-button svg { width: 22px; height: 22px; fill: currentColor; }
+
+    /* ---------- Fenêtres ---------- */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none;
+      align-items: flex-end; justify-content: center; z-index: 100; padding: 0;
     }
-    input:checked + .slider { background-color: #2563eb; }
-    input:checked + .slider:before { transform: translateX(22px); }
- * {
-    -webkit-tap-highlight-color: transparent;
- }
-/* ========== TABLETTE ========== */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .app-container { max-width: 640px; }
-  .favorites-list { flex-wrap: wrap; overflow: visible; }
-}
+    .modal-overlay.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 480px; background: var(--card); border-radius: 24px 24px 0 0;
+      padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+      display: flex; flex-direction: column; gap: 14px; max-height: 90vh; overflow-y: auto;
+      animation: slideUp .25s ease-out;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @media (min-width: 600px) {
+      .modal-overlay { align-items: center; padding: 20px; }
+      .modal { border-radius: 20px; max-width: 400px; }
+    }
+    .modal-title { font-size: 1.1rem; font-weight: 800; }
+    .modal-text { font-size: .9rem; color: var(--muted); line-height: 1.45; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: .82rem; color: var(--muted); font-weight: 600; }
+    .modal-input, .modal-select {
+      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--input); color: var(--text); font-size: 1rem; outline: none;
+    }
+    .modal-input:focus, .modal-select:focus { border-color: var(--accent); }
+    .modal-option { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
+    .modal-buttons { display: flex; gap: 10px; margin-top: 4px; }
+    .btn { flex: 1; padding: 12px 16px; border-radius: 12px; border: none; font-weight: 700; font-size: .95rem; cursor: pointer; }
+    .btn:disabled { opacity: .6; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--input); color: var(--text); }
+    .btn-danger { background: var(--red); color: #fff; }
 
-/* ========== ORDINATEUR ========== */
-@media (min-width: 1024px) {
-  body { padding: 24px 32px 56px; }
+    /* ---------- Toast ---------- */
+    #toast-container {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+      z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; width: max-content; max-width: 90vw;
+    }
+    .toast {
+      background: #1e293b; color: #fff; padding: 11px 18px; border-radius: 30px; font-size: .86rem; font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0,0,0,.3); text-align: center;
+      opacity: 0; transform: translateY(10px); transition: opacity .3s, transform .3s;
+      border-left: 4px solid var(--accent);
+    }
+    .toast.ok { border-left-color: var(--green); }
+    .toast.err { border-left-color: var(--red); }
+    .toast.show { opacity: 1; transform: translateY(0); }
 
-  /* Deux colonnes : profil + favoris à gauche, menu à droite */
-  .app-container {
-    max-width: 1120px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 420px;
-    column-gap: 28px;
-    row-gap: 24px;
-    align-items: start;
-    align-content: start;
-  }
-  .header, .app-footer { grid-column: 1 / -1; }
-  .profile-card { grid-column: 1; grid-row: 2; }
-  .favorites-section { grid-column: 1; grid-row: 3; }
-  .menu-list { grid-column: 2; grid-row: 2 / span 2; position: sticky; top: 104px; }
+    /* ===== WEB / PWA : tablette & ordinateur ===== */
+    /* Sur téléphone, ces conteneurs n'existent pas visuellement : la mise en page mobile ne change pas */
+    .col-main, .col-side { display: contents; }
 
-  /* Barre du haut collée à l'écran */
-  .header {
-    position: sticky; top: 16px; z-index: 50;
-    background: #1e1e1e; border: 1px solid rgba(37, 99, 235, 0.25);
-    border-radius: 18px; padding: 14px 22px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  }
-  body.light-mode .header {
-    background: #ffffff; border-color: rgba(37, 99, 235, 0.15);
-    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.12);
-  }
-  .brand-title { font-size: 1.5rem; }
+    /* Tablette */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .app { max-width: 640px; }
+      .fav-list { flex-wrap: wrap; overflow: visible; padding-bottom: 8px; }
+    }
 
-  /* Cartes plus aérées */
-  .card-box { border-radius: 20px; padding: 24px; }
+    /* Ordinateur : profil + favoris à gauche, réglages à droite */
+    @media (min-width: 1024px) {
+      body { padding: 24px 32px 56px; }
 
-  /* Bandeau profil */
-  .profile-card {
-    gap: 28px; padding: 32px;
-    background: linear-gradient(120deg, rgba(37, 99, 235, 0.2), transparent 60%), #1e1e1e;
-  }
-  body.light-mode .profile-card {
-    background: linear-gradient(120deg, rgba(37, 99, 235, 0.1), transparent 60%), #ffffff;
-  }
-  .profile-avatar { width: 116px; height: 116px; }
-  .avatar-badge { width: 32px; height: 32px; bottom: 4px; right: 4px; }
-  .avatar-badge svg { width: 16px; height: 16px; }
-  .profile-info { gap: 8px; }
-  .profile-name { font-size: 1.8rem; }
-  .profile-country { font-size: 1.05rem; }
-  .profile-city { font-size: 0.95rem; }
+      .app {
+        max-width: 1120px; display: grid;
+        grid-template-columns: minmax(0, 1fr) 420px;
+        column-gap: 28px; row-gap: 20px; align-items: start; align-content: start;
+      }
+      .topbar, .footer { grid-column: 1 / -1; }
 
-  /* Favoris : grille qui revient à la ligne au lieu du défilement */
-  .favorites-title { font-size: 0.9rem; margin-bottom: 4px; }
-  .favorites-list { flex-wrap: wrap; overflow: visible; gap: 22px; padding: 8px 0 4px; }
-  .fav-circle { width: 84px; height: 84px; transition: transform 0.2s, box-shadow 0.2s; }
-  .fav-item:hover .fav-circle { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35); }
-  .fav-label { width: 92px; font-size: 0.82rem; }
-  .sold-check { width: 32px; height: 32px; font-size: 18px; }
+      /* Barre du haut collée à l'écran */
+      .topbar {
+        position: sticky; top: 16px; z-index: 50; padding: 14px 22px;
+        background: var(--card); border: 1px solid var(--border);
+        border-radius: 18px; box-shadow: var(--shadow);
+      }
+      .brand { font-size: 1.4rem; }
 
-  /* Menu : survol et alignement */
-  .menu-list { padding: 8px 14px; }
-  .menu-item { padding: 18px 12px; font-size: 1rem; border-radius: 10px; transition: background 0.2s; }
-  .menu-item:hover { background: rgba(37, 99, 235, 0.12); }
-  body.light-mode .menu-item:hover { background: rgba(37, 99, 235, 0.07); }
-  .menu-item-logout:hover { background: rgba(239, 68, 68, 0.12); }
+      .col-main { display: flex; flex-direction: column; gap: 20px; grid-column: 1; min-width: 0; }
+      .col-side {
+        display: flex; flex-direction: column; gap: 14px; grid-column: 2; min-width: 0;
+        position: sticky; top: 96px; max-height: calc(100vh - 120px); overflow-y: auto;
+        scrollbar-width: thin; padding-bottom: 4px;
+      }
 
-  /* Fenêtres plus larges */
-  .modal-content { max-width: 460px; padding: 28px; }
+      /* Bandeau profil plus grand */
+      .cover { height: 130px; }
+      .hero-body { margin-top: -52px; padding: 0 28px 20px; gap: 22px; }
+      .avatar { width: 112px; height: 112px; border-width: 4px; }
+      .avatar-badge { width: 32px; height: 32px; right: 2px; bottom: 4px; }
+      .avatar-badge svg { width: 16px; height: 16px; }
+      .user-name { font-size: 1.7rem; }
+      .chip { font-size: .85rem; padding: 6px 12px; }
+      .stat { padding: 16px 6px; }
+      .stat b { font-size: 1.5rem; }
+      .stat:hover { background: var(--accent-soft); }
 
-  /* Bouton retour et interrupteurs */
-  .back-button { left: 32px; bottom: 32px; }
-  .back-button:hover { background: #333333; }
-  body.light-mode .back-button:hover { background: #f1f5f9; }
-  .switch-large, .slider-large, .switch, .slider { cursor: pointer; }
+      /* Favoris : grille qui revient à la ligne au lieu du défilement */
+      .fav-card { padding: 20px 0 16px; }
+      .fav-head { padding: 0 24px 14px; }
+      .fav-list { flex-wrap: wrap; overflow: visible; gap: 22px; padding: 4px 24px 8px; }
+      .fav-item { width: 96px; transition: transform .2s; }
+      .fav-item:hover { transform: translateY(-3px); }
+      .fav-circle { width: 84px; height: 84px; }
+      .fav-label { font-size: .82rem; }
+      .fav-price { font-size: .76rem; }
+      .sold-check { width: 32px; height: 32px; font-size: 18px; }
 
-  .app-footer { margin-top: 8px; }
-}
+      /* Réglages : survol */
+      .row { transition: background .2s; }
+      .row:hover { background: var(--accent-soft); }
+      .row.static:hover { background: none; }
+      .row.danger:hover { background: rgba(239,68,68,.12); }
+
+      .modal { max-width: 460px; padding: 28px; }
+      .back-button { left: 32px; bottom: 32px; }
+      .back-button:hover { background: var(--input); }
+      .switch, .slider { cursor: pointer; }
+    }
   </style>
 
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -583,131 +322,182 @@
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
-      await OneSignal.init({
-        appId: "31639645-a285-43ec-9366-175f51dff21c",
-      });
+      await OneSignal.init({ appId: "31639645-a285-43ec-9366-175f51dff21c" });
     });
   </script>
 </head>
 <body>
 
-  <div class="app-container">
-    <!-- Header -->
-    <div class="header">
-      <div class="brand-title">VÉA MARKET</div>
+  <div id="toast-container"></div>
 
-      <div class="notif-wrapper">
-        <span class="notif-label" data-lang-fr="Notifs" data-lang-en="Notifs">Notifs</span>
-        <label class="switch-large">
+  <div class="app">
+
+    <!-- En-tête -->
+    <div class="topbar">
+      <div class="brand">VÉA <span>MARKET</span></div>
+    </div>
+
+    <div class="col-main">
+    <!-- Profil -->
+    <section class="hero card">
+      <div class="cover"></div>
+      <div class="hero-body">
+        <button type="button" class="avatar-wrap" onclick="triggerFileInput()" aria-label="Changer la photo">
+          <img id="userAvatar" class="avatar" alt="Avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24' fill='%2394a3b8'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z'/></svg>">
+          <span class="avatar-badge">
+            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+        </button>
+        <input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="uploadAvatar(event)">
+
+        <div class="hero-info">
+          <div id="userName" class="user-name" data-lang-fr="Chargement..." data-lang-en="Loading...">Chargement...</div>
+          <div class="chips">
+            <button type="button" class="chip" onclick="openAddressModal()">
+              <svg viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+              <span id="userCityChip">---</span>
+            </button>
+            <button type="button" class="chip" onclick="openPhoneModal()">
+              <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+              <span id="userPhoneChip" data-lang-fr="Ajouter un numéro" data-lang-en="Add a number">Ajouter un numéro</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="stats">
+        <a class="stat" href="favoris.html"><b id="statFav">0</b><span data-lang-fr="Favoris" data-lang-en="Favorites">Favoris</span></a>
+        <a class="stat" href="abonnement.html"><b id="statSub">0</b><span data-lang-fr="Abonnements" data-lang-en="Subscriptions">Abonnements</span></a>
+      </div>
+    </section>
+
+    <!-- Favoris récents -->
+    <section class="card fav-card" id="favoritesSection" style="display:none;">
+      <div class="fav-head">
+        <div class="section-label" data-lang-fr="Mes favoris récents" data-lang-en="My recent favorites">Mes favoris récents</div>
+        <a class="see-all" href="favoris.html" data-lang-fr="Voir tout" data-lang-en="See all">Voir tout</a>
+      </div>
+      <div class="fav-list" id="favoritesList"></div>
+    </section>
+
+    </div>
+
+    <div class="col-side">
+    <!-- Mes achats -->
+    <div class="group-title" data-lang-fr="Mes achats" data-lang-en="My shopping">Mes achats</div>
+    <div class="group card">
+      <a href="abonnement.html" class="row" id="abonnementLink">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.67 2.67 0 0 0 5.33 0 2.67 2.67 0 0 0 5.34 0A2.67 2.67 0 0 0 20 9"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4h4v4"/></svg></span>
+        <span class="row-main"><span class="row-title" data-lang-fr="Abonnements" data-lang-en="Subscriptions">Abonnements</span></span>
+        <span class="row-end"><span id="newArticleBadge" class="new-badge" title="Nouveau contenu disponible"></span></span>
+      </a>
+      <a href="favoris.html" class="row">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
+        <span class="row-main"><span class="row-title" data-lang-fr="Favoris" data-lang-en="Favorites">Favoris</span></span>
+      </a>
+    </div>
+
+    <!-- Mon compte -->
+    <div class="group-title" data-lang-fr="Mon compte" data-lang-en="My account">Mon compte</div>
+    <div class="group card">
+      <button type="button" class="row" onclick="openAddressModal()">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span>
+        <span class="row-main">
+          <span class="row-title" data-lang-fr="Modifier mon adresse" data-lang-en="Edit my address">Modifier mon adresse</span>
+          <span id="currentAddressValue" class="row-sub">---</span>
+        </span>
+      </button>
+      <button type="button" class="row" onclick="openPhoneModal()">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>
+        <span class="row-main">
+          <span class="row-title" data-lang-fr="Numéro WhatsApp" data-lang-en="WhatsApp number">Numéro WhatsApp</span>
+          <span id="userPhoneDisplay" class="row-sub" data-lang-fr="Non défini" data-lang-en="Not set">Non défini</span>
+        </span>
+      </button>
+      <div class="row static">
+        <img id="gAvatar" class="g-avatar" src="" alt="" referrerpolicy="no-referrer">
+        <span id="gIcon" class="ico"><svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+        <span class="row-main">
+          <span class="row-title" id="gName">—</span>
+          <span class="row-sub" id="gEmail">—</span>
+        </span>
+        <span class="row-end"><span id="gStatus" class="pill off">…</span></span>
+      </div>
+    </div>
+
+    <!-- Préférences -->
+    <div class="group-title" data-lang-fr="Préférences" data-lang-en="Preferences">Préférences</div>
+    <div class="group card">
+      <div class="row static">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></span>
+        <span class="row-main"><span class="row-title" data-lang-fr="Notifications" data-lang-en="Notifications">Notifications</span></span>
+        <label class="switch">
           <input type="checkbox" id="notifToggle" onchange="toggleNotifications(this.checked)">
-          <span class="slider-large"></span>
+          <span class="slider"></span>
         </label>
       </div>
-    </div>
-
-    <!-- Profil Utilisateur avec Ombre Bleue -->
-    <div class="profile-card card-box">
-      <div class="avatar-wrapper" onclick="triggerFileInput()" title="Changer la photo">
-        <img id="userAvatar" class="profile-avatar" src="https://via.placeholder.com/150" alt="Avatar">
-        <div class="avatar-badge">
-          <svg viewBox="0 0 24 24">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-            <circle cx="12" cy="13" r="4"/>
-          </svg>
-        </div>
-        <input type="file" id="avatarFileInput" accept="image/*" style="display: none;" onchange="uploadAvatar(event)">
-      </div>
-      <div class="profile-info">
-        <span id="userName" class="profile-name" data-lang-fr="Chargement..." data-lang-en="Loading...">Chargement...</span>
-        <span id="userCountry" class="profile-country">---</span>
-        <span class="profile-city">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="location-icon">
-            <path d="M15 22a1 1 0 0 1-1-1v-4a1 1 0 0 1 .445-.832l3-2a1 1 0 0 1 1.11 0l3 2A1 1 0 0 1 22 17v4a1 1 0 0 1-1 1z"/>
-            <path d="M18 10a8 8 0 0 0-16 0c0 4.993 5.539 10.193 7.399 11.799a1 1 0 0 0 .601.2"/>
-            <path d="M18 22v-3"/>
-            <circle cx="10" cy="10" r="3"/>
-          </svg>
-          <span id="userCity">---</span>
+      <button type="button" class="row" onclick="openLangModal()">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></span>
+        <span class="row-main">
+          <span class="row-title" data-lang-fr="Apparence et langue" data-lang-en="Theme and language">Apparence et langue</span>
+          <span id="currentLangLabel" class="row-sub">FR / Clair</span>
         </span>
-      </div>
+      </button>
+      <a href="conditions.html" class="row">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+        <span class="row-main"><span class="row-title" data-lang-fr="Confidentialité et conditions" data-lang-en="Privacy and terms">Confidentialité et conditions</span></span>
+      </a>
     </div>
 
-    <!-- Carrousel des Articles Favoris -->
-    <div class="favorites-section card-box" id="favoritesSection">
-      <div class="favorites-title" data-lang-fr="Mes Favoris Récents" data-lang-en="My Recent Favorites">Mes Favoris Récents</div>
-      <div class="favorites-list" id="favoritesList">
-        <!-- Dynamiquement peuplé via JS -->
-      </div>
-    </div>
-
-    <!-- Menu Principal avec Ombre Bleue (Sans symboles >) -->
-    <div class="menu-list card-box">
-      <button type="button" class="menu-item" onclick="openAddressModal()">
-        <span data-lang-fr="MODIFIER MON ADRESSE" data-lang-en="EDIT MY ADDRESS">MODIFIER MON ADRESSE</span>
-        <span id="currentAddressValue" class="menu-value"></span>
-      </button>
-
-      <a href="abonnement.html" class="menu-item" id="abonnementLink">
-        <span data-lang-fr="ABONNEMENT" data-lang-en="SUBSCRIPTION">ABONNEMENT</span>
-        <div class="menu-item-right">
-          <span id="newArticleBadge" class="new-badge" title="Nouveau contenu disponible"></span>
-        </div>
+    <!-- Communauté -->
+    <div class="group-title" data-lang-fr="Communauté" data-lang-en="Community">Communauté</div>
+    <div class="group card">
+      <a id="linkFacebook" class="row" href="#" target="_blank" rel="noopener">
+        <span class="ico"><svg class="brand" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg></span>
+        <span class="row-main"><span class="row-title" data-lang-fr="Vea Market sur Facebook" data-lang-en="Vea Market on Facebook">Vea Market sur Facebook</span></span>
       </a>
-
-      <a href="favoris.html" class="menu-item">
-        <span data-lang-fr="FAVORIS" data-lang-en="FAVORITES">FAVORIS</span>
+      <a id="linkTiktok" class="row" href="#" target="_blank" rel="noopener">
+        <span class="ico"><svg class="brand" viewBox="0 0 24 24"><path d="M12.525 0h3.08c.12 1.662.903 3.123 2.152 4.103 1.238.97 2.805 1.44 4.382 1.326v3.284a8.775 8.775 0 0 1-4.382-1.171v8.138c0 4.542-3.69 8.232-8.232 8.232-4.542 0-8.232-3.69-8.232-8.232 0-4.542 3.69-8.232 8.232-8.232.41 0 .816.03 1.215.09v3.297a4.932 4.932 0 0 0-1.215-.155c-2.721 0-4.935 2.214-4.935 4.935 0 2.721 2.214 4.935 4.935 4.935 2.721 0 4.935-2.214 4.935-4.935V0z"/></svg></span>
+        <span class="row-main"><span class="row-title" data-lang-fr="Vea Market sur TikTok" data-lang-en="Vea Market on TikTok">Vea Market sur TikTok</span></span>
       </a>
-
-      <a href="conditions.html" class="menu-item">
-        <span data-lang-fr="CONFIDENTIALITÉ" data-lang-en="PRIVACY">CONFIDENTIALITÉ</span>
-      </a>
-
-      <button type="button" class="menu-item" onclick="openLangModal()">
-        <span data-lang-fr="MODE APPARENCE ET LANGUE" data-lang-en="THEME AND LANGUAGE">MODE APPARENCE ET LANGUE</span>
-        <span id="currentLangLabel" class="menu-value">FR / Sombre</span>
-      </button>
-
-      <button type="button" class="menu-item" onclick="openPhoneModal()">
-        <span data-lang-fr="NUM WHATSAPP" data-lang-en="WHATSAPP NUMBER">NUM WHATSAPP</span>
-        <span id="userPhoneDisplay" class="menu-value" data-lang-fr="Non défini" data-lang-en="Not set">Non défini</span>
-      </button>
-
-      <button type="button" class="menu-item menu-item-logout" id="logoutBtn">
-        <span data-lang-fr="DÉCONNEXION" data-lang-en="LOGOUT">DÉCONNEXION</span>
+      <button type="button" class="row" onclick="inviteFriend()">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg></span>
+        <span class="row-main"><span class="row-title" data-lang-fr="Inviter un ami sur Vea Market" data-lang-en="Invite a friend to Vea Market">Inviter un ami sur Vea Market</span></span>
       </button>
     </div>
 
-    <footer class="app-footer">
-      vea market 2026
-    </footer>
+    <!-- Déconnexion -->
+    <div class="group card" style="margin-top:4px;">
+      <button type="button" class="row danger" onclick="openLogoutModal()">
+        <span class="ico red"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg></span>
+        <span class="row-main"><span class="row-title" data-lang-fr="Déconnexion" data-lang-en="Log out">Déconnexion</span></span>
+      </button>
+    </div>
+
+    </div>
+
+    <footer class="footer">vea market 2026</footer>
   </div>
 
-  <button class="back-button" onclick="history.back()" title="Retour">
-    <svg class="back-icon" viewBox="0 0 24 24">
-      <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
-    </svg>
+  <button class="back-button" onclick="history.back()" title="Retour" aria-label="Retour">
+    <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
   </button>
 
-  <!-- Modale Adresse -->
+  <!-- Fenêtre : adresse -->
   <div class="modal-overlay" id="addressModal">
-    <div class="modal-content">
+    <div class="modal">
       <div class="modal-title" data-lang-fr="Modifier mon adresse" data-lang-en="Edit my address">Modifier mon adresse</div>
-
       <div class="form-group">
         <label for="addressCountry" data-lang-fr="Pays" data-lang-en="Country">Pays</label>
         <input type="text" id="addressCountry" class="modal-input" placeholder="ex: RDC">
       </div>
-
       <div class="form-group">
         <label for="addressProvince" data-lang-fr="Province / Région" data-lang-en="Province / Region">Province / Région</label>
         <input type="text" id="addressProvince" class="modal-input" placeholder="ex: Nord-Kivu">
       </div>
-
       <div class="form-group">
         <label for="addressCity" data-lang-fr="Ville" data-lang-en="City">Ville</label>
         <input type="text" id="addressCity" class="modal-input" placeholder="ex: Goma">
       </div>
-
       <div class="modal-buttons">
         <button class="btn btn-secondary" onclick="closeAddressModal()" data-lang-fr="Annuler" data-lang-en="Cancel">Annuler</button>
         <button class="btn btn-primary" id="saveAddressBtn" onclick="updateAddress()" data-lang-fr="Sauvegarder" data-lang-en="Save">Sauvegarder</button>
@@ -715,39 +505,36 @@
     </div>
   </div>
 
-  <!-- Modale Langue et Apparence -->
+  <!-- Fenêtre : apparence et langue -->
   <div class="modal-overlay" id="langModal">
-    <div class="modal-content">
-      <div class="modal-title" data-lang-fr="Apparence et Langue" data-lang-en="Theme & Language">Apparence et Langue</div>
-
+    <div class="modal">
+      <div class="modal-title" data-lang-fr="Apparence et langue" data-lang-en="Theme & language">Apparence et langue</div>
       <div class="modal-option">
-        <span data-lang-fr="Mode Sombre" data-lang-en="Dark Mode">Mode Sombre</span>
+        <span data-lang-fr="Mode sombre" data-lang-en="Dark mode">Mode sombre</span>
         <label class="switch">
-          <input type="checkbox" id="darkModeToggle" checked onchange="toggleDarkMode(this.checked)">
+          <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode(this.checked)">
           <span class="slider"></span>
         </label>
       </div>
-
       <div class="form-group">
-        <label for="languageSelect" data-lang-fr="Langue d'affichage" data-lang-en="Display Language">Langue d'affichage</label>
+        <label for="languageSelect" data-lang-fr="Langue d'affichage" data-lang-en="Display language">Langue d'affichage</label>
         <select id="languageSelect" class="modal-select">
           <option value="fr">Français (FR)</option>
           <option value="en">English (EN)</option>
         </select>
       </div>
-
       <div class="modal-buttons">
+        <button class="btn btn-secondary" onclick="closeLangModal()" data-lang-fr="Annuler" data-lang-en="Cancel">Annuler</button>
         <button class="btn btn-primary" onclick="saveLangSettings()" data-lang-fr="Enregistrer" data-lang-en="Save">Enregistrer</button>
       </div>
     </div>
   </div>
 
-  <!-- Modale Numéro -->
+  <!-- Fenêtre : numéro -->
   <div class="modal-overlay" id="phoneModal">
-    <div class="modal-content">
-      <div class="modal-title" data-lang-fr="Modifier le Numéro WhatsApp" data-lang-en="Edit WhatsApp Number">Modifier le Numéro WhatsApp</div>
+    <div class="modal">
+      <div class="modal-title" data-lang-fr="Numéro WhatsApp" data-lang-en="WhatsApp number">Numéro WhatsApp</div>
       <input type="tel" id="phoneInput" class="modal-input" placeholder="+243900000000">
-
       <div class="modal-buttons">
         <button class="btn btn-secondary" onclick="closePhoneModal()" data-lang-fr="Annuler" data-lang-en="Cancel">Annuler</button>
         <button class="btn btn-primary" id="savePhoneBtn" onclick="updatePhoneNumber()" data-lang-fr="Mettre à jour" data-lang-en="Update">Mettre à jour</button>
@@ -755,7 +542,157 @@
     </div>
   </div>
 
-  <!-- Firebase Script -->
+  <!-- Fenêtre : confirmation de déconnexion -->
+  <div class="modal-overlay" id="logoutModal">
+    <div class="modal">
+      <div class="modal-title" data-lang-fr="Se déconnecter ?" data-lang-en="Log out?">Se déconnecter ?</div>
+      <p class="modal-text" data-lang-fr="Vous devrez vous reconnecter pour retrouver votre compte." data-lang-en="You will need to sign in again to access your account.">Vous devrez vous reconnecter pour retrouver votre compte.</p>
+      <div class="modal-buttons">
+        <button class="btn btn-secondary" onclick="closeLogoutModal()" data-lang-fr="Annuler" data-lang-en="Cancel">Annuler</button>
+        <button class="btn btn-danger" id="logoutBtn" data-lang-fr="Déconnexion" data-lang-en="Log out">Déconnexion</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Interface, thème, langue, liens ===== -->
+  <script>
+    // ⚠️ À MODIFIER : les liens de Vea Market (mets les mêmes que sur la page vendeur)
+    const FB_URL = "https://www.facebook.com/VOTRE_PAGE";     // lien exact de votre page Facebook
+    const TIKTOK_URL = "https://www.tiktok.com/@VeaMarket";  // à vérifier
+    const INVITE_URL = "https://vea-market.duckdns.org/";    // lien de téléchargement de l'appli
+
+    const t = (fr, en) => (localStorage.getItem("app_lang") || "fr") === "en" ? en : fr;
+
+    function showToast(message, type) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "toast " + (type || "");
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.classList.add("show"), 10);
+      setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function applyTheme(theme) { document.documentElement.setAttribute("data-theme", theme); }
+    function savedTheme() { return localStorage.getItem("app_theme") || "light"; }
+
+    function applyLanguage(lang) {
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-lang-fr]").forEach((el) => {
+        const v = (lang === "en" && el.getAttribute("data-lang-en")) ? el.getAttribute("data-lang-en") : el.getAttribute("data-lang-fr");
+        el.textContent = v;
+      });
+    }
+
+    function updateLangLabelDisplay(isDark, lang) {
+      const themeLabel = isDark ? (lang === "en" ? "Dark" : "Sombre") : (lang === "en" ? "Light" : "Clair");
+      document.getElementById("currentLangLabel").textContent = `${lang.toUpperCase()} / ${themeLabel}`;
+    }
+
+    const open = (id) => document.getElementById(id).classList.add("open");
+    const close = (id) => document.getElementById(id).classList.remove("open");
+
+    function triggerFileInput() { document.getElementById("avatarFileInput").click(); }
+    function openAddressModal() { open("addressModal"); }
+    function closeAddressModal() { close("addressModal"); }
+    function openPhoneModal() { open("phoneModal"); }
+    function closePhoneModal() { close("phoneModal"); }
+    function openLogoutModal() { open("logoutModal"); }
+    function closeLogoutModal() { close("logoutModal"); }
+
+    function openLangModal() {
+      document.getElementById("darkModeToggle").checked = savedTheme() === "dark";
+      document.getElementById("languageSelect").value = localStorage.getItem("app_lang") || "fr";
+      open("langModal");
+    }
+    // Fermer sans enregistrer : on remet le thème enregistré
+    function closeLangModal() {
+      applyTheme(savedTheme());
+      close("langModal");
+    }
+    // Aperçu immédiat du thème, enregistré seulement avec « Enregistrer »
+    function toggleDarkMode(isDark) { applyTheme(isDark ? "dark" : "light"); }
+
+    function saveLangSettings() {
+      const isDark = document.getElementById("darkModeToggle").checked;
+      const lang = document.getElementById("languageSelect").value;
+      localStorage.setItem("app_theme", isDark ? "dark" : "light");
+      localStorage.setItem("app_lang", lang);
+      applyTheme(isDark ? "dark" : "light");
+      applyLanguage(lang);
+      updateLangLabelDisplay(isDark, lang);
+      if (window.saveProfilePrefs) window.saveProfilePrefs({ darkMode: isDark, langue: lang });
+      close("langModal");
+      showToast(t("Préférences enregistrées", "Preferences saved"), "ok");
+    }
+
+    // Fermer une fenêtre en touchant à côté
+    document.querySelectorAll(".modal-overlay").forEach((ov) => {
+      ov.addEventListener("click", (e) => {
+        if (e.target !== ov) return;
+        if (ov.id === "langModal") closeLangModal(); else ov.classList.remove("open");
+      });
+    });
+
+    async function inviteFriend() {
+      const text = t("Rejoins-moi sur Vea Market, achète et vends près de chez toi :",
+                     "Join me on Vea Market, buy and sell near you:");
+      try {
+        if (navigator.share) { await navigator.share({ title: "Vea Market", text, url: INVITE_URL }); return; }
+      } catch (e) { if (e && e.name === "AbortError") return; }
+      try {
+        await navigator.clipboard.writeText(`${text} ${INVITE_URL}`);
+        showToast(t("Lien d'invitation copié !", "Invitation link copied!"), "ok");
+      } catch (e) {
+        window.open("https://wa.me/?text=" + encodeURIComponent(`${text} ${INVITE_URL}`), "_blank");
+      }
+    }
+
+    document.getElementById("abonnementLink").addEventListener("click", () => {
+      localStorage.setItem("has_new_article", "false");
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const isDark = savedTheme() === "dark";
+      document.getElementById("darkModeToggle").checked = isDark;
+
+      const lang = localStorage.getItem("app_lang") || "fr";
+      document.getElementById("languageSelect").value = lang;
+      applyLanguage(lang);
+      updateLangLabelDisplay(isDark, lang);
+
+      [["linkFacebook", FB_URL], ["linkTiktok", TIKTOK_URL]].forEach(([id, url]) => {
+        const a = document.getElementById(id);
+        if (!a) return;
+        if (!url || url.includes("VOTRE_")) { a.style.display = "none"; return; }
+        a.href = url;
+      });
+
+      // Adresse enregistrée sur l'appareil
+      const c = localStorage.getItem("user_address_country");
+      const p = localStorage.getItem("user_address_province");
+      const v = localStorage.getItem("user_address_city");
+      if (c) document.getElementById("addressCountry").value = c;
+      if (p) document.getElementById("addressProvince").value = p;
+      if (v) document.getElementById("addressCity").value = v;
+      if (c || v) window.renderAddress && window.renderAddress(c, p, v);
+
+      if (localStorage.getItem("has_new_article") === "true") {
+        document.getElementById("newArticleBadge").style.display = "inline-block";
+      }
+    });
+
+    // Synchronisation avec les autres pages
+    window.addEventListener("storage", (e) => {
+      if (e.key === "app_theme") { applyTheme(e.newValue || "light"); document.getElementById("darkModeToggle").checked = e.newValue === "dark"; }
+      if (e.key === "app_lang") { applyLanguage(e.newValue || "fr"); document.getElementById("languageSelect").value = e.newValue || "fr"; }
+    });
+  </script>
+
+  <!-- ===== Firebase ===== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -778,102 +715,130 @@
     let currentUser = null;
     let currentUserCollection = "acheteurs";
 
-    // Vider complètement le LocalStorage lors de la déconnexion
+    const DEFAULT_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24' fill='%2394a3b8'><rect width='24' height='24' fill='%23e2e8f0'/><path d='M4 18l5-6 4 5 3-4 4 5z'/></svg>";
+
+    // ---------- Déconnexion (on garde seulement le thème et la langue) ----------
     document.getElementById("logoutBtn").addEventListener("click", async () => {
-      try {
-        await signOut(auth);
-        localStorage.clear();
-        window.location.href = "index.html";
-      } catch (error) {
-        console.error("Erreur de déconnexion :", error);
-        localStorage.clear();
-        window.location.href = "verification.html";
-      }
+      const theme = localStorage.getItem("app_theme");
+      const lang = localStorage.getItem("app_lang");
+      try { await signOut(auth); } catch (error) { console.error("Erreur de déconnexion :", error); }
+      localStorage.clear();
+      if (theme) localStorage.setItem("app_theme", theme);
+      if (lang) localStorage.setItem("app_lang", lang);
+      window.location.href = "index.html";
     });
 
-    // Chargement des favoris sous forme de ronds avec vérification Vendu/24h
-    async function loadFavoriteArticles(userUid, favIds) {
+    // ---------- Compte Google (lu depuis Firebase Authentication) ----------
+    function renderGoogleAccount(user) {
+      const providers = user.providerData || [];
+      const google = providers.find((p) => p.providerId === "google.com");
+      const info = google || providers[0] || {};
+      const email = info.email || user.email || "";
+      const name = info.displayName || user.displayName || "";
+      const photo = info.photoURL || user.photoURL || "";
+
+      document.getElementById("gName").textContent = name || t("Sans nom", "No name");
+      document.getElementById("gEmail").textContent = email || t("Aucun e-mail", "No email");
+
+      if (photo) {
+        const img = document.getElementById("gAvatar");
+        img.src = photo;
+        img.style.display = "block";
+        document.getElementById("gIcon").style.display = "none";
+      }
+      const st = document.getElementById("gStatus");
+      st.textContent = google ? t("Lié", "Linked") : t("Non lié", "Not linked");
+      st.className = "pill" + (google ? "" : " off");
+    }
+
+    // ---------- Adresse affichée ----------
+    window.renderAddress = function (country, province, city) {
+      const place = [province, city].filter(Boolean).join(", ");
+      const full = [place, country].filter(Boolean).join(" · ") || "---";
+      document.getElementById("userCityChip").textContent = full;
+      document.getElementById("currentAddressValue").textContent = full;
+    };
+
+    function renderPhone(phone) {
+      document.getElementById("userPhoneChip").textContent = phone || t("Ajouter un numéro", "Add a number");
+      document.getElementById("userPhoneDisplay").textContent = phone || t("Non défini", "Not set");
+      document.getElementById("phoneInput").value = phone || "";
+    }
+
+    // ---------- Favoris : défilement horizontal, du plus récent au plus ancien ----------
+    async function loadFavoriteArticles(favIds) {
+      const section = document.getElementById("favoritesSection");
       const container = document.getElementById("favoritesList");
       container.innerHTML = "";
 
-      if (!favIds || favIds.length === 0) {
-        document.getElementById("favoritesSection").style.display = "none";
-        return;
-      }
+      if (!favIds || favIds.length === 0) { section.style.display = "none"; return; }
 
       try {
-        const chunks = [];
+        const found = new Map();
         for (let i = 0; i < favIds.length; i += 10) {
-          chunks.push(favIds.slice(i, i + 10));
+          const chunk = favIds.slice(i, i + 10);
+          const snap = await getDocs(query(collection(db, "produits"), where(documentId(), "in", chunk)));
+          snap.forEach((d) => found.set(d.id, d.data()));
         }
 
         const now = new Date();
         let count = 0;
 
-        for (const chunk of chunks) {
-          const q = query(collection(db, "produits"), where(documentId(), "in", chunk));
-          const snap = await getDocs(q);
+        // Le dernier favori ajouté est à la fin du tableau : on le met en premier
+        [...favIds].reverse().forEach((prodId) => {
+          const prod = found.get(prodId);
+          if (!prod) return;
 
-          snap.forEach((docSnap) => {
-            const prod = docSnap.data();
-            const prodId = docSnap.id;
+          const isSold = prod.vendu === true || prod.sold === true;
+          const soldAt = prod.venduAt ? (prod.venduAt.toDate ? prod.venduAt.toDate() : new Date(prod.venduAt)) : null;
+          if (isSold && soldAt && (now - soldAt) / 36e5 >= 24) return;   // vendu depuis plus de 24 h
 
-            let isSold = prod.vendu === true || prod.sold === true;
-            let soldAt = prod.venduAt ? (prod.venduAt.toDate ? prod.venduAt.toDate() : new Date(prod.venduAt)) : null;
+          count++;
+          const itemEl = document.createElement("a");
+          itemEl.href = `article.html?id=${encodeURIComponent(prodId)}`;
+          itemEl.className = "fav-item";
 
-            if (isSold && soldAt) {
-              const hoursDiff = (now - soldAt) / (1000 * 60 * 60);
-              if (hoursDiff >= 24) {
-                return;
-              }
-            }
+          const circle = document.createElement("div");
+          circle.className = "fav-circle";
+          const img = document.createElement("img");
+          img.className = "fav-img";
+          img.loading = "lazy";
+          img.src = (Array.isArray(prod.images) && prod.images[0]) || prod.imageUrl || prod.image || DEFAULT_IMG;
+          img.alt = prod.nom || "Article";
+          circle.appendChild(img);
 
-            count++;
-            const itemEl = document.createElement("a");
-            itemEl.href = `article.html?id=${prodId}`;
-            itemEl.className = "fav-item";
+          if (isSold) {
+            const ov = document.createElement("div");
+            ov.className = "sold-overlay";
+            ov.innerHTML = `<div class="sold-check">✓</div>`;
+            circle.appendChild(ov);
+          }
 
-            const circleDiv = document.createElement("div");
-            circleDiv.className = "fav-circle";
+          const label = document.createElement("span");
+          label.className = "fav-label";
+          label.textContent = prod.nom || "Article";
 
-            const img = document.createElement("img");
-            img.className = "fav-img";
-            img.src = prod.imageUrl || prod.image || "https://via.placeholder.com/100";
-            img.alt = prod.nom || "Article";
-            circleDiv.appendChild(img);
+          itemEl.append(circle, label);
 
-            if (isSold) {
-              const soldOverlay = document.createElement("div");
-              soldOverlay.className = "sold-overlay";
-              soldOverlay.innerHTML = `<div class="sold-check">✓</div>`;
-              circleDiv.appendChild(soldOverlay);
-            }
+          if (prod.prix !== undefined && prod.prix !== null && prod.prix !== "") {
+            const price = document.createElement("span");
+            price.className = "fav-price";
+            price.textContent = `${prod.prix} ${prod.devise || ""}`.trim();
+            itemEl.appendChild(price);
+          }
+          container.appendChild(itemEl);
+        });
 
-            const labelSpan = document.createElement("span");
-            labelSpan.className = "fav-label";
-            labelSpan.textContent = prod.nom || "Article";
-
-            itemEl.appendChild(circleDiv);
-            itemEl.appendChild(labelSpan);
-            container.appendChild(itemEl);
-          });
-        }
-
-        if (count === 0) {
-          document.getElementById("favoritesSection").style.display = "none";
-        } else {
-          document.getElementById("favoritesSection").style.display = "flex";
-        }
-
+        section.style.display = count === 0 ? "none" : "block";
       } catch (err) {
         console.error("Erreur chargement favoris :", err);
-        document.getElementById("favoritesSection").style.display = "none";
+        section.style.display = "none";
       }
     }
 
+    // ---------- Pastille « nouveau » sur Abonnements ----------
     async function checkNewArticlesFirebase(userUid) {
       const badge = document.getElementById("newArticleBadge");
-
       try {
         const userSnap = await getDoc(doc(db, "acheteurs", userUid));
         if (!userSnap.exists()) return;
@@ -893,317 +858,208 @@
 
         for (const vendorId of abonnements) {
           const lastSeenTime = seenVendorsMap[vendorId] ? new Date(seenVendorsMap[vendorId]) : null;
-
-          const q = query(
-            collection(db, "produits"),
-            where("vendeurId", "==", vendorId)
-          );
-          const querySnapshot = await getDocs(q);
+          const querySnapshot = await getDocs(query(collection(db, "produits"), where("vendeurId", "==", vendorId)));
 
           querySnapshot.forEach((docSnap) => {
             const data = docSnap.data();
             if (data.createdAt) {
               const createdAt = data.createdAt.toDate ? data.createdAt.toDate() : new Date(data.createdAt);
-              const isRecent = ((now - createdAt) / (1000 * 60 * 60)) <= 48;
-
-              if (isRecent && (!lastSeenTime || createdAt > lastSeenTime)) {
-                hasAnyNewProduct = true;
-              }
+              const isRecent = ((now - createdAt) / 36e5) <= 48;
+              if (isRecent && (!lastSeenTime || createdAt > lastSeenTime)) hasAnyNewProduct = true;
             }
           });
-
           if (hasAnyNewProduct) break;
         }
 
         badge.style.display = hasAnyNewProduct ? "inline-block" : "none";
         localStorage.setItem("has_new_article", hasAnyNewProduct ? "true" : "false");
-
       } catch (err) {
         console.error("Erreur détection nouveautés :", err);
       }
     }
 
+    // ---------- Connexion ----------
     onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        currentUser = user;
-
-        checkNewArticlesFirebase(user.uid);
-        window.OneSignalDeferred = window.OneSignalDeferred || [];
-        window.OneSignalDeferred.push(async function(OneSignal) {
-           await OneSignal.login(user.uid);
-           const isOptedIn = await OneSignal.User.PushSubscription.optedIn;
-           document.getElementById("notifToggle").checked = !!isOptedIn;
-        });
-
-        try {
-          let userRef = doc(db, "acheteurs", user.uid);
-          let userSnap = await getDoc(userRef);
-
-          if (!userSnap.exists()) {
-            userRef = doc(db, "vendeurs", user.uid);
-            userSnap = await getDoc(userRef);
-            if (userSnap.exists()) {
-              currentUserCollection = "vendeurs";
-            }
-          }
-
-          if (userSnap.exists()) {
-            const data = userSnap.data();
-
-            document.getElementById("userName").textContent = data.nom || data.displayName || "Client";
-
-            // Charger depuis localStorage en priorité, sinon Firestore
-            const localCountry = localStorage.getItem("user_address_country");
-            const localProvince = localStorage.getItem("user_address_province");
-            const localCity = localStorage.getItem("user_address_city");
-
-            const addr = data.address || {};
-            const country = localCountry || addr.country || data.country || data.pays || "RDC";
-            const province = localProvince || addr.province || data.province || "";
-            const city = localCity || addr.city || data.city || data.ville || "Goma";
-
-            document.getElementById("userCountry").textContent = country;
-            document.getElementById("userCity").textContent = province ? `${province}, ${city}` : city;
-
-            document.getElementById("addressCountry").value = country;
-            document.getElementById("addressProvince").value = province;
-            document.getElementById("addressCity").value = city;
-
-            const photo = data.photoUrl || data.photoURL || data.avatar;
-            if (photo) {
-              document.getElementById("userAvatar").src = photo;
-            }
-
-            const phone = data.telephone || data.whatsapp || data.phone || "";
-            const lang = localStorage.getItem("app_lang") || "fr";
-            const notSetText = lang === "en" ? "Not set" : "Non défini";
-            document.getElementById("userPhoneDisplay").textContent = phone || notSetText;
-            document.getElementById("phoneInput").value = phone;
-
-            const favorisIds = data.favoris || [];
-            loadFavoriteArticles(user.uid, favorisIds);
-          }
-        } catch (err) {
-          console.error("Erreur récupération Firestore :", err);
-        }
-      } else {
-        const lang = localStorage.getItem("app_lang") || "fr";
-        document.getElementById("userName").textContent = lang === "en" ? "Not connected" : "Non connecté";
+      if (!user) {
+        document.getElementById("userName").textContent = t("Non connecté", "Not connected");
         document.getElementById("favoritesSection").style.display = "none";
+        return;
+      }
+      currentUser = user;
+      renderGoogleAccount(user);
+      checkNewArticlesFirebase(user.uid);
+
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function (OneSignal) {
+        await OneSignal.login(user.uid);
+        const isOptedIn = await OneSignal.User.PushSubscription.optedIn;
+        document.getElementById("notifToggle").checked = !!isOptedIn;
+      });
+
+      try {
+        let userSnap = null;
+        for (const col of ["acheteurs", "vendeurs", "vendeurs_clients"]) {
+          const s = await getDoc(doc(db, col, user.uid));
+          if (s.exists()) { userSnap = s; currentUserCollection = col; break; }
+        }
+        if (!userSnap) return;
+
+        const data = userSnap.data();
+        document.getElementById("userName").textContent = data.nom || data.displayName || data.shopName || "Client";
+
+        // Thème et langue du profil, seulement si rien n'est choisi sur cet appareil
+        if (!localStorage.getItem("app_theme") && data.darkMode !== undefined) {
+          const th = data.darkMode === true ? "dark" : "light";
+          localStorage.setItem("app_theme", th);
+          applyTheme(th);
+          document.getElementById("darkModeToggle").checked = th === "dark";
+          updateLangLabelDisplay(th === "dark", localStorage.getItem("app_lang") || "fr");
+        }
+        if (!localStorage.getItem("app_lang") && data.langue) {
+          localStorage.setItem("app_lang", data.langue);
+          applyLanguage(data.langue);
+          document.getElementById("languageSelect").value = data.langue;
+        }
+
+        // Adresse : l'appareil d'abord, sinon le profil
+        const addr = data.address || {};
+        const country = localStorage.getItem("user_address_country") || addr.country || data.country || data.pays || "RDC";
+        const province = localStorage.getItem("user_address_province") || addr.province || data.province || "";
+        const city = localStorage.getItem("user_address_city") || addr.city || data.city || data.ville || "Goma";
+        window.renderAddress(country, province, city);
+        document.getElementById("addressCountry").value = country;
+        document.getElementById("addressProvince").value = province;
+        document.getElementById("addressCity").value = city;
+
+        const photo = data.photoUrl || data.photoURL || data.avatar;
+        if (photo) document.getElementById("userAvatar").src = photo;
+
+        renderPhone(data.telephone || data.whatsapp || data.phone || "");
+
+        const favorisIds = Array.isArray(data.favoris) ? data.favoris : [];
+        document.getElementById("statFav").textContent = favorisIds.length;
+        document.getElementById("statSub").textContent = Array.isArray(data.abonnements) ? data.abonnements.length : 0;
+        loadFavoriteArticles(favorisIds);
+      } catch (err) {
+        console.error("Erreur récupération Firestore :", err);
+        showToast(t("Connexion instable, réessayez.", "Unstable connection, please retry."), "err");
       }
     });
 
-    window.uploadAvatar = async function(event) {
-      const file = event.target.files[0];
-      if (!file || !currentUser) return;
-
-      const reader = new FileReader();
-      reader.onload = async function(e) {
-        const base64Image = e.target.result;
-        document.getElementById("userAvatar").src = base64Image;
-
-        try {
-          const userRef = doc(db, currentUserCollection, currentUser.uid);
-          await updateDoc(userRef, {
-            photoUrl: base64Image,
-            avatar: base64Image
-          });
-          const lang = localStorage.getItem("app_lang") || "fr";
-          alert(lang === "en" ? "Profile picture updated!" : "Photo de profil mise à jour !");
-        } catch (error) {
-          console.error("Erreur mise à jour photo :", error);
-          alert("Erreur lors de la sauvegarde.");
-        }
-      };
-      reader.readAsDataURL(file);
+    // ---------- Préférences enregistrées dans le profil ----------
+    window.saveProfilePrefs = async function (prefs) {
+      if (!currentUser) return;
+      try { await updateDoc(doc(db, currentUserCollection, currentUser.uid), prefs); }
+      catch (e) { console.error("Erreur sauvegarde préférences :", e); }
     };
 
-    window.updateAddress = async function() {
+    // ---------- Photo de profil : réduite à 256 px pour économiser la base ----------
+    function compressImage(file, size = 256) {
+      return new Promise((ok, ko) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const s = Math.min(img.width, img.height);
+          const c = document.createElement("canvas");
+          c.width = c.height = size;
+          c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+          URL.revokeObjectURL(url);
+          ok(c.toDataURL("image/jpeg", 0.8));
+        };
+        img.onerror = () => ko(new Error("image illisible"));
+        img.src = url;
+      });
+    }
+
+    window.uploadAvatar = async function (event) {
+      const file = event.target.files[0];
+      event.target.value = "";
+      if (!file || !currentUser) return;
+      try {
+        const dataUrl = await compressImage(file);
+        document.getElementById("userAvatar").src = dataUrl;
+        await updateDoc(doc(db, currentUserCollection, currentUser.uid), { photoUrl: dataUrl });
+        showToast(t("Photo de profil mise à jour !", "Profile picture updated!"), "ok");
+      } catch (error) {
+        console.error("Erreur mise à jour photo :", error);
+        showToast(t("Erreur lors de la sauvegarde.", "Error while saving."), "err");
+      }
+    };
+
+    // ---------- Adresse ----------
+    window.updateAddress = async function () {
       const country = document.getElementById("addressCountry").value.trim();
       const province = document.getElementById("addressProvince").value.trim();
       const city = document.getElementById("addressCity").value.trim();
 
-      // Sauvegarde dans localStorage
       localStorage.setItem("user_address_country", country);
       localStorage.setItem("user_address_province", province);
       localStorage.setItem("user_address_city", city);
+      window.renderAddress(country || "RDC", province, city);
 
-      document.getElementById("userCountry").textContent = country || "RDC";
-      document.getElementById("userCity").textContent = province ? `${province}, ${city}` : city;
-
-      const lang = localStorage.getItem("app_lang") || "fr";
-
+      const btn = document.getElementById("saveAddressBtn");
       if (currentUser) {
-        const saveBtn = document.getElementById("saveAddressBtn");
-        saveBtn.disabled = true;
-        saveBtn.textContent = lang === "en" ? "Saving..." : "Sauvegarde...";
-
+        btn.disabled = true;
+        btn.textContent = t("Sauvegarde...", "Saving...");
         try {
-          const userRef = doc(db, currentUserCollection, currentUser.uid);
-          await updateDoc(userRef, {
-            pays: country,
-            province: province,
-            ville: city,
-            "address.country": country,
-            "address.province": province,
-            "address.city": city
+          await updateDoc(doc(db, currentUserCollection, currentUser.uid), {
+            pays: country, province: province, ville: city,
+            "address.country": country, "address.province": province, "address.city": city
           });
+          showToast(t("Adresse mise à jour !", "Address updated!"), "ok");
         } catch (error) {
-          console.error("Erreur mise à jour adresse Firestore :", error);
+          console.error("Erreur mise à jour adresse :", error);
+          showToast(t("Enregistrée sur l'appareil, synchronisation échouée.", "Saved on device, sync failed."), "err");
         } finally {
-          saveBtn.disabled = false;
-          saveBtn.textContent = lang === "en" ? "Save" : "Sauvegarder";
+          btn.disabled = false;
+          btn.textContent = t("Sauvegarder", "Save");
         }
       }
-
       closeAddressModal();
-      alert(lang === "en" ? "Address updated successfully!" : "Adresse mise à jour avec succès !");
     };
 
-    window.updatePhoneNumber = async function() {
+    // ---------- Numéro ----------
+    window.updatePhoneNumber = async function () {
       const newPhone = document.getElementById("phoneInput").value.trim();
-      const lang = localStorage.getItem("app_lang") || "fr";
+      if (!currentUser) { showToast(t("Vous devez être connecté.", "You must be logged in."), "err"); return; }
 
-      if (!currentUser) {
-        alert(lang === "en" ? "You must be logged in." : "Vous devez être connecté.");
-        return;
-      }
-
-      const saveBtn = document.getElementById("savePhoneBtn");
-      saveBtn.disabled = true;
-      saveBtn.textContent = lang === "en" ? "Saving..." : "Sauvegarde...";
-
+      const btn = document.getElementById("savePhoneBtn");
+      btn.disabled = true;
+      btn.textContent = t("Sauvegarde...", "Saving...");
       try {
-        const userRef = doc(db, currentUserCollection, currentUser.uid);
-        await updateDoc(userRef, { telephone: newPhone, whatsapp: newPhone });
-
-        document.getElementById("userPhoneDisplay").textContent = newPhone || (lang === "en" ? "Not set" : "Non défini");
+        await updateDoc(doc(db, currentUserCollection, currentUser.uid), { telephone: newPhone, whatsapp: newPhone });
+        renderPhone(newPhone);
         closePhoneModal();
-        alert(lang === "en" ? "Phone number updated successfully!" : "Numéro mis à jour avec succès !");
+        showToast(t("Numéro mis à jour !", "Phone number updated!"), "ok");
       } catch (error) {
         console.error("Erreur mise à jour numéro :", error);
-        alert("Erreur lors de la mise à jour.");
+        showToast(t("Erreur lors de la mise à jour.", "Update failed."), "err");
       } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = lang === "en" ? "Update" : "Mettre à jour";
+        btn.disabled = false;
+        btn.textContent = t("Mettre à jour", "Update");
       }
     };
 
-    window.toggleNotifications = function(enable) {
+    // ---------- Notifications ----------
+    window.toggleNotifications = function (enable) {
       window.OneSignalDeferred = window.OneSignalDeferred || [];
-      window.OneSignalDeferred.push(async function(OneSignal) {
-        if (enable) {
-          await OneSignal.User.PushSubscription.optIn();
-        } else {
-          await OneSignal.User.PushSubscription.optOut();
+      window.OneSignalDeferred.push(async function (OneSignal) {
+        try {
+          if (enable) {
+            await OneSignal.Notifications.requestPermission();
+            await OneSignal.User.PushSubscription.optIn();
+            showToast(t("Notifications activées", "Notifications enabled"), "ok");
+          } else {
+            await OneSignal.User.PushSubscription.optOut();
+            showToast(t("Notifications désactivées", "Notifications disabled"));
+          }
+        } catch (e) {
+          console.error(e);
+          document.getElementById("notifToggle").checked = !enable;
+          showToast(t("Impossible de changer les notifications.", "Could not change notifications."), "err");
         }
       });
     };
-  </script>
-
-  <!-- Script d'interface, Traduction et LocalStorage -->
-  <script>
-    function triggerFileInput() {
-      document.getElementById("avatarFileInput").click();
-    }
-
-    function openAddressModal() {
-      document.getElementById("addressModal").style.display = "flex";
-    }
-
-    function closeAddressModal() {
-      document.getElementById("addressModal").style.display = "none";
-    }
-
-    function openLangModal() {
-      document.getElementById("langModal").style.display = "flex";
-    }
-
-    function saveLangSettings() {
-      const isDark = document.getElementById("darkModeToggle").checked;
-      const selectedLang = document.getElementById("languageSelect").value;
-
-      localStorage.setItem("app_theme", isDark ? "dark" : "light");
-      localStorage.setItem("app_lang", selectedLang);
-
-      applyLanguage(selectedLang);
-      updateLangLabelDisplay(isDark, selectedLang);
-      document.getElementById("langModal").style.display = "none";
-    }
-
-    function applyLanguage(lang) {
-      document.documentElement.lang = lang;
-      const elements = document.querySelectorAll("[data-lang-fr]");
-      elements.forEach((el) => {
-        if (lang === "en" && el.getAttribute("data-lang-en")) {
-          el.textContent = el.getAttribute("data-lang-en");
-        } else {
-          el.textContent = el.getAttribute("data-lang-fr");
-        }
-      });
-    }
-
-    function updateLangLabelDisplay(isDark, lang) {
-      const themeLabel = isDark ? (lang === "en" ? "Dark" : "Sombre") : (lang === "en" ? "Light" : "Clair");
-      const langLabel = lang.toUpperCase();
-      document.getElementById("currentLangLabel").textContent = `${langLabel} / ${themeLabel}`;
-    }
-
-    function toggleDarkMode(isDark) {
-      if (isDark) {
-        document.body.classList.remove("light-mode");
-      } else {
-        document.body.classList.add("light-mode");
-      }
-    }
-
-    function openPhoneModal() {
-      document.getElementById("phoneModal").style.display = "flex";
-    }
-
-    function closePhoneModal() {
-      document.getElementById("phoneModal").style.display = "none";
-    }
-
-    document.getElementById("abonnementLink").addEventListener("click", () => {
-      localStorage.setItem("has_new_article", "false");
-    });
-
-    window.addEventListener("DOMContentLoaded", () => {
-      // Thème localstorage
-      const savedTheme = localStorage.getItem("app_theme");
-      const isDark = savedTheme !== "light";
-      if (!isDark) {
-        document.body.classList.add("light-mode");
-        document.getElementById("darkModeToggle").checked = false;
-      }
-
-      // Langue localstorage
-      const savedLang = localStorage.getItem("app_lang") || "fr";
-      document.getElementById("languageSelect").value = savedLang;
-      applyLanguage(savedLang);
-      updateLangLabelDisplay(isDark, savedLang);
-
-      // Adresse localstorage
-      const localCountry = localStorage.getItem("user_address_country");
-      const localProvince = localStorage.getItem("user_address_province");
-      const localCity = localStorage.getItem("user_address_city");
-
-      if (localCountry) document.getElementById("addressCountry").value = localCountry;
-      if (localProvince) document.getElementById("addressProvince").value = localProvince;
-      if (localCity) document.getElementById("addressCity").value = localCity;
-
-      if (localCountry || localCity) {
-        document.getElementById("userCountry").textContent = localCountry || "RDC";
-        document.getElementById("userCity").textContent = localProvince ? `${localProvince}, ${localCity}` : (localCity || "Goma");
-      }
-
-      const hasNewArticle = localStorage.getItem("has_new_article");
-      const badge = document.getElementById("newArticleBadge");
-      if (hasNewArticle === "true") {
-        badge.style.display = "inline-block";
-      }
-    });
   </script>
 </body>
 </html>
