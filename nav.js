@@ -5,7 +5,7 @@
     { href: "acceuil.html", label: "Accueil",
       svg: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>' },
     { href: "favoris.html", label: "Favoris",
-      svg: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/>' },
+      svg: '<path d="M2 3.5h3l2.3 11h11l2.2-8H5.6"/><path d="M8.5 9.5h11.6"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>' },
     { href: "story.html", label: "Story", badge: "story",
       svg: '<circle cx="12" cy="12" r="9" stroke-dasharray="3.2 3.2"/><path d="M13 7l-4 6h3l-1 4 4-6h-3z"/>' },
     { href: "abonnement.html", label: "Abonnements", badge: "abonnement",
@@ -23,9 +23,9 @@
     appId: "1:357462139035:web:7aa2ee50350d88a843a63e"
   };
   const FB_VERSION = "10.12.2";
-  const FENETRE_PRODUITS = 48 * 3600 * 1000;
-  const ALERTE_PREMIUM = 24 * 3600 * 1000;
-  const PAUSE_VERIF = 2 * 60 * 1000;
+  const FENETRE_PRODUITS = 48 * 3600 * 1000;   // un produit est "nouveau" pendant 48 h
+  const ALERTE_PREMIUM = 24 * 3600 * 1000;     // alerte quand il reste moins de 24 h
+  const PAUSE_VERIF = 2 * 60 * 1000;           // pas plus d'une vérification toutes les 2 min
 
   const page = (location.pathname.split("/").pop() || "acceuil.html").toLowerCase();
 
@@ -41,10 +41,10 @@
     color:${MUT};font:600 .66rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
     -webkit-tap-highlight-color:transparent}
   #veaNav .ic{position:relative;width:46px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .15s}
-  #veaNav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #veaNav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
   #veaNav a.on{color:#0284c7}
   #veaNav a.on .ic{background:rgba(2,132,199,.14)}
-  #veaNav a.on svg{stroke-width:2.3}
+  #veaNav a.on svg{stroke-width:1.7}
   #veaNav .vd{position:absolute;top:-1px;right:3px;width:12px;height:12px;border-radius:50%;
     background:#ef4444;border:2px solid #fff;box-shadow:0 1px 4px rgba(239,68,68,.45)}
   [data-theme="dark"] #veaNav .vd{border-color:#1e293b}
@@ -115,6 +115,7 @@
   const lire = (k) => { try { return JSON.parse(lsGet(k)) || {}; } catch (_) { return {}; } };
 
   const CLE_ETAT = "vea_nav_etat";
+  // etat = { uid, t, abonnement: date du dernier produit, story: date de la dernière story, premium: date de fin proche }
   const etat = () => lire(CLE_ETAT);
   const cleVu = (uid) => "vea_nav_vu_" + uid;
 
@@ -132,6 +133,7 @@
     return (e[id] || 0) > (vu[id] || 0);
   }
 
+  // Arriver sur la page : sa pastille disparaît
   function marquerVu(id, e) {
     if (!e.uid) return;
     const vu = lire(cleVu(e.uid));
@@ -192,6 +194,7 @@
       });
       if (!user) { lsSet(CLE_ETAT, "{}"); dessiner(); return; }
 
+      // Profil : on essaie d'abord la collection déjà connue
       let col = null, profil = null;
       let ordre = ["vendeurs_clients", "vendeurs", "acheteurs"];
       try {
@@ -206,6 +209,7 @@
       const estVendeur = col !== "acheteurs";
       const maintenant = Date.now();
 
+      // 1. Abonnements : produit récent d'une boutique suivie
       let abonnement = 0;
       const suivis = Array.isArray(profil.abonnements) ? profil.abonnements : [];
       if (suivis.length) {
@@ -224,6 +228,7 @@
         });
       }
 
+      // 2. Story : nouvelle story d'une autre boutique
       let story = 0;
       const snapS = await F.getDocs(F.query(
         F.collection(db, "stories"),
@@ -238,6 +243,7 @@
         if (t > story) story = t;
       });
 
+      // 3. Premium (vendeurs) : Premium ou boost qui finit dans moins de 24 h
       let premium = 0;
       if (estVendeur) {
         const fins = [];
@@ -264,11 +270,12 @@
   }
 
   dessiner();
+  // Le profil se charge après l'affichage : on se met à jour quand il change
   window.addEventListener("storage", dessiner);
   window.addEventListener("pageshow", () => { dessiner(); verifier(false); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") verifier(false); });
   let dernier = lireRole();
   setInterval(() => { const r = lireRole(); if (r !== dernier) { dernier = r; dessiner(); } }, 1500);
   setInterval(() => verifier(false), 3 * 60 * 1000);
-  setTimeout(() => verifier(false), 800);
+  setTimeout(() => verifier(false), 800);   // après l'affichage de la page
 })();

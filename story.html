@@ -483,6 +483,7 @@
   #publier:disabled { opacity:.6; }
   #fermer { cursor:pointer; }
   #message { font-size:.82rem; color:#ef4444; min-height:1em; }
+  form > * { flex-shrink:0; }  /* le message ne passe plus sous le bouton */
 
 /* ========== BASE : fil, pubs, nouveautés ========== */
 html { overscroll-behavior-y:contain; }
@@ -593,6 +594,7 @@ html { overscroll-behavior-y:contain; }
 
   .top-bar {
     position:sticky; top:0; z-index:50;
+    background:var(--bg-color);
     background:color-mix(in srgb,var(--bg-color) 88%,transparent);
     -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
   }
@@ -638,6 +640,32 @@ html { overscroll-behavior-y:contain; }
     .feuille { align-items:center; }
     form { border-radius:22px; padding:22px; }
     .toast-story { bottom:28px; }
+  }
+
+  /* ===== Supprime les bleus natifs (repris d'Android) ===== */
+  html, * { -webkit-tap-highlight-color:transparent; }
+
+  /* Pas de cadre de focus après un appui (il reste visible au clavier) */
+  :focus:not(:focus-visible) { outline:none; }
+
+  /* Pas d'image fantôme à l'appui long */
+  img { -webkit-user-drag:none; user-drag:none; }
+  ::selection { background:rgba(2,132,199,.25); }
+
+  /* Téléphone / tablette tactile uniquement : pas de sélection de texte bleue
+     (sur PC on garde la sélection et le contour clavier) */
+  @media (hover:none) and (pointer:coarse) {
+    a:focus, button:focus, select:focus { outline:none; }
+    .post, .pub-card, .ronds, .filtres-genres, .top-bar, #veaNav, button, a {
+      -webkit-user-select:none; user-select:none;
+    }
+    input, textarea { -webkit-user-select:text; user-select:text; }
+  }
+
+  /* Champs remplis automatiquement : plus de fond bleuté */
+  input:-webkit-autofill {
+    -webkit-box-shadow:0 0 0 100px var(--bg-color) inset;
+    -webkit-text-fill-color:var(--text-color);
   }
 </style>
 </head>
@@ -697,10 +725,11 @@ html { overscroll-behavior-y:contain; }
 </div>
 
 <script type="module">
+  import { partager, SITE_URL } from "./partage.js";
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
     initializeFirestore, collection, query, where, orderBy, limit,
-    getDocs, getDoc, getDocFromServer, addDoc, updateDoc, setDoc, deleteDoc, doc, serverTimestamp, Timestamp,
+    getDocs, getDoc, getDocFromServer, getDocsFromServer, addDoc, updateDoc, setDoc, deleteDoc, doc, serverTimestamp, Timestamp,
     writeBatch, runTransaction, increment, arrayUnion, arrayRemove
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -708,10 +737,10 @@ html { overscroll-behavior-y:contain; }
   const CLOUD_NAME = "t7p90uie";
   const UPLOAD_PRESET = "vea-upload";
   const CLOUDINARY_API_KEY = "897827468582151";
-const CLOUDINARY_API_SECRET = "fptH9ot6EpUSKh2aiICiUqTtY8c";
+  const CLOUDINARY_API_SECRET = "fptH9ot6EpUSKh2aiICiUqTtY8c";
   const DUREE = 12 * 3600 * 1000;
   const SLOTS = ["s0", "s1", "s2"];
-  const MAX_STORIES = SLOTS.length;   // stories actives maximum par vendeur   // stories actives maximum par vendeur
+  const MAX_STORIES = SLOTS.length;   // stories actives maximum par vendeur
 
   const firebaseConfig = {
     apiKey: "AIzaSyCY5GYE-TeUEVu6rkYQcwIkELmTM-mPZEc",
@@ -1030,23 +1059,25 @@ async function chargerAbonnements() {
   } catch (e) { console.error("abonnements :", e); }
 }
 
-  async function charger() {
-    try {
-      const snap = await getDocs(query(
-        collection(db, "stories"),
-        where("createdAt", ">", Timestamp.fromMillis(nowServeur() - DUREE)),
-        orderBy("createdAt", "desc"),
-        limit(150)
-      ));
-      stories = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      await chargerAbonnements();
-      await chargerVendeurs();
-      dessiner();
-    } catch (e) {
-      console.error(e);
-      if (!stories.length) $("fil").innerHTML = `<p class="vide">${esc(dict().loadError)}</p>`;
-    }
+async function charger() {
+  try {
+    // Toujours depuis le serveur : jamais de fil périmé venant du cache
+    const snap = await getDocsFromServer(query(
+      collection(db, "stories"),
+      where("createdAt", ">", Timestamp.fromMillis(nowServeur() - DUREE)),
+      orderBy("createdAt", "desc"),
+      limit(150)
+    ));
+    stories = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    await chargerAbonnements();
+    await chargerVendeurs();
+    dessiner();
+  } catch (e) {
+    console.error(e);
+    showStoryToast("Erreur : " + (e.code || e.message));
+    if (!stories.length) $("fil").innerHTML = `<p class="vide">${esc(dict().loadError)} (${esc(e.code || e.message)})</p>`;
   }
+}
 
   async function chargerVendeurs() {
     const ids = [...new Set([...stories.map((s) => s.vendeurId), ...abonnements])]
@@ -1104,10 +1135,12 @@ async function chargerAbonnements() {
     const r = fin - nowServeur();
     return r <= 3600000 ? "t-low" : r <= 6 * 3600000 ? "t-mid" : "t-ok";
   };
+
   const estBientotExpire = (fin) => {
     const reste = fin - nowServeur();
     return reste > 0 && reste <= 60 * 60 * 1000;
   };
+
   const tempsRestant = (fin, estProprietaire = false) => {
     const reste = Math.max(0, fin - nowServeur());
     const h = Math.floor(reste / 3600000);
@@ -1365,7 +1398,7 @@ function creerCartePub(p) {
   el.href = `article.html?pub=${encodeURIComponent(p.id)}`;
   el.setAttribute("aria-label", `Voir la publicité : ${p.titre || ""}`);
   el.dataset.pubId = p.id;
-  el.innerHTML = `<div class="pub-wrap"><span class="pub-tag">Sponsorisé</span>
+  el.innerHTML = `<div class="pub-wrap"><span class="pub-tag">${esc(dict().sponsored)}</span>
     <div class="pub-slides">${imgs.map((u, i) => `<img src="${esc(optimise(u, 800))}" alt="" loading="${i ? "lazy" : "eager"}" decoding="async">`).join("")}</div>
     ${imgs.length > 1 ? `<div class="pub-dots">${imgs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</div>
     <div class="pub-body"><div class="pub-txt"><strong>${esc(p.titre)}</strong><span>${esc(p.texte)}</span></div><div class="pub-cta">${esc(p.bouton || "Voir")}</div></div>`;
@@ -1590,17 +1623,19 @@ $("fil").addEventListener("click", async (e) => {
     return;
   }
 
+  // Partage : natif sur téléphone / PWA, lien copié sur PC
   const btnShare = e.target.closest(".btn-partager");
   if (btnShare) {
     e.preventDefault();
     e.stopPropagation();
     const storyId = btnShare.dataset.shareId;
     const sObj = stories.find((x) => x.id === storyId);
-    const shareUrl = `${window.location.origin}/article.html?story=${encodeURIComponent(storyId)}`;
+    const shareUrl = `${SITE_URL}/article.html?story=${encodeURIComponent(storyId)}`;
     const title = sObj ? `${sObj.nom || "Vitrine"} — ${nomDeBoutiqueStory(sObj)}` : "Vitrine Vea Market";
-    if (navigator.share) {
-      try { await navigator.share({ title, url: shareUrl }); return; } catch (_) {}
-    }
+    const texte = sObj ? `${title}\n${sObj.prix ?? ""} ${sObj.devise || ""}`.trim() : title;
+
+    if (await partager({ titre: title, texte, lien: shareUrl, image: sObj?.image })) return;
+
     try { await navigator.clipboard.writeText(shareUrl); showStoryToast(dict().linkCopied); }
     catch (_) { showStoryToast(shareUrl); }
     return;
@@ -1629,14 +1664,25 @@ $("fil").addEventListener("click", async (e) => {
   if (btnLike) basculerLike(btnLike.dataset.likeId);
 });
 
+  // Compatible avec tous les navigateurs et anciennes WebView (pas de createImageBitmap)
   async function reduire(fichier) {
-    const img = await createImageBitmap(fichier, { imageOrientation: "from-image" });
-    const k = Math.min(1, 1280 / Math.max(img.width, img.height));
-    const c = document.createElement("canvas");
-    c.width = Math.round(img.width * k);
-    c.height = Math.round(img.height * k);
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    return new Promise((ok, non) => c.toBlob((b) => b ? ok(b) : non(new Error("image illisible")), "image/jpeg", 0.82));
+    const url = URL.createObjectURL(fichier);
+    try {
+      const img = await new Promise((ok, non) => {
+        const im = new Image();
+        im.onload = () => ok(im);
+        im.onerror = () => non(new Error("image illisible"));
+        im.src = url;
+      });
+      const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * k);
+      c.height = Math.round(img.naturalHeight * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      return await new Promise((ok, non) => c.toBlob((b) => b ? ok(b) : non(new Error("image illisible")), "image/jpeg", 0.82));
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   }
 
   const fermer = () => {
@@ -1760,7 +1806,7 @@ setInterval(() => {
   let expire = false;
   document.querySelectorAll(".post").forEach((p) => {
     const fin = Number(p.dataset.fin);
-    if (fin <= Date.now()) { expire = true; return; }
+    if (fin <= nowServeur()) { expire = true; return; }
     const estProprio = p.dataset.vendeurId === moi?.uid;
     const niv = niveau(fin);
     const tEl = p.querySelector(".boutique-temps");
