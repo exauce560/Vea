@@ -688,7 +688,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
   import {
     getFirestore, doc, getDoc, collection, query, where,
-    onSnapshot, updateDoc, setDoc, increment, arrayUnion, arrayRemove
+    onSnapshot, updateDoc, setDoc, runTransaction, increment, arrayUnion, arrayRemove
   } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
@@ -902,6 +902,7 @@
           document.getElementById("rateBtn").style.display = "none";
         } else {
           loadBuyerData();
+          loadMyRating();
         }
       }
     }
@@ -933,14 +934,20 @@
           isSubscribed = true;
           updateFollowButtonUI(true);
         }
-        myRating = Number((data.notes || {})[vendeurId]) || 0;
-        updateRateButtonLabel();
-        if (lastVendor) renderRatings(lastVendor);
       }
     } catch (e) {
       console.error("Erreur chargement données acheteur:", e);
     }
   }
+let vendorReady = false;
+
+async function loadMyRating() {
+  if (!vendorReady || !currentUser || currentUser.uid === vendeurId) return;
+  const snap = await getDoc(doc(db, targetCollection, vendeurId, "notes", currentUser.uid));
+  myRating = snap.exists() ? snap.data().note : 0;
+  updateRateButtonLabel();
+  if (lastVendor) renderRatings(lastVendor);
+}
 
   function updateFollowButtonUI(subscribed) {
     const followBtn = document.getElementById("followBtn");
@@ -1026,40 +1033,39 @@
   document.getElementById("rateCancel").addEventListener("click", () => rateModal.classList.remove("open"));
   rateModal.addEventListener("click", (e) => { if (e.target === rateModal) rateModal.classList.remove("open"); });
 
-  rateSendBtn.addEventListener("click", async () => {
-    const n = pickedRating;
-    if (!n || !currentUser) return;
-    if (n === myRating) { rateModal.classList.remove("open"); return; }
+rateSendBtn.addEventListener("click", async () => {
+  const n = pickedRating;
+  if (!n || !currentUser) return;
 
-    rateSendBtn.disabled = true;
-    try {
-      const vendorRef = doc(db, targetCollection, vendeurId);
-      const buyerRef = doc(db, "acheteurs", currentUser.uid);
-      const upd = {};
+  rateSendBtn.disabled = true;
+  try {
+    const vendorRef = doc(db, targetCollection, vendeurId);
+    const noteRef = doc(db, targetCollection, vendeurId, "notes", currentUser.uid);
 
-      if (myRating) {            // l'utilisateur change sa note
-        upd.ratingSum = increment(n - myRating);
-        upd["r" + myRating] = increment(-1);
-        upd["r" + n] = increment(1);
-      } else {                   // première note
-        upd.ratingSum = increment(n);
-        upd.ratingCount = increment(1);
-        upd["r" + n] = increment(1);
-      }
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(noteRef);
+      const old = snap.exists() ? snap.data().note : 0;
+      if (old === n) return;
 
-      await updateDoc(vendorRef, upd);
-      await setDoc(buyerRef, { notes: { [vendeurId]: n } }, { merge: true });
+      const upd = { ratingSum: increment(n - old), ["r" + n]: increment(1) };
+      if (old) upd["r" + old] = increment(-1);
+      else upd.ratingCount = increment(1);
 
-      myRating = n;
-      updateRateButtonLabel();
-      rateModal.classList.remove("open");
-    } catch (e) {
-      console.error("Erreur notation:", e);
-      alert(T().rate_error);
-    } finally {
-      rateSendBtn.disabled = false;
-    }
-  });
+      tx.update(vendorRef, upd);
+      tx.set(noteRef, { note: n });
+    });
+
+    myRating = n;
+    updateRateButtonLabel();
+    if (lastVendor) renderRatings(lastVendor);
+    rateModal.classList.remove("open");
+  } catch (e) {
+    console.error("Erreur notation:", e);
+    alert(T().rate_error);
+  } finally {
+    rateSendBtn.disabled = false;
+  }
+});
 
   function renderRatings(v) {
     const t = T();
@@ -1121,6 +1127,7 @@
       return;
     }
 
+    vendorReady = true; loadMyRating();
     onSnapshot(vendorRef, (docSnap) => {
       if (!docSnap.exists()) return;
       const vendeur = docSnap.data();
