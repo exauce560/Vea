@@ -1898,7 +1898,7 @@ const PUB_ENSUITE = 12;
 const PUB_POIDS = { ville: 3, province: 2, pays: 1 };
 let pubsActives = [], compteurPub = 0, seuilPub = PUB_PREMIERE, roueIdx = 0;
 // ---- Cartes spéciales : réglages faciles à changer ----
-const APRES_POST = 12,     MAX_POST = 2,     JOURS_POST = 3,    CLE_POST = "vea_carte_poster";
+const APRES_POST = 12,     MAX_POST = 8,     JOURS_POST = 3,    CLE_POST = "vea_carte_poster";
 const APRES_VENDEURS = 10, MAX_VENDEURS = 2, JOURS_VENDEURS = 7, CLE_VENDEURS = "vea_carte_vendeurs";
 let compteurPost = 0, compteurVendeurs = 0, postCreees = 0, vendeursCrees = 0;
 const vendeursMontres = new Set();
@@ -1992,11 +1992,13 @@ function noterAffichage(cle, jours) {
   try { localStorage.setItem(cle, JSON.stringify(b)); } catch (_) {}
 }
 
+// L'affichage compte seulement quand la carte est VRAIMENT vue (60 % visible)
 const carteSpecObserver = new IntersectionObserver((entries) => {
   entries.forEach((en) => {
     if (!en.isIntersecting) return;
     carteSpecObserver.unobserve(en.target);
     noterAffichage(en.target.dataset.budget, Number(en.target.dataset.jours));
+    if (en.target.dataset.budget === CLE_POST) postCreees--; else vendeursCrees--; // NOUVEAU
   });
 }, { threshold: 0.6 });
 
