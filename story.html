@@ -736,8 +736,7 @@ html { overscroll-behavior-y:contain; }
 
   const CLOUD_NAME = "t7p90uie";
   const UPLOAD_PRESET = "vea-upload";
-  const CLOUDINARY_API_KEY = "897827468582151";
-  const CLOUDINARY_API_SECRET = "fptH9ot6EpUSKh2aiICiUqTtY8c";
+  const WORKER_URL = "https://vea-push-worker.vea-payment.workers.dev/";
   const DUREE = 12 * 3600 * 1000;
   const SLOTS = ["s0", "s1", "s2"];
   const MAX_STORIES = SLOTS.length;   // stories actives maximum par vendeur
@@ -985,41 +984,6 @@ const finDe = (s) => {
   const c = s.createdAt?.toMillis?.() || 0;
   return c ? Math.min(e || Infinity, c + DUREE) : e;
 };
-
-// ---------- SUPPRESSION CLOUDINARY + FIRESTORE ----------
-async function sha1Hex(texte) {
-  const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(texte));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-async function supprimerPhotoCloudinary(publicId) {
-  const timestamp = Math.floor(nowServeur() / 1000);
-  const signature = await sha1Hex(`public_id=${publicId}&timestamp=${timestamp}${CLOUDINARY_API_SECRET}`);
-  const fd = new FormData();
-  fd.append("public_id", publicId);
-  fd.append("timestamp", String(timestamp));
-  fd.append("api_key", CLOUDINARY_API_KEY);
-  fd.append("signature", signature);
-  const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/destroy`, { method: "POST", body: fd });
-  const j = await r.json();
-  return j.result === "ok" || j.result === "not found";
-}
-
-let nettoyageFait = false;
-async function nettoyerExpirees() {
-  if (nettoyageFait) return;
-  nettoyageFait = true;
-  try {
-    const limite = Timestamp.fromMillis(nowServeur() - DUREE);
-    const snap = await getDocs(query(collection(db, "stories"), where("createdAt", "<", limite), limit(20)));
-    for (const d of snap.docs) {
-      const { publicId } = d.data();
-      if (publicId && !(await supprimerPhotoCloudinary(publicId))) continue; // photo non supprimée : on garde la story pour réessayer
-      await deleteDoc(d.ref);
-    }
-  } catch (e) { console.error("nettoyage :", e); }
-}
-
   onAuthStateChanged(auth, async (user) => {
     if (!user) { window.location.href = "index.html"; return; }
     moi = user;
@@ -1045,7 +1009,6 @@ async function nettoyerExpirees() {
     await synchroniserHorloge(user.uid);
     await charger();
     await chargerPubs();
-    nettoyerExpirees();
   });
 
   const monNomBoutique = () => lireShopName(profil, dict().defaultShop);
@@ -1751,7 +1714,13 @@ $("formulaire").onsubmit = async (e) => {
       expiresAt
     });
     lot.set(quotaRef, { [slot]: { id: storyRef.id, exp: expiresAt } }, { merge: true });
-    await lot.commit();
+    await lot.commit();   // 1. d'abord enregistrer la story
+
+    moi.getIdToken().then((t) => fetch(WORKER_URL, {   // 2. ensuite notifier
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + t },
+      body: JSON.stringify({ type: "nouvelle_story", storyId: storyRef.id })
+    })).catch((e) => console.error("notif story :", e));
 
     fermer();
     await charger();
