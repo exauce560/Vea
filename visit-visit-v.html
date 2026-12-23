@@ -908,19 +908,19 @@
     }
   });
 
-  async function envoyerPushCustom({ idDestinataire, titre, message, lienUrl, soundFile }) {
-    const payload = { idDestinataire, titre, message, lienUrl, soundFile };
+  // Prévient le vendeur : le Worker vérifie l'abonnement et écrit le message
+  async function notifierNouvelAbonne() {
     try {
-      const response = await fetch("https://vea-push-worker.vea-payment.workers.dev", {
+      const jeton = await currentUser.getIdToken();
+      const r = await fetch("https://vea-push-worker.vea-payment.workers.dev", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + jeton },
+        body: JSON.stringify({ type: "nouvel_abonne", vendeurId }),
+        keepalive: true // continue même si on change de page
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Erreur du Worker");
-      console.log("Notification envoyée :", result);
+      console.log("NOTIF ABONNE", r.status, await r.text());
     } catch (err) {
-      console.error("Erreur d'envoi de la notification :", err);
+      console.error("NOTIF ABONNE erreur :", err);
     }
   }
 
@@ -979,15 +979,7 @@ async function loadMyRating() {
         await updateDoc(vendorRef, { followersCount: increment(1), showToastCount: increment(1) });
         await setDoc(buyerRef, { abonnements: arrayUnion(vendeurId) }, { merge: true });
 
-        // Notification push au vendeur après abonnement réussi
-        const subscriberName = currentUser.displayName || currentUser.shopName || "Un utilisateur";
-        envoyerPushCustom({
-          idDestinataire: vendeurId,
-          titre: "Nouveau fan ! 👤",
-          message: `${subscriberName} vient de s'abonner à votre boutique.`,
-          lienUrl: `https://vea-market.duckdns.org/visit-visit-v.html?vendeurId=${vendeurId}`,
-          soundFile: "notif.mp3"
-        });
+        notifierNouvelAbonne();
       } else {
         await updateDoc(vendorRef, { followersCount: increment(-1) });
         await setDoc(buyerRef, { abonnements: arrayRemove(vendeurId) }, { merge: true });
