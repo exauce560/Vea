@@ -856,6 +856,20 @@
     let currentUser = null;
     let userRole = "acheteur";
 
+    // Prévient le vendeur qu'une personne a touché WhatsApp sur son article
+    async function prevenirVendeur(product) {
+      if (!currentUser || currentUser.uid === product.vendeurId) return;
+      try {
+        const jeton = await currentUser.getIdToken();
+        await fetch("https://vea-push-worker.vea-payment.workers.dev", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + jeton },
+          body: JSON.stringify({ type: "clic_whatsapp", produitId: product.id }),
+          keepalive: true // continue pendant que WhatsApp s'ouvre
+        });
+      } catch (e) { console.error("notif WhatsApp :", e); }
+    }
+
     function showToast(message) {
       const toast = document.getElementById("toast");
       toast.textContent = message;
@@ -1661,6 +1675,7 @@ function lienPartage(id) {
         if (whatsappNumber) {
           const cleanPhone = String(whatsappNumber).replace(/[^0-9]/g, '');
           const message = encodeURIComponent(`Bonjour, je suis intéressé par votre article "${product.nom || ''}" à ${product.prix} ${product.devise || 'FC'}.`);
+          prevenirVendeur(product);
           window.open(`https://wa.me/${cleanPhone}?text=${message}`, '_blank');
         } else {
           showToast("Numéro du vendeur non disponible.");
