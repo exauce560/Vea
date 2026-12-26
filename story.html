@@ -1619,6 +1619,11 @@ $("fil").addEventListener("click", async (e) => {
       await lot.commit();
       stories = stories.filter((s) => s.id !== id);
       dessiner();
+      moi.getIdToken().then((t) => fetch(WORKER_URL, {
+        method: "POST", keepalive: true,
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + t },
+        body: JSON.stringify({ type: "supprimer_story", storyId: id })
+      })).catch((e) => console.error("suppression story :", e));
     } catch (err) { alert("Suppression impossible : " + (err.code || err.message)); }
     return;
   }

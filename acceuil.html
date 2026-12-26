@@ -1235,7 +1235,11 @@ onAuthStateChanged(auth, async (user) => {
 
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   window.OneSignalDeferred.push(async function (OneSignal) {
-    try { await OneSignal.login(user.uid); }
+    try {
+      await OneSignal.login(user.uid);
+      OneSignal.User.setLanguage(localStorage.getItem("app_lang") || "fr");
+      await OneSignal.Slidedown.promptPush();   // propose d'activer les notifications
+    }
     catch (error) { console.error("❌ Erreur OneSignal :", error); }
   });
 
