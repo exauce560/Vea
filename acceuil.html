@@ -33,6 +33,7 @@
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
     body {
       background-color: var(--bg-color);
       color: var(--text-color);
@@ -47,12 +48,12 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 70px;
+      height: calc(70px + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) 16px 0;
       background: transparent;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 16px;
       gap: 10px;
       z-index: 1000;
       pointer-events: none;
@@ -236,110 +237,99 @@
       transform: translateY(-2px);
     }
 
-/* Style pour le Boost Compte (Doré / Gold) */
-.product-card.card-boosted-account .image-container {
-  box-shadow: 0 4px 14px rgba(234, 179, 8, 0.4);
-}
+    /* Style pour le Boost Compte (Doré / Gold) */
+    .product-card.card-boosted-account .image-container {
+      box-shadow: 0 4px 14px rgba(234, 179, 8, 0.4);
+    }
 
-/* Style pour le Boost Article individuel (Bleu / Cyan Neon) */
-.product-card.card-boosted-item .image-container {
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.5);
-  border: 1px solid rgba(2, 132, 199, 0.6);
-}
+    /* Style pour le Boost Article individuel (Bleu / Cyan Neon) */
+    .product-card.card-boosted-item .image-container {
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.5);
+      border: 1px solid rgba(2, 132, 199, 0.6);
+    }
 
-/* Badge bleu spécifique pour l'article boosté */
-.badge-boost-item {
-  position: absolute;
-  top: 36px;
-  left: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  background: linear-gradient(135deg, #38bdf8, #0284c7);
-  border-radius: 50%;
-  color: #ffffff;
-  z-index: 6;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
+    /* Badge bleu spécifique pour l'article boosté */
+    .badge-boost-item {
+      position: absolute;
+      top: 36px;
+      left: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      border-radius: 50%;
+      color: #ffffff;
+      z-index: 6;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
 
-.badge-boost-item svg {
-  width: 13px;
-  height: 13px;
-  stroke: #ffffff;
-  stroke-width: 3;
-}
+    .badge-boost-item svg {
+      width: 13px;
+      height: 13px;
+      stroke: #ffffff;
+      stroke-width: 3;
+    }
 
-.offline-banner {
-  position: fixed;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%) translateY(-100px);
-  width: calc(100% - 24px);
-  max-width: 430px;
+    .offline-banner {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      width: calc(100% - 24px);
+      max-width: 430px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 15px;
+      background: rgba(15, 23, 42, 0.96);
+      color: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
 
-  display: flex;
-  align-items: center;
-  gap: 12px;
+    .offline-banner.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
 
-  padding: 12px 15px;
+    .offline-icon {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+    }
 
-  background: rgba(15, 23, 42, 0.96);
-  color: #fff;
+    .offline-icon svg {
+      width: 21px;
+      height: 21px;
+    }
 
-  border-radius: 16px;
-  box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    .offline-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
 
-  z-index: 9999;
+    .offline-text strong {
+      font-size: 0.88rem;
+    }
 
-  opacity: 0;
-  pointer-events: none;
+    .offline-text span {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+    }
 
-  transition:
-    transform 0.35s ease,
-    opacity 0.35s ease;
-}
-
-.offline-banner.show {
-  transform: translateX(-50%) translateY(0);
-  opacity: 1;
-}
-
-.offline-icon {
-  width: 38px;
-  height: 38px;
-
-  flex-shrink: 0;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 12px;
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
-}
-
-.offline-icon svg {
-  width: 21px;
-  height: 21px;
-}
-
-.offline-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.offline-text strong {
-  font-size: 0.88rem;
-}
-
-.offline-text span {
-  font-size: 0.75rem;
-  color: #cbd5e1;
-}
     .badge-pro {
       display: inline-flex;
       align-items: center;
@@ -370,29 +360,31 @@
       height: 100%;
       object-fit: cover;
     }
-/* Badge doré pour le compte boosté */
-.badge-boost {
-  position: absolute;
-  top: 36px;
-  left: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 19px;
-  height: 19px;
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  border-radius: 50%;
-  color: #ffffff;
-  z-index: 6;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
 
-.badge-boost svg {
-  width: 13px;
-  height: 13px;
-  stroke: #ffffff;
-  stroke-width: 3;
-}
+    /* Badge doré pour le compte boosté */
+    .badge-boost {
+      position: absolute;
+      top: 36px;
+      left: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-radius: 50%;
+      color: #ffffff;
+      z-index: 6;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .badge-boost svg {
+      width: 13px;
+      height: 13px;
+      stroke: #ffffff;
+      stroke-width: 3;
+    }
+
     .country-flag-badge {
       width: 28px;
       height: 28px;
@@ -570,10 +562,10 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(4, 8, 20, 0.75);
+      background: rgba(4, 8, 20, 0.55);
       backdrop-filter: blur(8px);
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
       z-index: 2000;
       opacity: 0;
@@ -705,26 +697,6 @@
       margin-top: 2px;
     }
 
-    .ad-payment-badge {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.75rem;
-      color: #4ade80;
-      background: rgba(34, 197, 94, 0.1);
-      padding: 8px 12px;
-      border-radius: 10px;
-      margin-bottom: 20px;
-      font-weight: 600;
-      border: 1px solid rgba(34, 197, 94, 0.2);
-    }
-
-    .ad-payment-badge svg {
-      width: 14px;
-      height: 14px;
-      stroke: #4ade80;
-    }
-
     .ad-actions {
       display: flex;
       gap: 10px;
@@ -796,36 +768,38 @@
       stroke: #ffffff;
     }
     .sold-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(15, 23, 42, 0.45); z-index: 7; pointer-events: none; }
-.sold-overlay svg { width: 104px; height: 34px; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)); }
-.product-card.is-sold .image-container img { filter: grayscale(0.7); }
-/* Toast de connexion (5 secondes) */
-.reseau-toast {
-  position: fixed;
-  left: 50%;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  transform: translate(-50%, 160%);
-  max-width: min(92vw, 420px);
-  background: rgba(15, 23, 42, 0.96);
-  color: #ffffff;
-  padding: 12px 16px;
-  border-radius: 14px;
-  border-left: 4px solid #0284c7;
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-align: center;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
-  z-index: 3000;
-  opacity: 0;
-  pointer-events: none;
-  transition: transform 0.35s ease, opacity 0.35s ease;
-}
-.reseau-toast.show { transform: translate(-50%, 0); opacity: 1; }
-.reseau-toast.warn { border-left-color: #f59e0b; }
-.reseau-toast.err  { border-left-color: #ef4444; }
-.reseau-toast.ok   { border-left-color: #22c55e; }
- * {
-    -webkit-tap-highlight-color: transparent;
- }
+    .sold-overlay svg { width: 104px; height: 34px; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)); }
+    .product-card.is-sold .image-container img { filter: grayscale(0.7); }
+
+    /* Toast de connexion (5 secondes) */
+    .reseau-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 160%);
+      max-width: min(92vw, 420px);
+      background: rgba(15, 23, 42, 0.96);
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border-left: 4px solid #0284c7;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+      z-index: 3000;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+    .reseau-toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .reseau-toast.warn { border-left-color: #f59e0b; }
+    .reseau-toast.err  { border-left-color: #ef4444; }
+    .reseau-toast.ok   { border-left-color: #22c55e; }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
 
     /* ---- Pubs sponsorisées dans le fil ---- */
     .pub-card { grid-column: 1 / -1; border-radius: 18px; overflow: hidden; background: var(--search-bg); box-shadow: var(--shadow); cursor: pointer; }
@@ -843,133 +817,215 @@
     .pub-txt span { display: block; font-size: .8rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pub-cta { background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff; font-weight: 800; font-size: .78rem; padding: 9px 14px; border-radius: 12px; white-space: nowrap; }
 
-/* ---- Fluidité du défilement ---- */
-*, *::before, *::after {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-.ad-toast-overlay {
-  visibility: hidden;
-  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.4s;
-}
-.ad-toast-overlay.show {
-  visibility: visible;
-  transition-delay: 0s;
-}
-.ad-icon-container { animation: none; }
-.ad-toast-overlay.show .ad-icon-container { animation: pulse-gold 2s infinite; }
+    /* ---- Fluidité du défilement ---- */
+    *, *::before, *::after {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .ad-toast-overlay {
+      visibility: hidden;
+      transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.4s;
+    }
+    .ad-toast-overlay.show {
+      visibility: visible;
+      transition-delay: 0s;
+    }
+    .ad-icon-container { animation: none; }
+    .ad-toast-overlay.show .ad-icon-container { animation: pulse-gold 2s infinite; }
 
-.product-card { transition: none; }
-.product-card:hover { transform: none; }
-@media (hover: hover) {
-  .product-card:hover { transform: translateY(-2px); }
-}
+    .product-card { transition: none; }
+    .product-card:hover { transform: none; }
+    @media (hover: hover) {
+      .product-card:hover { transform: translateY(-2px); }
+    }
 
-.product-card {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 280px;
-}
-/* sinon la lueur dorée/bleue des cartes boostées est coupée */
-.product-card.card-boosted-account,
-.product-card.card-boosted-item {
-  content-visibility: visible;
-}
+    .product-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 280px;
+    }
+    /* sinon la lueur dorée/bleue des cartes boostées est coupée */
+    .product-card.card-boosted-account,
+    .product-card.card-boosted-item {
+      content-visibility: visible;
+    }
 
-/* Cartes spéciales */
-.special-card {
-  border-radius: 16px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: 230px;
-  padding: 14px;
-  color: #fff;
-  text-decoration: none;
-}
-.special-titre { font-size: 1.05rem; font-weight: 800; line-height: 1.25; }
+    /* Cartes spéciales */
+    .special-card {
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: 230px;
+      padding: 14px;
+      color: #fff;
+      text-decoration: none;
+    }
+    .special-titre { font-size: 1.05rem; font-weight: 800; line-height: 1.25; }
 
-/* Carte "Poster un produit" : mets ta photo légère dans poster-produit.jpg */
-.poster-card {
-  background:
-    linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,.75)),
-    url("poster-produit.jpg") center / cover no-repeat,
-    #0284c7;
-}
-.poster-card p { font-size: .78rem; opacity: .9; margin: 4px 0 10px; }
-.poster-btn {
-  background: #fff; color: #0284c7; font-weight: 800;
-  font-size: .82rem; padding: 9px 12px; border-radius: 12px; text-align: center;
-}
+    /* Carte "Poster un produit" : mets ta photo légère dans poster-produit.jpg */
+    .poster-card {
+      background:
+        linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,.75)),
+        url("poster-produit.jpg") center / cover no-repeat,
+        #0284c7;
+    }
+    .poster-card p { font-size: .78rem; opacity: .9; margin: 4px 0 10px; }
+    .poster-btn {
+      background: #fff; color: #0284c7; font-weight: 800;
+      font-size: .82rem; padding: 9px 12px; border-radius: 12px; text-align: center;
+    }
 
-/* Carte "3 vendeurs" */
-.vendeurs-card {
-  background: linear-gradient(160deg, #0f172a, #1e3a5f);
-  justify-content: flex-start;
-  gap: 8px;
-}
-.vendeurs-card .special-titre { font-size: .95rem; margin-bottom: 4px; }
-.vendeur-ligne {
-  display: flex; align-items: center; gap: 8px;
-  background: rgba(255,255,255,.1);
-  border-radius: 12px; padding: 8px;
-  color: #fff; text-decoration: none;
-}
-.vendeur-initiale {
-  width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%;
-  background: #0284c7; display: grid; place-items: center;
-  font-weight: 800; font-size: .85rem;
-}
-.vendeur-infos { min-width: 0; display: flex; flex-direction: column; }
-.vendeur-infos strong, .vendeur-infos small {
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.vendeur-infos strong { font-size: .82rem; }
-.vendeur-infos small { font-size: .7rem; opacity: .75; }
-.search-bar button {
-  border: none; background: none; padding: 0;
-  display: flex; align-items: center; cursor: pointer;
-}
+    /* Carte "3 vendeurs" */
+    .vendeurs-card {
+      background: linear-gradient(160deg, #0f172a, #1e3a5f);
+      justify-content: flex-start;
+      gap: 8px;
+    }
+    .vendeurs-card .special-titre { font-size: .95rem; margin-bottom: 4px; }
+    .vendeur-ligne {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,.1);
+      border-radius: 12px; padding: 8px;
+      color: #fff; text-decoration: none;
+    }
+    .vendeur-initiale {
+      width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%;
+      background: #0284c7; display: grid; place-items: center;
+      font-weight: 800; font-size: .85rem;
+    }
+    .vendeur-infos { min-width: 0; display: flex; flex-direction: column; }
+    .vendeur-infos strong, .vendeur-infos small {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .vendeur-infos strong { font-size: .82rem; }
+    .vendeur-infos small { font-size: .7rem; opacity: .75; }
+    .search-bar button {
+      border: none; background: none; padding: 0;
+      display: flex; align-items: center; cursor: pointer;
+    }
+
+    /* Masquer la barre de défilement (on peut toujours défiler) */
+    html, body { scrollbar-width: none; }
+    ::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+    /* ===== Fiche Premium : monte du bas, fond flouté ===== */
+    .ad-toast-overlay { align-items: flex-end; background: rgba(4, 8, 20, 0.55); }
+    .ad-toast-overlay { backdrop-filter: blur(10px) !important; -webkit-backdrop-filter: blur(10px) !important; }
+    .ad-toast-card {
+      width: 100%; max-width: 480px; max-height: 88vh; max-height: 88dvh; overflow-y: auto;
+      border-radius: 30px 30px 0 0; border: none; border-top: 1.5px solid rgba(250, 204, 21, 0.55);
+      padding: 10px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+      background: radial-gradient(120% 55% at 50% 0%, rgba(234, 179, 8, 0.22), transparent 70%), #0a1022;
+      box-shadow: 0 -18px 60px rgba(0, 0, 0, 0.55);
+      transform: translateY(100%); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ad-toast-overlay.show .ad-toast-card { transform: translateY(0); }
+    .ad-poignee { width: 42px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.22); margin: 0 auto 14px; }
+    .ad-close-btn { top: 14px; right: 14px; }
+    .ad-header-flex { padding-right: 34px; margin-bottom: 14px; }
+    .ad-title { font-size: 1.3rem; }
+    .ad-sous { font-size: .84rem; color: #cbd5e1; margin-top: 4px; line-height: 1.4; }
+    .ad-apercu { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; margin-bottom: 14px;
+      background: rgba(255,255,255,.05); border: 1px solid rgba(250,204,21,.35); }
+    .ad-vignette { width: 58px; height: 58px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center; font-size: 1.7rem;
+      background: linear-gradient(135deg, #334155, #1e293b); box-shadow: 0 4px 14px rgba(234,179,8,.4); }
+    .ad-apercu-txt { flex: 1; min-width: 0; font-size: .8rem; color: #94a3b8; }
+    .ad-apercu-txt strong { display: block; color: #fff; font-size: .9rem; margin-bottom: 3px; }
+    .ad-pro { background: #fef08a; color: #854d0e; font-weight: 800; font-size: .72rem; padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
+    .ad-offre { display: block; width: 100%; text-align: left; position: relative; cursor: pointer; color: #fff;
+      border-radius: 18px; padding: 14px; margin-bottom: 10px; border: 1.5px solid #eab308;
+      background: linear-gradient(135deg, rgba(234,179,8,.18), rgba(234,179,8,.04)); }
+    .ad-ruban { position: absolute; top: -9px; right: 14px; background: #eab308; color: #070a16; font-size: .62rem; font-weight: 900; padding: 3px 9px; border-radius: 8px; text-transform: uppercase; }
+    .ad-prix { display: flex; align-items: baseline; gap: 6px; }
+    .ad-prix b { font-size: 1.9rem; color: #facc15; }
+    .ad-prix span { font-size: .85rem; color: #cbd5e1; }
+    .ad-features-list { background: none; border: none; padding: 0; margin: 8px 0 0; gap: 7px; }
+    .ad-btn-primary { display: block; width: 100%; padding: 15px; font-size: 1rem; border-radius: 16px; flex: none; }
+    .ad-petit { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 11px 14px;
+      border-radius: 14px; cursor: pointer; color: #cbd5e1; font-size: .83rem; text-align: left;
+      background: rgba(56,189,248,.08); border: 1px solid rgba(56,189,248,.3); }
+    .ad-petit b { color: #38bdf8; white-space: nowrap; }
+    .ad-note { text-align: center; font-size: .72rem; color: #94a3b8; margin-top: 10px; line-height: 1.5; }
+    .ad-btn-secondary { display: block; margin: 4px auto 0; border: none; padding: 8px 16px; font-size: .85rem; }
+    @media (min-width: 1000px) { .ad-toast-card { border-radius: 30px 30px 0 0; } }
+
+    /* ===== Notifications de connexion : simple, en haut ===== */
+    body .reseau-toast {
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      bottom: auto !important;
+      width: max-content;
+      max-width: calc(100% - 32px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 12px;
+      background: #111827;
+      color: #fff;
+      font-size: .84rem;
+      font-weight: 500;
+      line-height: 1.35;
+      text-align: left;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .18);
+      transform: translate(-50%, -12px);
+      visibility: hidden;
+      transition: transform .25s ease, opacity .25s ease, visibility .25s;
+    }
+    body .reseau-toast.show { transform: translate(-50%, 0); visibility: visible; }
+    .reseau-toast::before {
+      content: "";
+      flex-shrink: 0;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+    }
+    .reseau-toast.ok::before   { background: #22c55e; }
+    .reseau-toast.warn::before { background: #f59e0b; }
+    .reseau-toast.err::before  { background: #ef4444; }
+    html[data-theme="dark"] body .reseau-toast { background: #f8fafc; color: #0f172a; }
   </style>
-    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
-<link rel="icon" type="image/x-icon" href="favicon.ico">
-<link rel="manifest" href="site.webmanifest">
-    <!-- Activation du mode plein écran sur Safari iOS -->
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Vea Market">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="manifest" href="site.webmanifest">
+  <!-- Activation du mode plein écran sur Safari iOS -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Vea Market">
 
-<!-- Icône pour l'écran d'accueil iOS -->
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- Icône pour l'écran d'accueil iOS -->
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
-<!-- Fichier manifest -->
-<link rel="manifest" href="manifest.json">
+  <!-- Fichier manifest -->
+  <link rel="manifest" href="manifest.json">
 
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>
-  // Son de notification personnalisé
-  const customNotificationSound = new Audio("notif.mp3");
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    // Son de notification personnalisé
+    const customNotificationSound = new Audio("notif.mp3");
 
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({
-      appId: "31639645-a285-43ec-9366-175f51dff21c",
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "31639645-a285-43ec-9366-175f51dff21c",
+      });
+
+      // Joue le son lorsqu'une notification arrive en premier plan (Foreground)
+      OneSignal.Notifications.addEventListener("foregroundWillDisplay", () => {
+        customNotificationSound.play().catch(err => console.log("Audio bloqué :", err));
+      });
+
+      // Optionnel : Joue le son lors du clic
+      OneSignal.Notifications.addEventListener("click", () => {
+        customNotificationSound.play().catch(err => console.log("Audio clic bloqué :", err));
+      });
     });
-
-    // Joue le son lorsqu'une notification arrive en premier plan (Foreground)
-    OneSignal.Notifications.addEventListener("foregroundWillDisplay", () => {
-      customNotificationSound.play().catch(err => console.log("Audio bloqué :", err));
-    });
-
-    // Optionnel : Joue le son lors du clic
-    OneSignal.Notifications.addEventListener("click", () => {
-      customNotificationSound.play().catch(err => console.log("Audio clic bloqué :", err));
-    });
-  });
-</script>
-
+  </script>
 </head>
 <body>
 
@@ -1022,47 +1078,44 @@
   <main class="grid-container" id="productsGrid"></main>
   <div class="reseau-toast" id="reseauToast" role="status" aria-live="polite"></div>
 
-  <div class="ad-toast-overlay" id="adToastOverlay">
-    <div class="ad-toast-card">
+  <div class="ad-toast-overlay" id="adToastOverlay" onclick="if (event.target === this) closeAdToast()">
+    <div class="ad-toast-card" role="dialog" aria-modal="true" aria-label="Offre Premium">
+      <div class="ad-poignee"></div>
       <button class="ad-close-btn" onclick="closeAdToast()" aria-label="Fermer">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
 
       <div class="ad-header-flex">
         <div class="ad-icon-container">
-          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-          </svg>
+          <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
         </div>
         <div>
-          <div class="ad-title">Accédez au Mode <span>Premium</span></div>
-          <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">Boostez vos performances de vente</div>
+          <div class="ad-title">Faites voir vos articles <span>en premier</span></div>
+          <div class="ad-sous">Les acheteurs parcourent le fil d'accueil : remontez-y.</div>
         </div>
       </div>
 
-      <div class="ad-features-list">
-        <div class="ad-feature-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          <div><strong>5 $ pour 30 jours :</strong> tous vos articles remontés dans le fil d'accueil et un badge « Pro » doré. Sans renouvellement automatique.</div>
-        </div>
-        <div class="ad-feature-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          <div><strong>1.5 $ pour 7 jours :</strong> pour booster un article en particulier.</div>
+      <div class="ad-apercu">
+        <div class="ad-vignette">🛍️</div>
+        <div class="ad-apercu-txt"><strong>Votre article</strong>Remonté dans le fil, avec le badge doré</div>
+        <span class="ad-pro">★ Pro</span>
+      </div>
+
+      <div class="ad-offre">
+        <span class="ad-ruban">Toute la boutique</span>
+        <span class="ad-prix"><b>5 $</b><span>pour 30 jours, soit environ 0,17 $ par jour</span></span>
+        <div class="ad-features-list">
+          <span class="ad-feature-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Tous vos articles remontés dans le fil d'accueil</span></span>
+          <span class="ad-feature-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Badge « Pro » doré sur vos articles</span></span>
+          <span class="ad-feature-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Sans renouvellement automatique</span></span>
         </div>
       </div>
 
-      <div class="ad-payment-badge">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-        Paiement via Airtel Money, Afri Money, Orange Money ou M-Pesa.
-      </div>
+      <button class="ad-btn-primary" onclick="window.location.href='premium.html'">Passer au Premium · 5 $</button>
+      <button class="ad-petit" onclick="window.location.href='premium.html'"><span>Un seul article à vendre ? Boostez-le pendant 7 jours</span><b>1.50 $</b></button>
 
-      <div class="ad-actions">
-        <button class="ad-btn-primary" onclick="window.location.href='premium.html'">Passer au Premium</button>
-        <button class="ad-btn-secondary" onclick="closeAdToast()">Plus tard</button>
-      </div>
+      <div class="ad-note">🔒 Airtel Money, Afri Money, Orange Money ou M-Pesa. Des frais d'opérateur peuvent s'ajouter.</div>
+      <button class="ad-btn-secondary" onclick="closeAdToast()">Plus tard</button>
     </div>
   </div>
 
@@ -1072,6 +1125,89 @@
       <line x1="5" y1="12" x2="19" y2="12"></line>
     </svg>
   </a>
+
+<script>
+// ===== Traduction anglaise de l'accueil (suit app_lang) =====
+(function () {
+  const MOTS = {
+    "Rechercher": "Search", "Recherche...": "Search...", "Effacer": "Clear", "Actualiser la localisation et les produits": "Refresh location and products",
+    "Paramètres": "Settings", "Profil": "Profile", "Produit": "Product", "Tout": "All", "Produits": "Products", "Boutiques": "Shops",
+    "Adresses": "Locations", "Nouveautés": "New", "Fermer": "Close", "Ajouter un produit": "Add a product",
+    "Offre Premium": "Premium offer", "Faites voir vos articles": "Get your items seen", "en premier": "first",
+    "Les acheteurs parcourent le fil d'accueil : remontez-y.": "Buyers browse the home feed: move up in it.",
+    "Votre article": "Your item", "Remonté dans le fil, avec le badge doré": "Moved up in the feed, with the gold badge",
+    "Toute la boutique": "Your whole shop", "pour 30 jours, soit environ 0,17 $ par jour": "for 30 days, about $0.17 a day", "5 $": "$5", "1.50 $": "$1.50",
+    "Tous vos articles remontés dans le fil d'accueil": "All your items moved up in the home feed",
+    "Badge « Pro » doré sur vos articles": "Gold “Pro” badge on your items", "Sans renouvellement automatique": "No automatic renewal",
+    "Passer au Premium · 5 $": "Go Premium · $5", "Un seul article à vendre ? Boostez-le pendant 7 jours": "Just one item to sell? Boost it for 7 days",
+    "🔒 Airtel Money, Afri Money, Orange Money ou M-Pesa. Des frais d'opérateur peuvent s'ajouter.": "🔒 Airtel Money, Afri Money, Orange Money or M-Pesa. Operator fees may apply.",
+    "Plus tard": "Later", "Sponsorisé": "Sponsored", "Voir": "View", "Voir plus": "See more", "Écrire sur WhatsApp": "Message on WhatsApp", "Appeler": "Call",
+    "Voir le site / la page": "View the website / page", "Poster un nouveau produit": "Post a new product", "Vendez plus vite, c'est gratuit.": "Sell faster, it's free.",
+    "Publier": "Post", "Boutiques pour vous": "Shops for you", "Boutique": "Shop", "Vendu": "Sold", "VENDU": "SOLD",
+    "Certifié Premium Pro": "Certified Premium Pro", "Compte Boosté": "Boosted account", "Article Boosté": "Boosted item",
+    "Chargement...": "Loading...", "Aucun article trouvé": "No products found",
+    "Pas de connexion. Les articles s'afficheront dès le retour du réseau.": "No connection. Items will appear as soon as you're back online.",
+    "Activez les notifications dans les réglages du téléphone pour les recevoir.": "Turn on notifications in your phone settings to receive them.",
+    "Connexion rétablie ✓": "Back online ✓",
+    "Connexion lente : les derniers articles enregistrés restent affichés.": "Slow connection: the last saved items are still shown.",
+    "Pas de connexion : vous voyez les derniers articles enregistrés.": "No connection: you're seeing the last saved items.",
+    "Bienvenue sur Vea Market ! 👤": "Welcome to Vea Market! 👤",
+    "Ravi de vous revoir ! Découvrez les derniers articles disponibles dans votre région.": "Good to see you again! Discover the latest items available in your area.",
+    "Habits": "Clothes", "Meubles": "Furniture", "Appareils Electroniques": "Electronics", "Appareils Électroniques": "Electronics",
+    "Perruques": "Wigs", "Chaussures": "Shoes", "Cosmétiques": "Cosmetics"
+  };
+  const estEn = () => localStorage.getItem("app_lang") === "en";
+  const norme = (s) => String(s).replace(/\s+/g, " ").trim();
+  window.tr = function (texte) {
+    if (!estEn() || !texte) return texte;
+    const t = norme(texte);
+    if (Object.hasOwn(MOTS, t)) return MOTS[t];
+    const m = t.match(/^Favori non enregistré : (.*)$/);
+    return m ? "Favorite not saved: " + m[1] : texte;
+  };
+
+  // Ce que les vendeurs ont écrit eux-mêmes n'est jamais traduit
+  const EXCLUS = "script, style, .shop-badge, .pub-txt, .vendeur-infos, .vendeur-initiale, #cityName";
+  const ATTRS = ["placeholder", "aria-label", "title", "alt"];
+  function texteNoeud(n) {
+    const brut = n.nodeValue, t = norme(brut);
+    if (!t || !n.parentElement || n.parentElement.closest(EXCLUS)) return;
+    const r = window.tr(t);
+    if (r !== t) n.nodeValue = brut.match(/^\s*/)[0] + r + brut.match(/\s*$/)[0];
+  }
+  function attributs(el) {
+    ATTRS.forEach((a) => {
+      const v = el.getAttribute(a);
+      if (!v) return;
+      const r = window.tr(v);
+      if (r !== v) el.setAttribute(a, r);
+    });
+  }
+  // On ne traite que ce qui vient d'être ajouté, pour garder le défilement fluide
+  function traiter(racine) {
+    if (racine.nodeType === 3) return texteNoeud(racine);
+    if (racine.nodeType !== 1) return;
+    attributs(racine);
+    racine.querySelectorAll("[placeholder], [aria-label], [title], [alt]").forEach(attributs);
+    const it = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = it.nextNode())) texteNoeud(n);
+  }
+  let actif = false;
+  window.appliquerLangue = function () {
+    if (!estEn()) return;
+    document.documentElement.lang = "en";
+    document.title = "Home - Items";
+    traiter(document.body);
+    if (actif) return;
+    actif = true;
+    new MutationObserver((liste) => liste.forEach((m) => m.addedNodes.forEach(traiter)))
+      .observe(document.body, { childList: true, subtree: true });
+  };
+  window.appliquerLangue();
+  addEventListener("storage", (e) => { if (e.key === "app_lang") location.reload(); });
+})();
+</script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -1143,10 +1279,10 @@
     const storedLang = localStorage.getItem("app_lang") || "fr";
     let currentI18n = i18n[storedLang] || i18n.fr;
     let searchDebounceTimeout = null;
+
     // ==========================================
     // 🧠 MÉMOIRE DU FEED VEA
     // ==========================================
-
     let feedSeenProducts = {};
 
     const RECENTLY_SEEN_TIME = 24 * 60 * 60 * 1000;
@@ -1155,192 +1291,168 @@
     let feedSeenSaveTimeout = null;
     let userCollectionName = "acheteurs";
 
-async function envoyerPushCustom({ idDestinataire, titre, message, lienUrl, soundFile }) {
-  try {
-    const jeton = await auth.currentUser.getIdToken();
-    const response = await fetch("https://vea-push-worker.vea-payment.workers.dev", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + jeton
-      },
-      body: JSON.stringify({ idDestinataire, titre, message, lienUrl, soundFile })
-    });
-    const texte = await response.text();
-    console.log("worker HTTP " + response.status + " " + texte.slice(0, 250));
-    return response.ok;
-  } catch (err) {
-    console.error("WORKER", err);
-    return false;
-  }
-}
+    async function envoyerPushCustom({ idDestinataire, titre, message, lienUrl, soundFile }) {
+      try {
+        const jeton = await auth.currentUser.getIdToken();
+        const response = await fetch("https://vea-push-worker.vea-payment.workers.dev", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + jeton
+          },
+          body: JSON.stringify({ idDestinataire, titre, message, lienUrl, soundFile })
+        });
+        const texte = await response.text();
+        console.log("worker HTTP " + response.status + " " + texte.slice(0, 250));
+        return response.ok;
+      } catch (err) {
+        console.error("WORKER", err);
+        return false;
+      }
+    }
 
-async function compterPub(pubId, champ) {          // champ : "vues" ou "clics"
-  if (!currentUser) return;
-  const col = champ === "vues" ? "vuesPar" : "clicsPar";
-  try {
-    const batch = writeBatch(db);
-    batch.set(doc(db, "pubs", pubId, col, currentUser.uid), { createdAt: serverTimestamp() });
-    batch.update(doc(db, "pubs", pubId), { [champ]: increment(1) });
-    await batch.commit();
-  } catch (_) {}
-}
+    async function compterPub(pubId, champ) {          // champ : "vues" ou "clics"
+      if (!currentUser) return;
+      const col = champ === "vues" ? "vuesPar" : "clicsPar";
+      try {
+        const batch = writeBatch(db);
+        batch.set(doc(db, "pubs", pubId, col, currentUser.uid), { createdAt: serverTimestamp() });
+        batch.update(doc(db, "pubs", pubId), { [champ]: increment(1) });
+        await batch.commit();
+      } catch (_) {}
+    }
 
-// Notification de bienvenue : une seule fois par jour et par utilisateur
-let bienvenueEnCours = false;
+    // Notification de bienvenue : une seule fois par jour et par utilisateur
+    let bienvenueEnCours = false;
 
-function envoyerBienvenueDuJour(user) {
-  if (bienvenueEnCours) return;
+    function envoyerBienvenueDuJour(user) {
+      if (bienvenueEnCours) return;
 
-  const cle = "welcome_push_day_" + user.uid;
-  const aujourdhui = new Date().toLocaleDateString("sv-SE");   // ex : 2026-10-25
-  if (localStorage.getItem(cle) === aujourdhui) return;        // déjà envoyée aujourd'hui
+      const cle = "welcome_push_day_" + user.uid;
+      const aujourdhui = new Date().toLocaleDateString("sv-SE");
+      if (localStorage.getItem(cle) === aujourdhui) return;
 
-  bienvenueEnCours = true;
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  window.OneSignalDeferred.push(async function (OneSignal) {
-    try {
-      await OneSignal.login(user.uid);
+      bienvenueEnCours = true;
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function (OneSignal) {
+        try {
+          await OneSignal.login(user.uid);
 
-      // Pas abonné aux notifications : on n'envoie rien et on réessaiera à la prochaine visite
-      if (!(await OneSignal.User.PushSubscription.optedIn)) return;
+          // Pas abonné aux notifications : on n'envoie rien et on réessaiera à la prochaine visite
+          if (!(await OneSignal.User.PushSubscription.optedIn)) return;
 
-      await new Promise((r) => setTimeout(r, 1500));           // laisse OneSignal lier l'identifiant
+          await new Promise((r) => setTimeout(r, 1500));
 
-      const ok = await envoyerPushCustom({
-        idDestinataire: user.uid,
-        titre: "Bienvenue sur Vea Market ! 👤",
-        message: "Ravi de vous revoir ! Découvrez les derniers articles disponibles dans votre région.",
-        lienUrl: "https://vea-market.duckdns.org/acceuil.html",
-        soundFile: "notif.mp3"
+          const ok = await envoyerPushCustom({
+            idDestinataire: user.uid,
+            titre: window.tr("Bienvenue sur Vea Market ! 👤"),
+            message: window.tr("Ravi de vous revoir ! Découvrez les derniers articles disponibles dans votre région."),
+            lienUrl: "https://vea-market.duckdns.org/acceuil.html",
+            soundFile: "notif.mp3"
+          });
+
+          if (ok) localStorage.setItem(cle, aujourdhui);
+        } catch (e) {
+          console.error("Erreur notification de bienvenue :", e);
+        } finally {
+          bienvenueEnCours = false;
+        }
+      });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "verification.html";
+        return;
+      }
+      currentUser = user;
+      envoyerBienvenueDuJour(user);
+
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function (OneSignal) {
+        try {
+          await OneSignal.login(user.uid);
+          OneSignal.User.setLanguage(localStorage.getItem("app_lang") || "fr");
+          await OneSignal.Slidedown.promptPush();
+        }
+        catch (error) { console.error("❌ Erreur OneSignal :", error); }
       });
 
-      if (ok) localStorage.setItem(cle, aujourdhui);           // marqué seulement si l'envoi a réussi
-    } catch (e) {
-      console.error("Erreur notification de bienvenue :", e);
-    } finally {
-      bienvenueEnCours = false;
+      const profil = chargerProfil(user);
+      await Promise.race([profil, new Promise((r) => setTimeout(r, 2500))]);
+      document.getElementById("searchInput").placeholder = currentI18n.search;
+      loadProducts(userPreferencesCache);
+      chargerPubs();
+    });
+
+    const MAX_VUS = 500;
+    function purgerVus() {
+      const limite = Date.now() - LONG_AGO_TIME;
+      for (const id in feedSeenProducts) if (feedSeenProducts[id] < limite) delete feedSeenProducts[id];
+      const ids = Object.keys(feedSeenProducts);
+      if (ids.length > MAX_VUS) {
+        ids.sort((a, b) => feedSeenProducts[a] - feedSeenProducts[b])
+           .slice(0, ids.length - MAX_VUS)
+           .forEach((id) => delete feedSeenProducts[id]);
+      }
     }
-  });
-}
 
+    function scheduleFeedSeenSave() {
+      purgerVus();
+      clearTimeout(feedSeenSaveTimeout);
 
-onAuthStateChanged(auth, async (user) => {
-  if (!user) {
-    window.location.href = "verification.html";
-    return;
-  }
-  currentUser = user;
-  envoyerBienvenueDuJour(user);
-
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  window.OneSignalDeferred.push(async function (OneSignal) {
-    try {
-      await OneSignal.login(user.uid);
-      OneSignal.User.setLanguage(localStorage.getItem("app_lang") || "fr");
-      await OneSignal.Slidedown.promptPush();   // propose d'activer les notifications
-    }
-    catch (error) { console.error("❌ Erreur OneSignal :", error); }
-  });
-
-    // Le profil se charge en parallèle. Les articles n'attendent plus que 2,5 s au maximum
-  // (le profil enregistré sur l'appareil sert à personnaliser en attendant).
-  const profil = chargerProfil(user);
-  await Promise.race([profil, new Promise((r) => setTimeout(r, 2500))]);
-  document.getElementById("searchInput").placeholder = currentI18n.search;
-  loadProducts(userPreferencesCache);
-  chargerPubs();
-});
-
-
-const MAX_VUS = 500;
-function purgerVus() {
-  const limite = Date.now() - LONG_AGO_TIME;
-  for (const id in feedSeenProducts) if (feedSeenProducts[id] < limite) delete feedSeenProducts[id];
-  const ids = Object.keys(feedSeenProducts);
-  if (ids.length > MAX_VUS) {
-    ids.sort((a, b) => feedSeenProducts[a] - feedSeenProducts[b])
-       .slice(0, ids.length - MAX_VUS)
-       .forEach((id) => delete feedSeenProducts[id]);
-  }
-}
-function scheduleFeedSeenSave() {
-    purgerVus();
-    clearTimeout(feedSeenSaveTimeout);
-
-    feedSeenSaveTimeout = setTimeout(async () => {
-
+      feedSeenSaveTimeout = setTimeout(async () => {
         if (!currentUser) return;
 
         try {
-
-            await updateDoc(
-                doc(db, userCollectionName, currentUser.uid),
-                {
-                    feedSeenProducts
-                }
-            );
-
-            console.log("🧠 Historique du feed sauvegardé");
-
+          await updateDoc(
+            doc(db, userCollectionName, currentUser.uid),
+            {
+              feedSeenProducts
+            }
+          );
+          console.log("🧠 Historique du feed sauvegardé");
         } catch (error) {
-
-            console.error(
-                "Erreur sauvegarde historique feed :",
-                error
-            );
+          console.error("Erreur sauvegarde historique feed :", error);
         }
-
-    }, 3000);
-}
-
-// ==========================================
-// 🧠 SCORE INTELLIGENT DU FEED VEA
-// ==========================================
-
-function calculateFeedScore(product) {
-
-    let score = 0;
-
-    const pType = String(product.type || "").toLowerCase().trim();
-    const pName = String(product.nom || "").toLowerCase().trim();
-
-    const pCity = String(product.city || "").toLowerCase().trim();
-    const pProvince = String(product.province || "").toLowerCase().trim();
-    const pCountry = String(product.country || "").toLowerCase().trim();
-
-    const city = String(userCity || "").toLowerCase().trim();
-    const province = String(userProvince || "").toLowerCase().trim();
-    const country = String(userCountry || "").toLowerCase().trim();
+      }, 3000);
+    }
 
     // ==========================================
-    // 🚀 BOOST COMPTE +1000
+    // 🧠 SCORE INTELLIGENT DU FEED VEA
     // ==========================================
+    function calculateFeedScore(product) {
+      let score = 0;
 
-        // Le boost compte à fond tant que l'article n'a pas été vu récemment.
-    // Après l'avoir vu, il ne garde que 20 % de son bonus et laisse la place aux autres.
-    const vuAvant = feedSeenProducts[product.id];
-    const dejaVuRecemment = !!vuAvant && (Date.now() - vuAvant) < RECENTLY_SEEN_TIME;
-    const facteurBoost = dejaVuRecemment ? 0.2 : 1;
-    const boostAutorise = product.isBoostedActive === true;   // même pays, ou 1 % de chance
-    if (product.isAccountBoosted && boostAutorise) score += 1000 * facteurBoost;
+      const pType = String(product.type || "").toLowerCase().trim();
+      const pName = String(product.nom || "").toLowerCase().trim();
 
-    // ==========================================
-    // 🚀 BOOST ARTICLE +700
-    // ==========================================
-    if (product.isItemBoosted && boostAutorise) score += 700 * facteurBoost;
+      const pCity = String(product.city || "").toLowerCase().trim();
+      const pProvince = String(product.province || "").toLowerCase().trim();
+      const pCountry = String(product.country || "").toLowerCase().trim();
 
-    // ==========================================
-    // ❤️ PRÉFÉRENCE +100
-    // ==========================================
+      const city = String(userCity || "").toLowerCase().trim();
+      const province = String(userProvince || "").toLowerCase().trim();
+      const country = String(userCountry || "").toLowerCase().trim();
 
-    let preferenceMatch = false;
+      // ==========================================
+      // 🚀 BOOSTS (compte +1000, article +700)
+      // ==========================================
+      const vuAvant = feedSeenProducts[product.id];
+      const dejaVuRecemment = !!vuAvant && (Date.now() - vuAvant) < RECENTLY_SEEN_TIME;
+      const facteurBoost = dejaVuRecemment ? 0.2 : 1;
+      const boostAutorise = product.isBoostedActive === true;
 
-    userPreferencesCache.forEach(pref => {
+      if (product.isAccountBoosted && boostAutorise) score += 1000 * facteurBoost;
+      if (product.isItemBoosted && boostAutorise) score += 700 * facteurBoost;
 
-        const preference =
-            String(pref).toLowerCase().trim();
+      // ==========================================
+      // ❤️ PRÉFÉRENCE +100
+      // ==========================================
+      let preferenceMatch = false;
 
+      userPreferencesCache.forEach(pref => {
+        const preference = String(pref).toLowerCase().trim();
         if (!preference) return;
 
         if (
@@ -1348,150 +1460,91 @@ function calculateFeedScore(product) {
           (pType && (pType.includes(preference) || preference.includes(pType))) ||
           pName.includes(preference)
         ) { preferenceMatch = true; }
-    });
+      });
 
-    if (preferenceMatch) {
+      if (preferenceMatch) {
         score += 100;
-    }
+      }
 
-    // ==========================================
-    // 📍 VILLE +80
-    // ==========================================
-
-    if (city && pCity === city) {
+      // ==========================================
+      // 📍 VILLE +80
+      // ==========================================
+      if (city && pCity === city) {
         score += 80;
-    }
+      }
 
-    // ==========================================
-    // 🏙️ PROVINCE +50
-    // ==========================================
-
-    if (province && pProvince === province) {
+      // ==========================================
+      // 🏙️ PROVINCE +50
+      // ==========================================
+      if (province && pProvince === province) {
         score += 50;
-    }
+      }
 
-    // ==========================================
-    // 🌍 PAYS +30
-    // ==========================================
-
-    if (country && clePays(pCountry) === clePays(country)) {
+      // ==========================================
+      // 🌍 PAYS +30
+      // ==========================================
+      if (country && clePays(pCountry) === clePays(country)) {
         score += 30;
-    }
+      }
 
-    // ==========================================
-    // 🔎 HISTORIQUE DE RECHERCHE
-    // ==========================================
-
-    searchHistory.slice(-30).forEach(term => {
-
-        const searchTerm =
-            String(term).toLowerCase().trim();
-
+      // ==========================================
+      // 🔎 HISTORIQUE DE RECHERCHE
+      // ==========================================
+      searchHistory.slice(-30).forEach(term => {
+        const searchTerm = String(term).toLowerCase().trim();
         if (!searchTerm) return;
 
         if (
-            pName.includes(searchTerm) ||
-            pType.includes(searchTerm)
+          pName.includes(searchTerm) ||
+          pType.includes(searchTerm)
         ) {
-            score += 2;
+          score += 2;
         }
-    });
+      });
 
-    // ==========================================
-    // 🧠 HISTORIQUE DE VUE
-    // ==========================================
+      // ==========================================
+      // 🧠 HISTORIQUE DE VUE
+      // ==========================================
+      const seenAt = feedSeenProducts[product.id];
 
-    const seenAt = feedSeenProducts[product.id];
-
-    if (!seenAt) {
-
-        // 🆕 JAMAIS VU
+      if (!seenAt) {
         score += 300;
-
-    } else {
-
-        const timeSinceSeen =
-            Date.now() - seenAt;
-
+      } else {
+        const timeSinceSeen = Date.now() - seenAt;
         if (timeSinceSeen < RECENTLY_SEEN_TIME) {
-
-            // 👀 VU RÉCEMMENT
-            score -= 500;
-
+          score -= 500;
         } else if (timeSinceSeen < LONG_AGO_TIME) {
-
-            // 🕐 VU IL Y A LONGTEMPS
-            score -= 50;
+          score -= 50;
         }
+      }
+
+      return score;
     }
 
-    return score;
-}
+    document
+    .getElementById("refreshLocationBtn")
+    .addEventListener("click", async () => {
+      const btn = document.getElementById("refreshLocationBtn");
+      if (btn.classList.contains("refreshing")) return;
+      btn.classList.add("refreshing");
 
-document
-.getElementById("refreshLocationBtn")
-.addEventListener("click", async () => {
-
-    const btn =
-        document.getElementById(
-            "refreshLocationBtn"
-        );
-
-    if (
-        btn.classList.contains("refreshing")
-    ) {
-        return;
-    }
-
-    btn.classList.add("refreshing");
-
-    try {
-
-        // Sauvegarde immédiatement
-        // ce qui vient d'être vu
-
+      try {
         if (currentUser) {
-
-             updateDoc(
-                doc(
-                    db,
-                    userCollectionName,
-                    currentUser.uid
-                ),
-                {
-                    feedSeenProducts
-                }
-            ).catch(() => {});   // sans attendre : il se synchronisera au retour du réseau
+          updateDoc(
+            doc(db, userCollectionName, currentUser.uid),
+            { feedSeenProducts }
+          ).catch(() => {});
         }
-        // 🔥 NOUVEAU FEED
         window.scrollTo(0, 0);
-
-        await loadProducts(
-            userPreferencesCache,
-            true
-        );
-
-    } catch (error) {
-
-        console.error(
-            "Erreur actualisation :",
-            error
-        );
-
-    } finally {
-
+        await loadProducts(userPreferencesCache, true);
+      } catch (error) {
+        console.error("Erreur actualisation :", error);
+      } finally {
         setTimeout(() => {
-
-            btn.classList.remove(
-                "refreshing"
-            );
-
+          btn.classList.remove("refreshing");
         }, 700);
-    }
-});
-
-
-
+      }
+    });
 
     function checkAndShowAd(userData) {
       const lastAdShown = userData.lastAdShown ? new Date(userData.lastAdShown) : null;
@@ -1528,797 +1581,773 @@ document
         console.error("Erreur maj pub:", err);
       }
     }
+
     window.closeAdToast = function () {
       document.getElementById("adToastOverlay").classList.remove("show");
       document.body.style.overflow = "";
     };
 
-
-
-function buildPersonalizedFeed(products) {
-
-    const getDate = (p) => {
+    function buildPersonalizedFeed(products) {
+      const getDate = (p) => {
         if (!p.createdAt) return 0;
         return p.createdAt.toDate
-            ? p.createdAt.toDate().getTime()
-            : new Date(p.createdAt).getTime();
-    };
+          ? p.createdAt.toDate().getTime()
+          : new Date(p.createdAt).getTime();
+      };
 
-    const comparer = (a, b) => {
+      const comparer = (a, b) => {
         if (b.feedScore !== a.feedScore) return b.feedScore - a.feedScore;
         return getDate(b) - getDate(a);
-    };
+      };
 
-    const classes = products
+      const classes = products
         .map(product => ({
-            ...product,
-            feedScore: calculateFeedScore(product)
+          ...product,
+          feedScore: calculateFeedScore(product)
         }))
         .sort(comparer);
 
-    // Une boutique boostée ne doit pas occuper tout le haut du fil :
-    // chaque article supplémentaire de la même boutique perd 150 points
-    const parBoutique = {};
-    classes.forEach((p) => {
-      if (!p.isAccountBoosted || !p.isBoostedActive || !p.vendeurId) return;
+      // Une boutique boostée ne doit pas occuper tout le haut du fil :
+      // chaque article supplémentaire de la même boutique perd 150 points
+      const parBoutique = {};
+      classes.forEach((p) => {
+        if (!p.isAccountBoosted || !p.isBoostedActive || !p.vendeurId) return;
         const n = parBoutique[p.vendeurId] || 0;
         p.feedScore -= 150 * n;
         parBoutique[p.vendeurId] = n + 1;
-    });
-
-    return classes.sort(comparer);
-}
-
-
-function markProductAsSeen(productId) {
-  if (!productId || !currentUser) return;
-
-  feedSeenProducts[productId] = Date.now();
-
-  scheduleFeedSeenSave();
-}
-
-// ==========================================
-// ⚡ CHARGEMENT RAPIDE + FIL CONTINU
-// ==========================================
-const PREMIERE_PAGE = 40;        // affichée tout de suite
-const PAGES_SUIVANTES = 60;     // chargées ensuite, en arrière-plan
-const VENDEUR_CACHE_MS = 3 * 60 * 1000;
-const DOC_ROOT = `projects/${firebaseConfig.projectId}/databases/(default)/documents`;
-const REST_URL = `https://firestore.googleapis.com/v1/${DOC_ROOT}`;
-const CHAMPS_VENDEUR = ["shopName", "displayName", "nom", "address", "city", "ville", "province", "country", "pays", "vip", "vipUntil"];
-
-let rawProducts = [];
-let idsCharges = new Set();
-let curseurPage = null;
-let pagesTerminees = false;
-let chargementEnCours = false;
-let sessionChargement = 0;
-let aDesNouveautes = false;
-const vendeurCache = new Map();
-let vendeurCacheT = Date.now();
-
-// Cache des vendeurs (3 min) : évite de les relire à chaque visite
-try {
-  const c = JSON.parse(localStorage.getItem("vea_vendeurs_cache"));
-  if (c && Date.now() - c.t < VENDEUR_CACHE_MS) {
-    vendeurCacheT = c.t;
-    Object.entries(c.d).forEach(([k, v]) => vendeurCache.set(k, v));
-  }
-} catch (_) {}
-
-function sauverCacheVendeurs() {
-  try { localStorage.setItem("vea_vendeurs_cache", JSON.stringify({ t: vendeurCacheT, d: Object.fromEntries(vendeurCache) })); } catch (_) {}
-}
-
-function lireValeur(v) {
-  if (!v) return null;
-  if ("stringValue" in v) return v.stringValue;
-  if ("booleanValue" in v) return v.booleanValue;
-  if ("integerValue" in v) return Number(v.integerValue);
-  if ("doubleValue" in v) return v.doubleValue;
-  if ("timestampValue" in v) return v.timestampValue;
-  if ("arrayValue" in v) return (v.arrayValue.values || []).map(lireValeur);
-  if ("mapValue" in v) return lireChamps(v.mapValue.fields);
-  return null;
-}
-const lireChamps = (f = {}) => Object.fromEntries(Object.entries(f).map(([k, x]) => [k, lireValeur(x)]));
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const dateMs = (p) => !p.createdAt ? 0 : (p.createdAt.toDate ? p.createdAt.toDate().getTime() : new Date(p.createdAt).getTime());
-
-// Les vendeurs sont lus UNE fois chacun, sans leur photo (en base64 elle pèse très lourd)
-async function chargerVendeurs(ids) {
-  const manquants = ids.filter((id) => !vendeurCache.has(id));
-  if (!manquants.length || !currentUser) return;
-  try {
-    const jeton = await currentUser.getIdToken();
-    for (let i = 0; i < manquants.length; i += 50) {
-      const lot = manquants.slice(i, i + 50);
-      const documents = lot.flatMap((id) => [`${DOC_ROOT}/vendeurs/${id}`, `${DOC_ROOT}/vendeurs_clients/${id}`]);
-      const r = await fetch(`${REST_URL}:batchGet`, {
-        method: "POST",
-        headers: { "Authorization": "Bearer " + jeton, "Content-Type": "application/json" },
-        body: JSON.stringify({ documents, mask: { fieldPaths: CHAMPS_VENDEUR } })
       });
-      if (!r.ok) throw new Error("batchGet " + r.status);
-      const trouves = {};
-      (await r.json()).forEach((x) => {
-        if (!x.found) return;
-        const parts = x.found.name.split("/");
-        const id = parts.pop(), col = parts.pop();
-        if (!trouves[id] || col === "vendeurs") trouves[id] = lireChamps(x.found.fields);
-      });
-      lot.forEach((id) => vendeurCache.set(id, trouves[id] || null));
-    }
-    sauverCacheVendeurs();
-  } catch (e) { console.error("Erreur vendeurs :", e); }
-}
 
-// Articles boostés + articles des comptes Premium : toujours chargés en premier
-async function chargerPrioritaires(serveur) {
-  const lire = serveur ? getDocsFromServer : getDocs;
-  try {
-    const [boostes, vV, vC] = await Promise.all([
-      lire(query(collection(db, "produits"), where("isBoosted", "==", true), limit(100))),
-      lire(query(collection(db, "vendeurs"), where("vip", "==", true), limit(50))),
-      lire(query(collection(db, "vendeurs_clients"), where("vip", "==", true), limit(50)))
-    ]);
-    const idsPremium = [];
-    [vV, vC].forEach((s) => s.docs.forEach((d) => {
-      const { photoUrl, photo, ...data } = d.data();
-      vendeurCache.set(d.id, data);
-      idsPremium.push(d.id);
-    }));
-
-    const docs = [...boostes.docs];
-    const requetes = [];
-    for (let i = 0; i < idsPremium.length; i += 30) {
-      requetes.push(lire(query(
-        collection(db, "produits"),
-        where("vendeurId", "in", idsPremium.slice(i, i + 30)),
-        limit(60)
-      )));
-    }
-    (await Promise.all(requetes)).forEach((s) => docs.push(...s.docs));
-    return docs;
-  } catch (e) { console.error("Erreur prioritaires :", e); return []; }
-}
-
-async function chargerPage(taille, serveur, session) {
-  const contraintes = [orderBy("createdAt", "desc")];
-  if (curseurPage) contraintes.push(startAfter(curseurPage));
-  const q = query(collection(db, "produits"), ...contraintes, limit(taille));
-  const snap = serveur ? await getDocsFromServer(q) : await getDocs(q);
-  if (session !== sessionChargement) return [];   // un nouveau chargement a démarré
-  // Hors-ligne : le cache est incomplet, ce n'est pas la fin du catalogue
-  if (snap.metadata.fromCache && (snap.docs.length === 0 || curseurPage)) throw new Error("reseau-indisponible");
-  if (snap.docs.length < taille) pagesTerminees = true;
-  if (snap.docs.length) curseurPage = snap.docs[snap.docs.length - 1];
-  return snap.docs;
-}
-
-// Même enrichissement qu'avant (vendeur, vendu, boosts), mais sans relire le vendeur pour chaque produit
-async function preparer(docs) {
-  const produits = [];
-  for (const d of docs) {
-    if (idsCharges.has(d.id)) continue;      // déjà pris (boosté, Premium ou page) : pas de doublon
-    idsCharges.add(d.id);
-    produits.push({ id: d.id, ...d.data() });
-  }
-  await chargerVendeurs([...new Set(produits.map((p) => p.vendeurId).filter(Boolean))]);
-  const now = new Date();
-
-  produits.forEach((product) => {
-    if (product.createdAt) {
-      const created = product.createdAt.toDate ? product.createdAt.toDate() : new Date(product.createdAt);
-      if (Math.abs(now - created) / 36e5 < 24) aDesNouveautes = true;
-    }
-    product.isSold = product.vendu === true || product.statut === "vendu";
-
-    const vData = product.vendeurId ? vendeurCache.get(product.vendeurId) : null;
-    if (vData) {
-      const vAddr = vData.address || {};
-      product.shopName = vData.shopName || vData.displayName || vData.nom || "Boutique";
-      product.city = vAddr.city || vData.city || vData.ville || "";
-      product.province = vAddr.province || vData.province || "";
-      product.country = vAddr.country || vData.country || vData.pays || "";
-      product.premiumUntil = vData.vipUntil || null;
-      product.vendeurIsPremium = vData.vip === true && !!vData.vipUntil && new Date(vData.vipUntil) > now;
-    } else if (product.vendeurId) {
-      product.shopName = "Boutique";
+      return classes.sort(comparer);
     }
 
-    product.isItemBoosted = product.isBoosted === true && !!product.boostUntil && new Date(product.boostUntil) > now;
-    product.isAccountBoosted = product.vendeurIsPremium === true;
-    product.hasBoostStyle = product.isItemBoosted || product.isAccountBoosted;
-
-    let visible = false;
-    if (product.hasBoostStyle) {
-      // pays inconnu : on ne pénalise personne, on laisse le boost actif
-      const memePays = !userCountry || !product.country
-        || clePays(userCountry) === clePays(product.country);
-      visible = memePays ? true : Math.random() < 0.01;
+    function markProductAsSeen(productId) {
+      if (!productId || !currentUser) return;
+      feedSeenProducts[productId] = Date.now();
+      scheduleFeedSeenSave();
     }
-    product.isBoostedActive = visible;
-  });
-  return produits;
-}
 
-// Le fil continue à la suite : chaque lot est classé, puis ajouté
-function ajouterAuFil(produits) {
-  const classes = buildPersonalizedFeed(produits);
-  currentFeedProducts.push(...classes);
-  rawProducts.push(...classes);
-  allProducts = [...rawProducts].sort((a, b) => b.feedScore - a.feedScore || dateMs(b) - dateMs(a));
-}
+    // ==========================================
+    // ⚡ CHARGEMENT RAPIDE + FIL CONTINU
+    // ==========================================
+    const PREMIERE_PAGE = 40;
+    const PAGES_SUIVANTES = 60;
+    const VENDEUR_CACHE_MS = 3 * 60 * 1000;
+    const DOC_ROOT = `projects/${firebaseConfig.projectId}/databases/(default)/documents`;
+    const REST_URL = `https://firestore.googleapis.com/v1/${DOC_ROOT}`;
+    const CHAMPS_VENDEUR = ["shopName", "displayName", "nom", "address", "city", "ville", "province", "country", "pays", "vip", "vipUntil"];
 
-function majBadges() {
-  if (!aDesNouveautes) return;
-  const pb = document.getElementById("profileBadge"), tb = document.getElementById("tabBadge");
-  if (pb) pb.style.display = "block";
-  if (tb) tb.style.display = "block";
-}
+    let rawProducts = [];
+    let idsCharges = new Set();
+    let curseurPage = null;
+    let pagesTerminees = false;
+    let chargementEnCours = false;
+    let sessionChargement = 0;
+    let aDesNouveautes = false;
+    const vendeurCache = new Map();
+    let vendeurCacheT = Date.now();
 
-const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-
-// Attend que l'utilisateur ait arrêté de défiler et que le navigateur soit libre
-async function attendreCalme() {
-  while (Date.now() - dernierScroll < 600) await pause(300);
-  await new Promise((r) =>
-    window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 50)
-  );
-}
-
-async function chargerSuite(session, serveur) {
-  try {
-    while (!pagesTerminees && session === sessionChargement) {
-      await pause(800);
-      if (document.getElementById("searchInput").value.trim() || activeFilter !== "all") {
-          await pause(1500);
-          continue;
-      }
-      // On ne charge la suite que quand l'utilisateur approche de la fin
-      if (renderSource.length - renderIndex > 30) { await pause(1000); continue; }
-      await attendreCalme();
-      if (session !== sessionChargement) return;
-      const docs = await chargerPage(PAGES_SUIVANTES, serveur, session);
-      await attendreCalme();
-      if (session !== sessionChargement) return;
-      ajouterAuFil(await preparer(docs));
-      majBadges();
-      const term = termeActif;
-      if (activeFilter === "all" && !term) {
-        remplirEcran();
-      } else if (window.scrollY < 150) {
-        applyFilters();
-      }
-    }
-    if (session === sessionChargement) sauverFilCache();
-  } catch (e) {
-    console.error("Erreur pages suivantes :", e);
-    if (session === sessionChargement) {
-      besoinRafraichir = true;
-      signalerReseau(navigator.onLine ? "lent" : "coupe");
-    }
-  }
-}
-
-// Au retour du réseau : on continue le fil, on ne le recommence pas
-async function reprendreChargement() {
-  if (chargementEnCours) return;
-  if (!curseurPage) { loadProducts(userPreferencesCache); return; }  // rien de chargé : vrai chargement
-  if (pagesTerminees) return;
-  const session = sessionChargement;
-  chargementEnCours = true;
-  try { await chargerSuite(session, false); }
-  finally { if (session === sessionChargement) chargementEnCours = false; }
-}
-
-async function loadProducts(userPreferences, forceRefresh = false) {
-  const session = ++sessionChargement;
-  const grid = document.getElementById("productsGrid");
-  // On garde l'ancien contenu : rien ne disparaît tant que le nouveau n'est pas arrivé
-  const ancien = { rawProducts, allProducts, currentFeedProducts, idsCharges, curseurPage, pagesTerminees };
-  let minuteurLent = null;
-  try {
-    chargementEnCours = true;
-    rawProducts = []; allProducts = []; currentFeedProducts = [];
-    idsCharges = new Set(); curseurPage = null; pagesTerminees = false;
-    if (forceRefresh) { vendeurCache.clear(); vendeurCacheT = Date.now(); }
-    if (!grid.children.length) renderProducts(currentFeedProducts);   // "Chargement..."
-
-    // Après 4 s sans réponse : on prévient (les articles enregistrés restent affichés)
-    minuteurLent = setTimeout(() => { if (session === sessionChargement) signalerReseau("lent"); }, 4000);
-
-    // 1) Première page + articles prioritaires
-    const [docs, prioritaires] = await Promise.all([chargerPage(PREMIERE_PAGE, forceRefresh, session), chargerPrioritaires(forceRefresh)]);
-    clearTimeout(minuteurLent);
-    if (session !== sessionChargement) return;
-    ajouterAuFil(await preparer([...prioritaires, ...docs]));
-    if (session !== sessionChargement) return;
-    majBadges();
-    sauverFilCache();               // gardé sur l'appareil pour la prochaine fois
-    appliquerFilFrais(forceRefresh);
-    signalerReseau("ok");
-
-    // 2) Le reste du catalogue arrive en arrière-plan
-    await chargerSuite(session, forceRefresh);
-  } catch (e) {
-    clearTimeout(minuteurLent);
-    console.error("Erreur chargement articles:", e);
-    if (session === sessionChargement) {
-      // Échec réseau : on remet ce qui était affiché, rien ne disparaît
-      if (rawProducts.length === 0 && ancien.currentFeedProducts.length > 0) {
-        ({ rawProducts, allProducts, currentFeedProducts, idsCharges, curseurPage, pagesTerminees } = ancien);
-      }
-      besoinRafraichir = true;       // on recharge dès que le réseau revient
-      signalerReseau(navigator.onLine ? "lent" : "coupe");
-    }
-  } finally {
-    if (session === sessionChargement) {
-      chargementEnCours = false;
-      if (!grid.children.length) {
-        grid.innerHTML = `<div class="empty-state">${besoinRafraichir
-          ? "Pas de connexion. Les articles s'afficheront dès le retour du réseau."
-          : currentI18n.empty}</div>`;
-      }
-    }
-  }
-}
-
-// ==========================================
-// 🖼️ AFFICHAGE PAR LOTS (défilement infini)
-// ==========================================
-let renderSource = [];
-let renderIndex = 0;
-
-const sentinelle = document.createElement("div");
-sentinelle.style.height = "1px";
-document.getElementById("productsGrid").insertAdjacentElement("afterend", sentinelle);
-new IntersectionObserver((e) => { if (e[0].isIntersecting) remplirEcran(); }, { rootMargin: "800px" }).observe(sentinelle);
-
-const feedObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (!entry.isIntersecting) return;
-    const productId = entry.target.dataset.productId;
-    if (productId) markProductAsSeen(productId);
-    feedObserver.unobserve(entry.target);
-  });
-}, { threshold: 0.5 });
-
-const SVG_VENDU = `<svg viewBox="0 0 120 40" role="img" aria-label="Vendu"><rect x="1" y="1" width="118" height="38" rx="19" fill="#ef4444"/><path d="M19 21l5 5 9-11" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="44" y="26" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="17" font-weight="800" fill="#fff" letter-spacing="1">VENDU</text></svg>`;
-
-const optimise = (url, w = 500) =>
-  typeof url === "string" && url.includes("res.cloudinary.com") && !url.includes("/upload/f_auto")
-    ? url.replace("/upload/", `/upload/f_auto,q_auto,w_${w}/`)
-    : url;
-
-
-// ==========================================
-// 📣 PUBS SPONSORISÉES (collection "pubs")
-// ==========================================
-const PUB_PREMIERE = 6;
-const PUB_ENSUITE = 12;
-const PUB_POIDS = { ville: 3, province: 2, pays: 1 };
-let pubsActives = [], compteurPub = 0, seuilPub = PUB_PREMIERE, roueIdx = 0;
-// ---- Cartes spéciales : réglages faciles à changer ----
-const APRES_POST = 12,     MAX_POST = 8,     JOURS_POST = 3,    CLE_POST = "vea_carte_poster";
-const APRES_VENDEURS = 10, MAX_VENDEURS = 2, JOURS_VENDEURS = 7, CLE_VENDEURS = "vea_carte_vendeurs";
-let compteurPost = 0, compteurVendeurs = 0, postCreees = 0, vendeursCrees = 0;
-const vendeursMontres = new Set();
-const pubsVues = new Set();
-const normGeo = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-const clePays = (x) => { const k = String(x || "").toLowerCase().trim(); return countryCodeMap[k] || normGeo(x); };
-const msDe = (v) => !v ? 0 : (v.toDate ? v.toDate().getTime() : new Date(v).getTime());
-
-try { const c = JSON.parse(localStorage.getItem("vea_pubs_cache") || "null"); if (c && Array.isArray(c.items)) pubsActives = c.items; } catch (_) {}
-
-async function chargerPubs() {
-  try {
-    const c = JSON.parse(localStorage.getItem("vea_pubs_cache") || "null");
-    if (c && Date.now() - c.t < 10 * 60 * 1000) return;
-    const snap = await getDocs(query(collection(db, "pubs"), where("statut", "==", "active"), limit(100)));
-    pubsActives = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    localStorage.setItem("vea_pubs_cache", JSON.stringify({ t: Date.now(), items: pubsActives }));
-  } catch (e) { console.error("pubs :", e); }
-}
-
-function roueDePubs() {
-  const now = Date.now(), v = normGeo(userCity), pr = normGeo(userProvince), pa = clePays(userCountry);
-  const ok = [];
-  for (const p of pubsActives) {
-    if (msDe(p.startAt) > now || msDe(p.endAt) <= now) continue;
-    const a = p.audience || {};
-    const ap = clePays(a.pays || a.paysKey);
-    if (ap && pa && ap !== pa) continue;
-    const vise = a.type === "ville" ? !!v && a.villeKey === v
-      : a.type === "province" ? !!pr && a.provinceKey === pr
-      : a.type === "pays" ? !!ap && ap === pa : false;
-    if (vise) ok.push({ p, w: PUB_POIDS[a.type] || 1 });
-  }
-  ok.sort((x, y) => y.w - x.w);
-  const roue = [];
-  for (let r = 0; r < 3; r++) ok.forEach((x) => { if (x.w > r) roue.push(x.p); });
-  return roue;
-}
-function prochainePub() {
-  const roue = roueDePubs();
-  return roue.length ? roue[roueIdx++ % roue.length] : null;
-}
-
-const pubObserver = new IntersectionObserver((entries) => {
-  entries.forEach((en) => {
-    if (!en.isIntersecting) return;
-    const id = en.target.dataset.pubId;
-    pubObserver.unobserve(en.target);
-    if (!id || pubsVues.has(id)) return;
-    pubsVues.add(id);
-    compterPub(id, "vues");
-  });
-}, { threshold: 0.6 });
-
-function creerCartePub(p) {
-  const imgs = (Array.isArray(p.images) ? p.images : []).slice(0, 10);
-  const el = document.createElement("div");
-  el.className = "pub-card";
-  el.dataset.pubId = p.id;
-  el.innerHTML = `<div class="pub-wrap"><span class="pub-tag">Sponsorisé</span>
-    <div class="pub-slides">${imgs.map((u, i) => `<img src="${esc(optimise(u, 800))}" alt="" loading="${i ? "lazy" : "eager"}" decoding="async">`).join("")}</div>
-    ${imgs.length > 1 ? `<div class="pub-dots">${imgs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</div>
-    <div class="pub-body"><div class="pub-txt"><strong>${esc(p.titre)}</strong><span>${esc(p.texte)}</span></div><div class="pub-cta">${esc(p.bouton || "Voir")}</div></div>`;
-  const sl = el.querySelector(".pub-slides");
-  sl.addEventListener("scroll", () => {
-    const i = Math.round(sl.scrollLeft / (sl.clientWidth || 1));
-    el.querySelectorAll(".pub-dots i").forEach((d, k) => d.classList.toggle("on", k === i));
-  }, { passive: true });
-  el.onclick = () => {
-    const aller = () => { window.location.href = `article.html?pub=${encodeURIComponent(p.id)}`; };
-    Promise.race([compterPub(p.id, "clics"), new Promise((r) => setTimeout(r, 500))]).then(aller);
-  };
-  pubObserver.observe(el);
-  return el;
-}
-// ==========================================
-// 🃏 CARTES SPÉCIALES (budget gardé sur l'appareil)
-// ==========================================
-function budgetRestant(cle, max, jours) {
-  try {
-    const b = JSON.parse(localStorage.getItem(cle));
-    if (!b || Date.now() - b.t > jours * 864e5) return max;
-    return Math.max(0, max - b.n);
-  } catch (_) { return max; }
-}
-function noterAffichage(cle, jours) {
-  let b = null;
-  try { b = JSON.parse(localStorage.getItem(cle)); } catch (_) {}
-  if (!b || Date.now() - b.t > jours * 864e5) b = { n: 0, t: Date.now() };
-  b.n++;
-  try { localStorage.setItem(cle, JSON.stringify(b)); } catch (_) {}
-}
-
-// L'affichage compte seulement quand la carte est VRAIMENT vue (60 % visible)
-const carteSpecObserver = new IntersectionObserver((entries) => {
-  entries.forEach((en) => {
-    if (!en.isIntersecting) return;
-    carteSpecObserver.unobserve(en.target);
-    noterAffichage(en.target.dataset.budget, Number(en.target.dataset.jours));
-    if (en.target.dataset.budget === CLE_POST) postCreees--; else vendeursCrees--; // NOUVEAU
-  });
-}, { threshold: 0.6 });
-
-function creerCartePoster() {
-  const el = document.createElement("a");
-  el.href = "add-product.html";
-  el.className = "special-card poster-card";
-  el.dataset.budget = CLE_POST;
-  el.dataset.jours = JOURS_POST;
-  el.innerHTML = `
-    <div class="special-titre">Poster un nouveau produit</div>
-    <p>Vendez plus vite, c'est gratuit.</p>
-    <div class="poster-btn">Publier</div>`;
-  carteSpecObserver.observe(el);
-  return el;
-}
-
-function choisirVendeurs() {
-  const pays = clePays(userCountry);
-  const ville = normGeo(userCity), prov = normGeo(userProvince);
-  const prefs = userPreferencesCache.map((x) => String(x).toLowerCase().trim()).filter(Boolean);
-  const parVendeur = new Map();
-
-  for (const p of rawProducts) {
-    if (!p.vendeurId || p.isSold) continue;
-    if (currentUser && p.vendeurId === currentUser.uid) continue;
-    if (vendeursMontres.has(p.vendeurId)) continue;
-    if (!p.shopName || p.shopName === "Boutique") continue;
-    if (pays && p.country && clePays(p.country) !== pays) continue;
-    let v = parVendeur.get(p.vendeurId);
-    if (!v) {
-      v = { id: p.vendeurId, nom: p.shopName, ville: p.city || "", province: p.province || "", types: new Set() };
-      parVendeur.set(p.vendeurId, v);
-    }
-    if (p.type) v.types.add(String(p.type).toLowerCase().trim());
-  }
-
-  const classes = [...parVendeur.values()].map((v) => {
-    let score = Math.random() * 10;
-    const aime = [...v.types].some((t) => prefs.some((pr) => t === pr || t.includes(pr) || pr.includes(t)));
-    if (aime) score += 100;
-    if (ville && normGeo(v.ville) === ville) score += 80;
-    if (prov && normGeo(v.province) === prov) score += 50;
-    return { v, score };
-  }).sort((a, b) => b.score - a.score);
-
-  const trois = classes.slice(0, 3).map((x) => x.v);
-  if (trois.length < 3) return [];
-  trois.forEach((v) => vendeursMontres.add(v.id));
-  return trois;
-}
-
-function creerCarteVendeurs(liste) {
-  const el = document.createElement("div");
-  el.className = "special-card vendeurs-card";
-  el.dataset.budget = CLE_VENDEURS;
-  el.dataset.jours = JOURS_VENDEURS;
-  el.innerHTML = `<div class="special-titre">Boutiques pour vous</div>` + liste.map((v) => `
-    <a class="vendeur-ligne" href="visit-visit-v.html?id=${encodeURIComponent(v.id)}">
-      <span class="vendeur-initiale">${esc((v.nom[0] || "B").toUpperCase())}</span>
-      <span class="vendeur-infos"><strong>${esc(v.nom)}</strong><small>${esc(v.ville)}</small></span>
-    </a>`).join("");
-  carteSpecObserver.observe(el);
-  return el;
-}
-function creerCarte(p, canLike) {
-  const isFav = userFavorites.includes(p.id);
-  const favCount = p.favoris || 0;
-
-  let imagesList = [];
-  if (Array.isArray(p.images) && p.images.length > 0) imagesList = p.images;
-  else if (p.image) imagesList = [p.image];
-  const firstImage = imagesList.length > 0 ? imagesList[0] : "";
-
-  let dotsHtml = "";
-  if (imagesList.length > 1) {
-    dotsHtml = `<div class="image-dots">${imagesList.map((_, idx) => `<div class="dot ${idx === 0 ? "active" : ""}"></div>`).join("")}</div>`;
-  }
-
-  const favButtonHtml = canLike ? `
-    <button class="fav-btn ${isFav ? "active" : ""}" data-id="${esc(p.id)}" onclick="toggleFavorite(event, '${esc(p.id)}')">
-      <div class="svg-1">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-        </svg>
-      </div>
-      <div class="svg-2">
-        <svg viewBox="0 0 24 24" width="18" height="18">
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-        </svg>
-      </div>
-      <span class="fav-count">${favCount}</span>
-    </button>` : "";
-
-    // Boost revérifié au moment de l'affichage (dates)
-  const t = Date.now();
-  const articleBoost = p.isBoosted === true && !!p.boostUntil && new Date(p.boostUntil).getTime() > t;
-  const compteBoost = p.vendeurIsPremium === true && !!p.premiumUntil && new Date(p.premiumUntil).getTime() > t;
-
-  let boostClass = "";
-  if (compteBoost) boostClass = "card-boosted-account";
-  else if (articleBoost) boostClass = "card-boosted-item";
-
-  const card = document.createElement("div");
-  card.dataset.productId = p.id;
-  card.className = `product-card ${boostClass} ${p.isSold ? "is-sold" : ""}`;
-  card.onclick = (e) => {
-    if (e.target.closest(".fav-btn")) return;
-    // On garde l'ordre du fil : la page article continuera dans le même ordre
     try {
-      const ids = renderSource.filter((x) => x.id === p.id || !x.isSold).map((x) => x.id);
-      const i = Math.max(0, ids.indexOf(p.id));
-      localStorage.setItem("vea_feed_ordre", JSON.stringify({ t: Date.now(), ids: ids.slice(i, i + 80) }));
-    } catch (_) {}
-    window.location.href = `article.html?id=${encodeURIComponent(p.id)}`;
-  };
-
-  const proBadgeHtml = p.vendeurIsPremium ? `
-    <span class="badge-pro" title="Certifié Premium Pro">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="#ca8a04" stroke="none"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
-      Pro
-    </span>` : "";
-
-  let boostBadgeHtml = "";
-  if (compteBoost) {
-    boostBadgeHtml = `<span class="badge-boost" title="Compte Boosté"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg></span>`;
-  } else if (articleBoost) {
-    boostBadgeHtml = `<span class="badge-boost-item" title="Article Boosté"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg></span>`;
-  }
-
-
-  card.innerHTML = `
-    <div class="image-container">
-      ${boostBadgeHtml}
-      <img src="${esc(optimise(firstImage))}" alt="${esc(p.nom || "Produit")}" loading="lazy" decoding="async">${p.isSold ? `<div class="sold-overlay">${SVG_VENDU}</div>` : ""}
-      <div class="shop-badge">${esc(p.shopName || "Boutique")}</div>
-      <div style="position: absolute; top: 10px; right: 10px; z-index: 5;" class="vendor-flag"></div>
-      ${dotsHtml}
-      ${favButtonHtml}
-    </div>
-    <div class="product-info">
-      <span class="product-type">
-        ${esc(p.type || "")}
-        ${proBadgeHtml}
-      </span>
-      <span class="product-price">${esc(p.prix)} ${esc(p.devise)}</span>
-      <span class="product-stock">Stock: ${esc(p.stock)}</span>
-    </div>`;
-
-
-  const countryName = p.country;
-  const flagContainer = card.querySelector(".vendor-flag");
-  if (flagContainer && countryName) {
-    const cleanCountry = countryName.toLowerCase().trim();
-    const isoCode = countryCodeMap[cleanCountry] || cleanCountry.substring(0, 2);
-    if (isoCode && isoCode.length === 2) {
-      flagContainer.innerHTML = `<div class="country-flag-badge" title="${esc(countryName)}"><img src="https://flagcdn.com/w80/${esc(isoCode)}.png" alt="${esc(countryName)}"></div>`;
-    }
-  }
-  return card;
-}
-function ajouterCartes() {
-  if (Date.now() - dernierScroll < 180) return false;
-  const grid = document.getElementById("productsGrid");
-  const term = termeActif;
-  const canLike = userRole === "acheteur" || userRole === "vendeurs_clients";
-  const enFil = activeFilter === "all" && !term;
-  const peutPoster = userRole !== "acheteur";
-  const placeholder = grid.querySelector(".empty-state");
-  if (placeholder) placeholder.remove();
-
-  let n = 0;
-  const lot = document.createDocumentFragment();
-
-  // Chaque case ajoutée est comptée pour que la pub tombe toujours sur une ligne complète
-  const compterCase = () => {
-    if (++compteurPub >= seuilPub) {
-      const pub = prochainePub();
-      if (pub) { lot.appendChild(creerCartePub(pub)); compteurPub = 0; seuilPub = PUB_ENSUITE; }
-    }
-  };
-
-  while (renderIndex < renderSource.length && n < FEED_SIZE) {
-    const p = renderSource[renderIndex++];
-    if (p.isSold && !term) continue;
-    if (idsGrille.has(p.id)) continue;
-    idsGrille.add(p.id);
-    const card = creerCarte(p, canLike);
-    lot.appendChild(card);
-    if (enFil) feedObserver.observe(card);
-    n++;
-    if (!enFil) continue;
-    compterCase();
-
-    // Carte "Poster un produit" : après 12 articles, 2 fois max, puis pause de 3 jours
-    if (peutPoster && ++compteurPost >= APRES_POST) {
-      if (postCreees < budgetRestant(CLE_POST, MAX_POST, JOURS_POST)) {
-        lot.appendChild(creerCartePoster());
-        postCreees++;
-        compterCase();
+      const c = JSON.parse(localStorage.getItem("vea_vendeurs_cache"));
+      if (c && Date.now() - c.t < VENDEUR_CACHE_MS) {
+        vendeurCacheT = c.t;
+        Object.entries(c.d).forEach(([k, v]) => vendeurCache.set(k, v));
       }
-      compteurPost = 0;
+    } catch (_) {}
+
+    function sauverCacheVendeurs() {
+      try { localStorage.setItem("vea_vendeurs_cache", JSON.stringify({ t: vendeurCacheT, d: Object.fromEntries(vendeurCache) })); } catch (_) {}
     }
 
-    // Carte "3 vendeurs" : après 10 articles, 2 fois max par semaine
-    if (++compteurVendeurs >= APRES_VENDEURS) {
-      if (vendeursCrees < budgetRestant(CLE_VENDEURS, MAX_VENDEURS, JOURS_VENDEURS)) {
-        const trois = choisirVendeurs();
-        if (trois.length === 3) {
-          lot.appendChild(creerCarteVendeurs(trois));
-          vendeursCrees++;
-          compterCase();
+    function lireValeur(v) {
+      if (!v) return null;
+      if ("stringValue" in v) return v.stringValue;
+      if ("booleanValue" in v) return v.booleanValue;
+      if ("integerValue" in v) return Number(v.integerValue);
+      if ("doubleValue" in v) return v.doubleValue;
+      if ("timestampValue" in v) return v.timestampValue;
+      if ("arrayValue" in v) return (v.arrayValue.values || []).map(lireValeur);
+      if ("mapValue" in v) return lireChamps(v.mapValue.fields);
+      return null;
+    }
+    const lireChamps = (f = {}) => Object.fromEntries(Object.entries(f).map(([k, x]) => [k, lireValeur(x)]));
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const dateMs = (p) => !p.createdAt ? 0 : (p.createdAt.toDate ? p.createdAt.toDate().getTime() : new Date(p.createdAt).getTime());
+
+    async function chargerVendeurs(ids) {
+      const manquants = ids.filter((id) => !vendeurCache.has(id));
+      if (!manquants.length || !currentUser) return;
+      try {
+        const jeton = await currentUser.getIdToken();
+        for (let i = 0; i < manquants.length; i += 50) {
+          const lot = manquants.slice(i, i + 50);
+          const documents = lot.flatMap((id) => [`${DOC_ROOT}/vendeurs/${id}`, `${DOC_ROOT}/vendeurs_clients/${id}`]);
+          const r = await fetch(`${REST_URL}:batchGet`, {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + jeton, "Content-Type": "application/json" },
+            body: JSON.stringify({ documents, mask: { fieldPaths: CHAMPS_VENDEUR } })
+          });
+          if (!r.ok) throw new Error("batchGet " + r.status);
+          const trouves = {};
+          (await r.json()).forEach((x) => {
+            if (!x.found) return;
+            const parts = x.found.name.split("/");
+            const id = parts.pop(), col = parts.pop();
+            if (!trouves[id] || col === "vendeurs") trouves[id] = lireChamps(x.found.fields);
+          });
+          lot.forEach((id) => vendeurCache.set(id, trouves[id] || null));
+        }
+        sauverCacheVendeurs();
+      } catch (e) { console.error("Erreur vendeurs :", e); }
+    }
+
+    async function chargerPrioritaires(serveur) {
+      const lire = serveur ? getDocsFromServer : getDocs;
+      try {
+        const [boostes, vV, vC] = await Promise.all([
+          lire(query(collection(db, "produits"), where("isBoosted", "==", true), limit(100))),
+          lire(query(collection(db, "vendeurs"), where("vip", "==", true), limit(50))),
+          lire(query(collection(db, "vendeurs_clients"), where("vip", "==", true), limit(50)))
+        ]);
+        const idsPremium = [];
+        [vV, vC].forEach((s) => s.docs.forEach((d) => {
+          const { photoUrl, photo, ...data } = d.data();
+          vendeurCache.set(d.id, data);
+          idsPremium.push(d.id);
+        }));
+
+        const docs = [...boostes.docs];
+        const requetes = [];
+        for (let i = 0; i < idsPremium.length; i += 30) {
+          requetes.push(lire(query(
+            collection(db, "produits"),
+            where("vendeurId", "in", idsPremium.slice(i, i + 30)),
+            limit(60)
+          )));
+        }
+        (await Promise.all(requetes)).forEach((s) => docs.push(...s.docs));
+        return docs;
+      } catch (e) { console.error("Erreur prioritaires :", e); return []; }
+    }
+
+    async function chargerPage(taille, serveur, session) {
+      const contraintes = [orderBy("createdAt", "desc")];
+      if (curseurPage) contraintes.push(startAfter(curseurPage));
+      const q = query(collection(db, "produits"), ...contraintes, limit(taille));
+      const snap = serveur ? await getDocsFromServer(q) : await getDocs(q);
+      if (session !== sessionChargement) return [];
+      if (snap.metadata.fromCache && (snap.docs.length === 0 || curseurPage)) throw new Error("reseau-indisponible");
+      if (snap.docs.length < taille) pagesTerminees = true;
+      if (snap.docs.length) curseurPage = snap.docs[snap.docs.length - 1];
+      return snap.docs;
+    }
+
+    async function preparer(docs) {
+      const produits = [];
+      for (const d of docs) {
+        if (idsCharges.has(d.id)) continue;
+        idsCharges.add(d.id);
+        produits.push({ id: d.id, ...d.data() });
+      }
+      await chargerVendeurs([...new Set(produits.map((p) => p.vendeurId).filter(Boolean))]);
+      const now = new Date();
+
+      produits.forEach((product) => {
+        if (product.createdAt) {
+          const created = product.createdAt.toDate ? product.createdAt.toDate() : new Date(product.createdAt);
+          if (Math.abs(now - created) / 36e5 < 24) aDesNouveautes = true;
+        }
+        product.isSold = product.vendu === true || product.statut === "vendu";
+
+        const vData = product.vendeurId ? vendeurCache.get(product.vendeurId) : null;
+        if (vData) {
+          const vAddr = vData.address || {};
+          product.shopName = vData.shopName || vData.displayName || vData.nom || "Boutique";
+          product.city = vAddr.city || vData.city || vData.ville || "";
+          product.province = vAddr.province || vData.province || "";
+          product.country = vAddr.country || vData.country || vData.pays || "";
+          product.premiumUntil = vData.vipUntil || null;
+          product.vendeurIsPremium = vData.vip === true && !!vData.vipUntil && new Date(vData.vipUntil) > now;
+        } else if (product.vendeurId) {
+          product.shopName = "Boutique";
+        }
+
+        product.isItemBoosted = product.isBoosted === true && !!product.boostUntil && new Date(product.boostUntil) > now;
+        product.isAccountBoosted = product.vendeurIsPremium === true;
+        product.hasBoostStyle = product.isItemBoosted || product.isAccountBoosted;
+
+        let visible = false;
+        if (product.hasBoostStyle) {
+          const memePays = !userCountry || !product.country
+            || clePays(userCountry) === clePays(product.country);
+          visible = memePays ? true : Math.random() < 0.01;
+        }
+        product.isBoostedActive = visible;
+      });
+      return produits;
+    }
+
+    function ajouterAuFil(produits) {
+      const classes = buildPersonalizedFeed(produits);
+      currentFeedProducts.push(...classes);
+      rawProducts.push(...classes);
+      allProducts = [...rawProducts].sort((a, b) => b.feedScore - a.feedScore || dateMs(b) - dateMs(a));
+    }
+
+    function majBadges() {
+      if (!aDesNouveautes) return;
+      const pb = document.getElementById("profileBadge"), tb = document.getElementById("tabBadge");
+      if (pb) pb.style.display = "block";
+      if (tb) tb.style.display = "block";
+    }
+
+    const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    async function attendreCalme() {
+      while (Date.now() - dernierScroll < 600) await pause(300);
+      await new Promise((r) =>
+        window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 50)
+      );
+    }
+
+    async function chargerSuite(session, serveur) {
+      try {
+        while (!pagesTerminees && session === sessionChargement) {
+          await pause(800);
+          if (document.getElementById("searchInput").value.trim() || activeFilter !== "all") {
+            await pause(1500);
+            continue;
+          }
+          if (renderSource.length - renderIndex > 30) { await pause(1000); continue; }
+          await attendreCalme();
+          if (session !== sessionChargement) return;
+          const docs = await chargerPage(PAGES_SUIVANTES, serveur, session);
+          await attendreCalme();
+          if (session !== sessionChargement) return;
+          ajouterAuFil(await preparer(docs));
+          majBadges();
+          const term = termeActif;
+          if (activeFilter === "all" && !term) {
+            remplirEcran();
+          } else if (window.scrollY < 150) {
+            applyFilters();
+          }
+        }
+        if (session === sessionChargement) sauverFilCache();
+      } catch (e) {
+        console.error("Erreur pages suivantes :", e);
+        if (session === sessionChargement) {
+          besoinRafraichir = true;
+          signalerReseau(navigator.onLine ? "lent" : "coupe");
         }
       }
-      compteurVendeurs = 0;
     }
-  }
-  grid.appendChild(lot);
-  return true;
-}
 
-let remplissagePrevu = false;
-function remplirEcran() {
-  if (remplissagePrevu) return;
-  remplissagePrevu = true;
-  requestAnimationFrame(() => {
-    remplissagePrevu = false;
-    if (renderIndex >= renderSource.length) return;
-    if (sentinelle.getBoundingClientRect().top < window.innerHeight + 800) {
-      if (ajouterCartes() === false) {
-        setTimeout(remplirEcran, 200);
-        return;
+    async function reprendreChargement() {
+      if (chargementEnCours) return;
+      if (!curseurPage) { loadProducts(userPreferencesCache); return; }
+      if (pagesTerminees) return;
+      const session = sessionChargement;
+      chargementEnCours = true;
+      try { await chargerSuite(session, false); }
+      finally { if (session === sessionChargement) chargementEnCours = false; }
+    }
+
+    async function loadProducts(userPreferences, forceRefresh = false) {
+      const session = ++sessionChargement;
+      const grid = document.getElementById("productsGrid");
+      const ancien = { rawProducts, allProducts, currentFeedProducts, idsCharges, curseurPage, pagesTerminees };
+      let minuteurLent = null;
+      try {
+        chargementEnCours = true;
+        rawProducts = []; allProducts = []; currentFeedProducts = [];
+        idsCharges = new Set(); curseurPage = null; pagesTerminees = false;
+        if (forceRefresh) { vendeurCache.clear(); vendeurCacheT = Date.now(); }
+        if (!grid.children.length) renderProducts(currentFeedProducts);
+
+        minuteurLent = setTimeout(() => { if (session === sessionChargement) signalerReseau("lent"); }, 4000);
+
+        const [docs, prioritaires] = await Promise.all([chargerPage(PREMIERE_PAGE, forceRefresh, session), chargerPrioritaires(forceRefresh)]);
+        clearTimeout(minuteurLent);
+        if (session !== sessionChargement) return;
+        ajouterAuFil(await preparer([...prioritaires, ...docs]));
+        if (session !== sessionChargement) return;
+        majBadges();
+        sauverFilCache();
+        appliquerFilFrais(forceRefresh);
+        signalerReseau("ok");
+
+        await chargerSuite(session, forceRefresh);
+      } catch (e) {
+        clearTimeout(minuteurLent);
+        console.error("Erreur chargement articles:", e);
+        if (session === sessionChargement) {
+          if (rawProducts.length === 0 && ancien.currentFeedProducts.length > 0) {
+            ({ rawProducts, allProducts, currentFeedProducts, idsCharges, curseurPage, pagesTerminees } = ancien);
+          }
+          besoinRafraichir = true;
+          signalerReseau(navigator.onLine ? "lent" : "coupe");
+        }
+      } finally {
+        if (session === sessionChargement) {
+          chargementEnCours = false;
+          if (!grid.children.length) {
+            grid.innerHTML = `<div class="empty-state">${besoinRafraichir
+              ? "Pas de connexion. Les articles s'afficheront dès le retour du réseau."
+              : currentI18n.empty}</div>`;
+          }
+        }
       }
-      remplirEcran();
     }
-  });
-}
 
-function renderProducts(products) {
-  const grid = document.getElementById("productsGrid");
-  grid.innerHTML = "";
-  idsGrille.clear();
-  compteurPub = 0; seuilPub = PUB_PREMIERE;
-  compteurPost = 0; compteurVendeurs = 0; postCreees = 0; vendeursCrees = 0;
-  vendeursMontres.clear();
-  renderSource = products;
-  renderIndex = 0;
-  if (renderSource.length) ajouterCartes();
-  remplirEcran();
-  if (!grid.children.length) {
-    grid.innerHTML = (chargementEnCours && products === currentFeedProducts)
-      ? `<div class="empty-state">${currentI18n.loading || "Chargement..."}</div>`
-      : `<div class="empty-state">${currentI18n.empty}</div>`;
-  }
-}
+    // ==========================================
+    // 🖼️ AFFICHAGE PAR LOTS (défilement infini)
+    // ==========================================
+    let renderSource = [];
+    let renderIndex = 0;
 
-let scrollOuverture = 0;
+    const sentinelle = document.createElement("div");
+    sentinelle.style.height = "1px";
+    document.getElementById("productsGrid").insertAdjacentElement("afterend", sentinelle);
+    new IntersectionObserver((e) => { if (e[0].isIntersecting) remplirEcran(); }, { rootMargin: "800px" }).observe(sentinelle);
 
-function afficherOnglets(oui) {
-  document.getElementById("searchTabs").classList.toggle("active", oui);
-  document.body.classList.toggle("avec-onglets", oui);
-}
+    const feedObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const productId = entry.target.dataset.productId;
+        if (productId) markProductAsSeen(productId);
+        feedObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.5 });
 
-window.ouvrirOnglets = function () {
-  scrollOuverture = window.scrollY;
-  afficherOnglets(true);
-};
+    const SVG_VENDU = `<svg viewBox="0 0 120 40" role="img" aria-label="Vendu"><rect x="1" y="1" width="118" height="38" rx="19" fill="#ef4444"/><path d="M19 21l5 5 9-11" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="44" y="26" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="17" font-weight="800" fill="#fff" letter-spacing="1">VENDU</text></svg>`;
 
-// Si on sort de la barre sans rien chercher, les onglets se referment
-window.fermerSiVide = function () {
-  setTimeout(() => {
-    const vide = !document.getElementById("searchInput").value.trim();
-    if (vide && !termeActif && activeFilter === "all") afficherOnglets(false);
-  }, 250);
-};
+    const optimise = (url, w = 500) =>
+      typeof url === "string" && url.includes("res.cloudinary.com") && !url.includes("/upload/f_auto")
+        ? url.replace("/upload/", `/upload/f_auto,q_auto,w_${w}/`)
+        : url;
 
-// Pendant la frappe : on montre ou cache la croix, sans chercher
-window.handleSearch = function () {
-  const vide = !document.getElementById("searchInput").value.trim();
-  document.getElementById("clearBtn").style.display = vide ? "none" : "flex";
-  if (vide && termeActif) effacerRecherche();
-};
+    // ==========================================
+    // 📣 PUBS SPONSORISÉES (collection "pubs")
+    // ==========================================
+    const PUB_PREMIERE = 6;
+    const PUB_ENSUITE = 12;
+    const PUB_POIDS = { ville: 3, province: 2, pays: 1 };
+    let pubsActives = [], compteurPub = 0, seuilPub = PUB_PREMIERE, roueIdx = 0;
 
-// Loupe ou touche "Rechercher" du clavier
-window.lancerRecherche = function () {
-  const input = document.getElementById("searchInput");
-  const term = input.value.toLowerCase().trim();
-  if (!term) return;
-  input.blur();
-  termeActif = term;
-  saveSearchTerm(term);
-  window.scrollTo(0, 0);
-  scrollOuverture = 0;
-  afficherOnglets(true);
-  applyFilters();
-};
+    // ---- Cartes spéciales : réglages faciles à changer ----
+    const APRES_POST = 12,     MAX_POST = 6,     JOURS_POST = 3,    CLE_POST = "vea_carte_poster";
+    const APRES_VENDEURS = 10, MAX_VENDEURS = 2, JOURS_VENDEURS = 7, CLE_VENDEURS = "vea_carte_vendeurs";
+    let compteurPost = 0, compteurVendeurs = 0, postCreees = 0, vendeursCrees = 0;
+    const vendeursMontres = new Set();
+    const pubsVues = new Set();
+    const normGeo = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    const clePays = (x) => { const k = String(x || "").toLowerCase().trim(); return countryCodeMap[k] || normGeo(x); };
+    const msDe = (v) => !v ? 0 : (v.toDate ? v.toDate().getTime() : new Date(v).getTime());
 
-// Croix : tout effacer et revenir au fil normal
-window.effacerRecherche = function () {
-  const input = document.getElementById("searchInput");
-  input.value = "";
-  input.blur();
-  document.getElementById("clearBtn").style.display = "none";
-  termeActif = "";
-  activeFilter = "all";
-  document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
-  afficherOnglets(false);
-  window.scrollTo(0, 0);
-  applyFilters();
-};
+    try { const c = JSON.parse(localStorage.getItem("vea_pubs_cache") || "null"); if (c && Array.isArray(c.items)) pubsActives = c.items; } catch (_) {}
 
-// Les onglets se cachent quand on défile, les résultats restent
-window.addEventListener("scroll", () => {
-  if (document.getElementById("searchTabs").classList.contains("active")
-      && Math.abs(window.scrollY - scrollOuverture) > 80) afficherOnglets(false);
-}, { passive: true });
+    async function chargerPubs() {
+      try {
+        const c = JSON.parse(localStorage.getItem("vea_pubs_cache") || "null");
+        if (c && Date.now() - c.t < 10 * 60 * 1000) return;
+        const snap = await getDocs(query(collection(db, "pubs"), where("statut", "==", "active"), limit(100)));
+        pubsActives = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        localStorage.setItem("vea_pubs_cache", JSON.stringify({ t: Date.now(), items: pubsActives }));
+      } catch (e) { console.error("pubs :", e); }
+    }
+
+    function roueDePubs() {
+      const now = Date.now(), v = normGeo(userCity), pr = normGeo(userProvince), pa = clePays(userCountry);
+      const ok = [];
+      for (const p of pubsActives) {
+        if (msDe(p.startAt) > now || msDe(p.endAt) <= now) continue;
+        const a = p.audience || {};
+        const ap = clePays(a.pays || a.paysKey);
+        if (ap && pa && ap !== pa) continue;
+        const vise = a.type === "ville" ? !!v && a.villeKey === v
+          : a.type === "province" ? !!pr && a.provinceKey === pr
+          : a.type === "pays" ? !!ap && ap === pa : false;
+        if (vise) ok.push({ p, w: PUB_POIDS[a.type] || 1 });
+      }
+      ok.sort((x, y) => y.w - x.w);
+      const roue = [];
+      for (let r = 0; r < 3; r++) ok.forEach((x) => { if (x.w > r) roue.push(x.p); });
+      return roue;
+    }
+
+    function prochainePub() {
+      const roue = roueDePubs();
+      return roue.length ? roue[roueIdx++ % roue.length] : null;
+    }
+
+    const pubObserver = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const id = en.target.dataset.pubId;
+        pubObserver.unobserve(en.target);
+        if (!id || pubsVues.has(id)) return;
+        pubsVues.add(id);
+        compterPub(id, "vues");
+      });
+    }, { threshold: 0.6 });
+
+    function creerCartePub(p) {
+      const imgs = (Array.isArray(p.images) ? p.images : []).slice(0, 10);
+      const el = document.createElement("div");
+      el.className = "pub-card";
+      el.dataset.pubId = p.id;
+      el.innerHTML = `<div class="pub-wrap"><span class="pub-tag">Sponsorisé</span>
+        <div class="pub-slides">${imgs.map((u, i) => `<img src="${esc(optimise(u, 800))}" alt="" loading="${i ? "lazy" : "eager"}" decoding="async">`).join("")}</div>
+        ${imgs.length > 1 ? `<div class="pub-dots">${imgs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</div>
+        <div class="pub-body"><div class="pub-txt"><strong>${esc(p.titre)}</strong><span>${esc(p.texte)}</span></div><div class="pub-cta">${esc(p.bouton || "Voir")}</div></div>`;
+      const sl = el.querySelector(".pub-slides");
+      sl.addEventListener("scroll", () => {
+        const i = Math.round(sl.scrollLeft / (sl.clientWidth || 1));
+        el.querySelectorAll(".pub-dots i").forEach((d, k) => d.classList.toggle("on", k === i));
+      }, { passive: true });
+      el.onclick = () => {
+        const aller = () => { window.location.href = `article.html?pub=${encodeURIComponent(p.id)}`; };
+        Promise.race([compterPub(p.id, "clics"), new Promise((r) => setTimeout(r, 500))]).then(aller);
+      };
+      pubObserver.observe(el);
+      return el;
+    }
+
+    // ==========================================
+    // 🃏 CARTES SPÉCIALES (budget gardé sur l'appareil)
+    // ==========================================
+    function budgetRestant(cle, max, jours) {
+      try {
+        const b = JSON.parse(localStorage.getItem(cle));
+        if (!b || Date.now() - b.t > jours * 864e5) return max;
+        return Math.max(0, max - b.n);
+      } catch (_) { return max; }
+    }
+
+    function noterAffichage(cle, jours) {
+      let b = null;
+      try { b = JSON.parse(localStorage.getItem(cle)); } catch (_) {}
+      if (!b || Date.now() - b.t > jours * 864e5) b = { n: 0, t: Date.now() };
+      b.n++;
+      try { localStorage.setItem(cle, JSON.stringify(b)); } catch (_) {}
+    }
+
+    // L'affichage compte seulement quand la carte est VRAIMENT vue (60 % visible)
+    const carteSpecObserver = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        carteSpecObserver.unobserve(en.target);
+        noterAffichage(en.target.dataset.budget, Number(en.target.dataset.jours));
+        if (en.target.dataset.budget === CLE_POST) postCreees--; else vendeursCrees--;
+      });
+    }, { threshold: 0.6 });
+
+    function creerCartePoster() {
+      const el = document.createElement("a");
+      el.href = "add-product.html";
+      el.className = "special-card poster-card";
+      el.dataset.budget = CLE_POST;
+      el.dataset.jours = JOURS_POST;
+      el.innerHTML = `
+        <div class="special-titre">Poster un nouveau produit</div>
+        <p>Vendez plus vite, c'est gratuit.</p>
+        <div class="poster-btn">Publier</div>`;
+      carteSpecObserver.observe(el);
+      return el;
+    }
+
+    function choisirVendeurs() {
+      const pays = clePays(userCountry);
+      const ville = normGeo(userCity), prov = normGeo(userProvince);
+      const prefs = userPreferencesCache.map((x) => String(x).toLowerCase().trim()).filter(Boolean);
+      const parVendeur = new Map();
+
+      for (const p of rawProducts) {
+        if (!p.vendeurId || p.isSold) continue;
+        if (currentUser && p.vendeurId === currentUser.uid) continue;
+        if (vendeursMontres.has(p.vendeurId)) continue;
+        if (!p.shopName || p.shopName === "Boutique") continue;
+        if (pays && p.country && clePays(p.country) !== pays) continue;
+        let v = parVendeur.get(p.vendeurId);
+        if (!v) {
+          v = { id: p.vendeurId, nom: p.shopName, ville: p.city || "", province: p.province || "", types: new Set() };
+          parVendeur.set(p.vendeurId, v);
+        }
+        if (p.type) v.types.add(String(p.type).toLowerCase().trim());
+      }
+
+      const classes = [...parVendeur.values()].map((v) => {
+        let score = Math.random() * 10;
+        const aime = [...v.types].some((t) => prefs.some((pr) => t === pr || t.includes(pr) || pr.includes(t)));
+        if (aime) score += 100;
+        if (ville && normGeo(v.ville) === ville) score += 80;
+        if (prov && normGeo(v.province) === prov) score += 50;
+        return { v, score };
+      }).sort((a, b) => b.score - a.score);
+
+      const trois = classes.slice(0, 3).map((x) => x.v);
+      if (trois.length < 3) return [];
+      trois.forEach((v) => vendeursMontres.add(v.id));
+      return trois;
+    }
+
+    function creerCarteVendeurs(liste) {
+      const el = document.createElement("div");
+      el.className = "special-card vendeurs-card";
+      el.dataset.budget = CLE_VENDEURS;
+      el.dataset.jours = JOURS_VENDEURS;
+      el.innerHTML = `<div class="special-titre">Boutiques pour vous</div>` + liste.map((v) => `
+        <a class="vendeur-ligne" href="visit-visit-v.html?id=${encodeURIComponent(v.id)}">
+          <span class="vendeur-initiale">${esc((v.nom[0] || "B").toUpperCase())}</span>
+          <span class="vendeur-infos"><strong>${esc(v.nom)}</strong><small>${esc(v.ville)}</small></span>
+        </a>`).join("");
+      carteSpecObserver.observe(el);
+      return el;
+    }
+
+    function creerCarte(p, canLike) {
+      const isFav = userFavorites.includes(p.id);
+      const favCount = p.favoris || 0;
+
+      let imagesList = [];
+      if (Array.isArray(p.images) && p.images.length > 0) imagesList = p.images;
+      else if (p.image) imagesList = [p.image];
+      const firstImage = imagesList.length > 0 ? imagesList[0] : "";
+
+      let dotsHtml = "";
+      if (imagesList.length > 1) {
+        dotsHtml = `<div class="image-dots">${imagesList.map((_, idx) => `<div class="dot ${idx === 0 ? "active" : ""}"></div>`).join("")}</div>`;
+      }
+
+      const favButtonHtml = canLike ? `
+        <button class="fav-btn ${isFav ? "active" : ""}" data-id="${esc(p.id)}" onclick="toggleFavorite(event, '${esc(p.id)}')">
+          <div class="svg-1">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </div>
+          <div class="svg-2">
+            <svg viewBox="0 0 24 24" width="18" height="18">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </div>
+          <span class="fav-count">${favCount}</span>
+        </button>` : "";
+
+      // Boost revérifié au moment de l'affichage (dates)
+      const t = Date.now();
+      const articleBoost = p.isBoosted === true && !!p.boostUntil && new Date(p.boostUntil).getTime() > t;
+      const compteBoost = p.vendeurIsPremium === true && !!p.premiumUntil && new Date(p.premiumUntil).getTime() > t;
+
+      let boostClass = "";
+      if (compteBoost) boostClass = "card-boosted-account";
+      else if (articleBoost) boostClass = "card-boosted-item";
+
+      const card = document.createElement("div");
+      card.dataset.productId = p.id;
+      card.className = `product-card ${boostClass} ${p.isSold ? "is-sold" : ""}`;
+      card.onclick = (e) => {
+        if (e.target.closest(".fav-btn")) return;
+        try {
+          const ids = renderSource.filter((x) => x.id === p.id || !x.isSold).map((x) => x.id);
+          const i = Math.max(0, ids.indexOf(p.id));
+          localStorage.setItem("vea_feed_ordre", JSON.stringify({ t: Date.now(), ids: ids.slice(i, i + 80) }));
+        } catch (_) {}
+        window.location.href = `article.html?id=${encodeURIComponent(p.id)}`;
+      };
+
+      const proBadgeHtml = p.vendeurIsPremium ? `
+        <span class="badge-pro" title="Certifié Premium Pro">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#ca8a04" stroke="none"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+          Pro
+        </span>` : "";
+
+      let boostBadgeHtml = "";
+      if (compteBoost) {
+        boostBadgeHtml = `<span class="badge-boost" title="Compte Boosté"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg></span>`;
+      } else if (articleBoost) {
+        boostBadgeHtml = `<span class="badge-boost-item" title="Article Boosté"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg></span>`;
+      }
+
+      card.innerHTML = `
+        <div class="image-container">
+          ${boostBadgeHtml}
+          <img src="${esc(optimise(firstImage))}" alt="${esc(p.nom || "Produit")}" loading="lazy" decoding="async">${p.isSold ? `<div class="sold-overlay">${SVG_VENDU}</div>` : ""}
+          <div class="shop-badge">${esc(p.shopName && p.shopName !== "Boutique" ? p.shopName : window.tr("Boutique"))}</div>
+          <div style="position: absolute; top: 10px; right: 10px; z-index: 5;" class="vendor-flag"></div>
+          ${dotsHtml}
+          ${favButtonHtml}
+        </div>
+        <div class="product-info">
+          <span class="product-type">
+            ${esc(p.type || "")}
+            ${proBadgeHtml}
+          </span>
+          <span class="product-price">${esc(p.prix)} ${esc(p.devise)}</span>
+          <span class="product-stock">Stock: ${esc(p.stock)}</span>
+        </div>`;
+
+      const countryName = p.country;
+      const flagContainer = card.querySelector(".vendor-flag");
+      if (flagContainer && countryName) {
+        const cleanCountry = countryName.toLowerCase().trim();
+        const isoCode = countryCodeMap[cleanCountry] || cleanCountry.substring(0, 2);
+        if (isoCode && isoCode.length === 2) {
+          flagContainer.innerHTML = `<div class="country-flag-badge" title="${esc(countryName)}"><img src="https://flagcdn.com/w80/${esc(isoCode)}.png" alt="${esc(countryName)}"></div>`;
+        }
+      }
+      return card;
+    }
+
+    function ajouterCartes() {
+      if (Date.now() - dernierScroll < 180) return false;
+      const grid = document.getElementById("productsGrid");
+      const term = termeActif;
+      const canLike = userRole === "acheteur" || userRole === "vendeurs_clients";
+      const enFil = activeFilter === "all" && !term;
+      const peutPoster = userRole !== "acheteur";
+      const placeholder = grid.querySelector(".empty-state");
+      if (placeholder) placeholder.remove();
+
+      let n = 0;
+      const lot = document.createDocumentFragment();
+
+      const compterCase = () => {
+        if (++compteurPub >= seuilPub) {
+          const pub = prochainePub();
+          if (pub) { lot.appendChild(creerCartePub(pub)); compteurPub = 0; seuilPub = PUB_ENSUITE; }
+        }
+      };
+
+      while (renderIndex < renderSource.length && n < FEED_SIZE) {
+        const p = renderSource[renderIndex++];
+        if (p.isSold && !term) continue;
+        if (idsGrille.has(p.id)) continue;
+        idsGrille.add(p.id);
+        const card = creerCarte(p, canLike);
+        lot.appendChild(card);
+        if (enFil) feedObserver.observe(card);
+        n++;
+        if (!enFil) continue;
+        compterCase();
+
+        // Carte "Poster un produit" : après 12 articles, pause de 3 jours
+        if (peutPoster && ++compteurPost >= APRES_POST) {
+          if (postCreees < budgetRestant(CLE_POST, MAX_POST, JOURS_POST)) {
+            lot.appendChild(creerCartePoster());
+            postCreees++;
+            compterCase();
+          }
+          compteurPost = 0;
+        }
+
+        // Carte "3 vendeurs" : après 10 articles, 2 fois max par semaine
+        if (++compteurVendeurs >= APRES_VENDEURS) {
+          if (vendeursCrees < budgetRestant(CLE_VENDEURS, MAX_VENDEURS, JOURS_VENDEURS)) {
+            const trois = choisirVendeurs();
+            if (trois.length === 3) {
+              lot.appendChild(creerCarteVendeurs(trois));
+              vendeursCrees++;
+              compterCase();
+            }
+          }
+          compteurVendeurs = 0;
+        }
+      }
+      grid.appendChild(lot);
+      return true;
+    }
+
+    let remplissagePrevu = false;
+    function remplirEcran() {
+      if (remplissagePrevu) return;
+      remplissagePrevu = true;
+      requestAnimationFrame(() => {
+        remplissagePrevu = false;
+        if (renderIndex >= renderSource.length) return;
+        if (sentinelle.getBoundingClientRect().top < window.innerHeight + 800) {
+          if (ajouterCartes() === false) {
+            setTimeout(remplirEcran, 200);
+            return;
+          }
+          remplirEcran();
+        }
+      });
+    }
+
+    function renderProducts(products) {
+      const grid = document.getElementById("productsGrid");
+      grid.innerHTML = "";
+      idsGrille.clear();
+      compteurPub = 0; seuilPub = PUB_PREMIERE;
+      compteurPost = 0; compteurVendeurs = 0; postCreees = 0; vendeursCrees = 0;
+      vendeursMontres.clear();
+      renderSource = products;
+      renderIndex = 0;
+      if (renderSource.length) ajouterCartes();
+      remplirEcran();
+      if (!grid.children.length) {
+        grid.innerHTML = (chargementEnCours && products === currentFeedProducts)
+          ? `<div class="empty-state">${currentI18n.loading || "Chargement..."}</div>`
+          : `<div class="empty-state">${currentI18n.empty}</div>`;
+      }
+    }
+
+    let scrollOuverture = 0;
+
+    function afficherOnglets(oui) {
+      document.getElementById("searchTabs").classList.toggle("active", oui);
+      document.body.classList.toggle("avec-onglets", oui);
+    }
+
+    window.ouvrirOnglets = function () {
+      scrollOuverture = window.scrollY;
+      afficherOnglets(true);
+    };
+
+    window.fermerSiVide = function () {
+      setTimeout(() => {
+        const vide = !document.getElementById("searchInput").value.trim();
+        if (vide && !termeActif && activeFilter === "all") afficherOnglets(false);
+      }, 250);
+    };
+
+    window.handleSearch = function () {
+      const vide = !document.getElementById("searchInput").value.trim();
+      document.getElementById("clearBtn").style.display = vide ? "none" : "flex";
+      if (vide && termeActif) effacerRecherche();
+    };
+
+    window.lancerRecherche = function () {
+      const input = document.getElementById("searchInput");
+      const term = input.value.toLowerCase().trim();
+      if (!term) return;
+      input.blur();
+      termeActif = term;
+      saveSearchTerm(term);
+      window.scrollTo(0, 0);
+      scrollOuverture = 0;
+      afficherOnglets(true);
+      applyFilters();
+    };
+
+    window.effacerRecherche = function () {
+      const input = document.getElementById("searchInput");
+      input.value = "";
+      input.blur();
+      document.getElementById("clearBtn").style.display = "none";
+      termeActif = "";
+      activeFilter = "all";
+      document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+      afficherOnglets(false);
+      window.scrollTo(0, 0);
+      applyFilters();
+    };
+
+    window.addEventListener("scroll", () => {
+      if (document.getElementById("searchTabs").classList.contains("active")
+          && Math.abs(window.scrollY - scrollOuverture) > 80) afficherOnglets(false);
+    }, { passive: true });
 
     async function saveSearchTerm(term) {
       if (!currentUser || term.length < 2) return;
@@ -2350,193 +2379,123 @@ window.addEventListener("scroll", () => {
       applyFilters();
     };
 
-function applyFilters() {
-  const term = termeActif;
+    function applyFilters() {
+      const term = termeActif;
+      const now = new Date();
+      if (activeFilter === "all" && !term) { renderProducts(currentFeedProducts); return; }
 
-  const now = new Date();
-    // Sans recherche, on affiche le fil continu
-  if (activeFilter === "all" && !term) { renderProducts(currentFeedProducts); return; }
+      const sourceProducts =
+        activeFilter === "all" && !term
+          ? currentFeedProducts
+          : allProducts;
 
-  const sourceProducts =
-    activeFilter === "all" && !term
-        ? currentFeedProducts
-        : allProducts;
+      const filtered = sourceProducts.filter(p => {
+        if (p.isSold && (!term || activeFilter === "nouveautes")) return false;
 
-  const filtered = sourceProducts.filter(p => {
+        if (activeFilter === "nouveautes") {
+          if (!p.createdAt) return false;
+          const createdDate = p.createdAt.toDate
+            ? p.createdAt.toDate()
+            : new Date(p.createdAt);
+          const ageInDays = (now - createdDate) / (1000 * 60 * 60 * 24);
+          if (ageInDays < 0 || ageInDays > 5) {
+            return false;
+          }
+          return true;
+        }
 
-    // Ne pas afficher les articles vendus
-        // Vendus : cachés dans le fil et « Nouveautés », visibles en recherche
-    if (p.isSold && (!term || activeFilter === "nouveautes")) return false;
-
-    // ==========================================
-    // 🆕 ONGLET NOUVEAUTÉS
-    // ==========================================
-    if (activeFilter === "nouveautes") {
-
-      if (!p.createdAt) return false;
-
-      // Récupération de la date Firestore
-      const createdDate = p.createdAt.toDate
-        ? p.createdAt.toDate()
-        : new Date(p.createdAt);
-
-      // Âge de l'article en jours
-      const ageInDays =
-        (now - createdDate) / (1000 * 60 * 60 * 24);
-
-      // Seulement les articles de moins de 5 jours
-      if (ageInDays < 0 || ageInDays > 5) {
-        return false;
-      }
-
-      return true;
-    }
-
-    // ==========================================
-    // 🔎 RECHERCHE NORMALE
-    // ==========================================
-
-    const nom = (p.nom || "").toLowerCase();
-    const type = (p.type || "").toLowerCase();
-    const shop = (p.shopName || "").toLowerCase();
-    const city = (p.city || "").toLowerCase();
-    const province = (p.province || "").toLowerCase();
-    const country = (p.country || "").toLowerCase();
-
-    const matchesTerm = !term || (
-      nom.includes(term) ||
-      type.includes(term) ||
-      shop.includes(term) ||
-      city.includes(term) ||
-      province.includes(term) ||
-      country.includes(term)
-    );
-
-    if (!matchesTerm) return false;
-
-    if (activeFilter === "produits") {
-      return nom.includes(term) || type.includes(term);
-
-    } else if (activeFilter === "boutiques") {
-      return shop.includes(term);
-
-    } else if (activeFilter === "villes") {
-      return (
-        city.includes(term) ||
-        province.includes(term) ||
-        country.includes(term)
-      );
-
-    } else if (activeFilter === "favoris") {
-      return userFavorites.includes(p.id);
-    }
-
-    return true;
-  });
-
-  // ==========================================
-  // 🆕 CLASSEMENT DES NOUVEAUTÉS
-  // ==========================================
-
-  if (activeFilter === "nouveautes") {
-
-    filtered.sort((a, b) => {
-
-      const getCreatedDate = (p) => {
-        if (!p.createdAt) return new Date(0);
-
-        return p.createdAt.toDate
-          ? p.createdAt.toDate()
-          : new Date(p.createdAt);
-      };
-
-      const dateA = getCreatedDate(a);
-      const dateB = getCreatedDate(b);
-
-      // ------------------------------------------
-      // Fonction pour calculer la correspondance
-      // avec les préférences
-      // ------------------------------------------
-
-      const getPreferenceScore = (p) => {
-
+        const nom = (p.nom || "").toLowerCase();
         const type = (p.type || "").toLowerCase();
-
-        let score = 0;
-
-        userPreferencesCache.forEach(pref => {
-
-          const preference = String(pref).toLowerCase().trim();
-
-          if (!preference) return;
-
-          // Correspondance exacte du type
-          if (type === preference) {
-            score += 1000;
-          }
-
-          // Le type contient la préférence
-          else if (type.includes(preference)) {
-            score += 700;
-          }
-
-          // La préférence contient le type
-          else if (type && preference.includes(type)) {
-            score += 500;
-          }
-
-          // Recherche également dans le nom
-          const nom = (p.nom || "").toLowerCase();
-
-          if (nom.includes(preference)) {
-            score += 400;
-          }
-        });
-
-        // Localisation de l'utilisateur
+        const shop = (p.shopName || "").toLowerCase();
         const city = (p.city || "").toLowerCase();
         const province = (p.province || "").toLowerCase();
         const country = (p.country || "").toLowerCase();
 
-        if (
-          userCity &&
-          city === userCity.toLowerCase()
-        ) {
-          score += 150;
+        const matchesTerm = !term || (
+          nom.includes(term) ||
+          type.includes(term) ||
+          shop.includes(term) ||
+          city.includes(term) ||
+          province.includes(term) ||
+          country.includes(term)
+        );
+
+        if (!matchesTerm) return false;
+
+        if (activeFilter === "produits") {
+          return nom.includes(term) || type.includes(term);
+        } else if (activeFilter === "boutiques") {
+          return shop.includes(term);
+        } else if (activeFilter === "villes") {
+          return (
+            city.includes(term) ||
+            province.includes(term) ||
+            country.includes(term)
+          );
+        } else if (activeFilter === "favoris") {
+          return userFavorites.includes(p.id);
         }
 
-        if (
-          userProvince &&
-          province === userProvince.toLowerCase()
-        ) {
-          score += 100;
-        }
+        return true;
+      });
 
-        if (
-          userCountry &&
-          clePays(country) === clePays(userCountry)
-        ) {
-          score += 50;
-        }
+      if (activeFilter === "nouveautes") {
+        filtered.sort((a, b) => {
+          const getCreatedDate = (p) => {
+            if (!p.createdAt) return new Date(0);
+            return p.createdAt.toDate
+              ? p.createdAt.toDate()
+              : new Date(p.createdAt);
+          };
 
-        return score;
-      };
+          const dateA = getCreatedDate(a);
+          const dateB = getCreatedDate(b);
 
-      const scoreA = getPreferenceScore(a);
-      const scoreB = getPreferenceScore(b);
+          const getPreferenceScore = (p) => {
+            const type = (p.type || "").toLowerCase();
+            let score = 0;
 
-      // 1️⃣ Préférence utilisateur en priorité
-      if (scoreA !== scoreB) {
-        return scoreB - scoreA;
+            userPreferencesCache.forEach(pref => {
+              const preference = String(pref).toLowerCase().trim();
+              if (!preference) return;
+
+              if (type === preference) {
+                score += 1000;
+              } else if (type.includes(preference)) {
+                score += 700;
+              } else if (type && preference.includes(type)) {
+                score += 500;
+              }
+
+              const nom = (p.nom || "").toLowerCase();
+              if (nom.includes(preference)) {
+                score += 400;
+              }
+            });
+
+            const city = (p.city || "").toLowerCase();
+            const province = (p.province || "").toLowerCase();
+            const country = (p.country || "").toLowerCase();
+
+            if (userCity && city === userCity.toLowerCase()) score += 150;
+            if (userProvince && province === userProvince.toLowerCase()) score += 100;
+            if (userCountry && clePays(country) === clePays(userCountry)) score += 50;
+
+            return score;
+          };
+
+          const scoreA = getPreferenceScore(a);
+          const scoreB = getPreferenceScore(b);
+
+          if (scoreA !== scoreB) {
+            return scoreB - scoreA;
+          }
+          return dateB - dateA;
+        });
       }
 
-      // 2️⃣ Ensuite les plus récents
-      return dateB - dateA;
-    });
-  }
-
-  renderProducts(filtered);
-}
+      renderProducts(filtered);
+    }
 
     window.toggleFavorite = async function(event, productId) {
       event.preventDefault();
@@ -2594,279 +2553,277 @@ function applyFilters() {
       }
     };
 
-// ==========================================
-// 📡 CONNEXION FAIBLE : CACHE + SURVEILLANCE
-// ==========================================
-const idsGrille = new Set();
-let etatReseau = "ok";            // "ok" | "lent" | "coupe"
-let besoinRafraichir = false;
-let toastReseauTimer = null;
-let dernierToastReseau = 0;
+    // ==========================================
+    // 📡 CONNEXION FAIBLE : CACHE + SURVEILLANCE
+    // ==========================================
+    const idsGrille = new Set();
+    let etatReseau = "ok";
+    let besoinRafraichir = false;
+    let toastReseauTimer = null;
+    let dernierToastReseau = 0;
 
-// ---------- Toast de 5 secondes ----------
-function showReseauToast(message, type = "info") {
-  const t = document.getElementById("reseauToast");
-  if (!t) return;
-  t.textContent = message;
-  t.className = `reseau-toast ${type} show`;
-  dernierToastReseau = Date.now();
-  clearTimeout(toastReseauTimer);
-  toastReseauTimer = setTimeout(() => t.classList.remove("show"), 5000);
-}
+    function showReseauToast(message, type = "info") {
+      const t = document.getElementById("reseauToast");
+      if (!t) return;
+      t.className = "reseau-toast";
+      t.textContent = "";
+      const texte = document.createElement("span");
+      texte.textContent = window.tr(message);
+      t.appendChild(texte);
+      t.className = `reseau-toast ${type} show`;
+      dernierToastReseau = Date.now();
+      clearTimeout(toastReseauTimer);
+      toastReseauTimer = setTimeout(() => t.classList.remove("show"), 5000);
+    }
 
-function signalerReseau(etat) {
-  if (etat === etatReseau) return;
-  etatReseau = etat;
-  if (etat === "ok") {
-    if (besoinRafraichir) { besoinRafraichir = false; reprendreChargement(); }
-    showReseauToast("Connexion rétablie ✓", "ok");
-  } else if (Date.now() - dernierToastReseau > 15000 || etat === "coupe") {
-    if (etat === "lent") showReseauToast("Connexion lente : les derniers articles enregistrés restent affichés.", "warn");
-    else showReseauToast("Pas de connexion : vous voyez les derniers articles enregistrés.", "err");
-  }
-}
+    function signalerReseau(etat) {
+      if (etat === etatReseau) return;
+      etatReseau = etat;
+      if (etat === "ok") {
+        if (besoinRafraichir) { besoinRafraichir = false; reprendreChargement(); }
+        showReseauToast("Connexion rétablie ✓", "ok");
+      } else if (Date.now() - dernierToastReseau > 15000 || etat === "coupe") {
+        if (etat === "lent") showReseauToast("Connexion lente : les derniers articles enregistrés restent affichés.", "warn");
+        else showReseauToast("Pas de connexion : vous voyez les derniers articles enregistrés.", "err");
+      }
+    }
 
-// Test réel de la connexion (navigator.onLine seul n'est pas fiable sur mobile)
-async function testerReseau() {
-  if (!navigator.onLine) { signalerReseau("coupe"); return; }
-  const debut = performance.now();
-  const controle = new AbortController();
-  const stop = setTimeout(() => controle.abort(), 6000);
-  try {
-    await fetch("https://firestore.googleapis.com/", { mode: "no-cors", cache: "no-store", signal: controle.signal });
-    signalerReseau(performance.now() - debut > 3500 ? "lent" : "ok");
-  } catch (e) {
-    signalerReseau(e.name === "AbortError" ? "lent" : "coupe");
-  } finally { clearTimeout(stop); }
-}
-
-function surveillerReseau() {
-  window.addEventListener("online", testerReseau);
-  window.addEventListener("offline", () => signalerReseau("coupe"));
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") testerReseau(); });
-  setInterval(testerReseau, 20000);
-  testerReseau();
-}
-
-// ---------- Accès Firestore par l'API REST (sans les photos, sans attendre les 10 s) ----------
-async function restFetch(url, corps) {
-  const headers = { "Content-Type": "application/json" };
-  if (currentUser) headers.Authorization = "Bearer " + await currentUser.getIdToken();
-  const r = await fetch(`${url}${url.includes("?") ? "&" : "?"}key=${firebaseConfig.apiKey}`, {
-    method: corps ? "POST" : "GET",
-    headers,
-    body: corps ? JSON.stringify(corps) : undefined
-  });
-  if (!r.ok) throw new Error("Firestore " + r.status);
-  return r.json();
-}
-
-// ---------- Profil enregistré sur l'appareil (ville, photo, préférences...) ----------
-const CLE_PROFIL = "vea_profil_cache";
-const CHAMPS_PROFIL = ["feedSeenProducts", "address", "city", "ville", "province", "country", "pays", "preferences", "favoris", "searchHistory", "langue", "darkMode", "vip", "vipUntil", "isBoosted", "boostUntil", "lastAdShown"];
-
-function lireProfilCache() { try { return JSON.parse(localStorage.getItem(CLE_PROFIL)) || null; } catch (_) { return null; } }
-function sauverProfilCache(partiel) {
-  try { localStorage.setItem(CLE_PROFIL, JSON.stringify({ ...(lireProfilCache() || {}), ...partiel })); } catch (_) {}
-}
-
-function appliquerProfilUI({ city, role, photo }) {
-  if (city !== undefined) document.getElementById("cityName").textContent = city || "--";
-  const profileBtn = document.getElementById("profileBtn");
-  const addBtn = document.getElementById("addProductBtn");
-  if (role) {
-    profileBtn.href = role === "acheteur" ? "compte-a.html" : "compte-v.html";
-    addBtn.style.display = role === "acheteur" ? "none" : "flex";
-  }
-  if (photo) {
-    profileBtn.innerHTML = `<img src="${esc(photo)}" alt="Profil"><span class="unread-badge" id="profileBadge" style="display: none;"></span>`;
-    majBadges();
-  }
-}
-
-// Au démarrage : ville, photo et préférences s'affichent TOUT DE SUITE, avant tout réseau
-function appliquerProfilCache() {
-  const c = lireProfilCache();
-  if (!c) return;
-  userRole = c.role || userRole;
-  userCollectionName = c.collection || userCollectionName;
-  userCity = c.city || ""; userProvince = c.province || ""; userCountry = c.country || "";
-  userPreferencesCache = c.preferences || [];
-  userFavorites = c.favoris || [];
-  searchHistory = c.searchHistory || [];
-  feedSeenProducts = c.feedSeenProducts || {};
-  appliquerProfilUI({ city: c.city, role: c.role, photo: c.photo });
-}
-
-// La photo de profil est réduite (96 px, environ 4 Ko) pour tenir dans le localStorage
-function creerMiniature(src, taille = 96) {
-  return new Promise((ok) => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
+    async function testerReseau() {
+      if (!navigator.onLine) { signalerReseau("coupe"); return; }
+      const debut = performance.now();
+      const controle = new AbortController();
+      const stop = setTimeout(() => controle.abort(), 6000);
       try {
-        const c = document.createElement("canvas");
-        c.width = c.height = taille;
-        const s = Math.min(img.width, img.height);
-        c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, taille, taille);
-        ok(c.toDataURL("image/jpeg", 0.75));
-      } catch (_) { ok(src.startsWith("http") ? src : ""); }
-    };
-    img.onerror = () => ok(src.startsWith("http") ? src : "");
-    img.src = src;
-  });
-}
-
-async function chargerPhotoProfil(user, col) {
-  const c = lireProfilCache();
-  if (c && c.photo && Date.now() - (c.photoT || 0) < 24 * 3600 * 1000) return;   // déjà gardée (24 h)
-  try {
-    const d = await restFetch(`${REST_URL}/${col}/${user.uid}?mask.fieldPaths=photoUrl&mask.fieldPaths=photo`);
-    const f = lireChamps(d.fields);
-    const src = f.photoUrl || f.photo || "";
-    if (!src) return;
-    const mini = await creerMiniature(src);
-    if (mini) { appliquerProfilUI({ photo: mini }); sauverProfilCache({ photo: mini, photoT: Date.now() }); }
-  } catch (_) {}
-}
-
-// Même logique que l'ancien bloc, mais en REST et sans la photo
-async function chargerProfil(user) {
-  try {
-    const noms = ["vendeurs_clients", "vendeurs", "acheteurs"];
-    const r = await restFetch(`${REST_URL}:batchGet`, {
-      documents: noms.map((c) => `${DOC_ROOT}/${c}/${user.uid}`),
-      mask: { fieldPaths: CHAMPS_PROFIL }
-    });
-    let col = null, userData = null;
-    for (const c of noms) {
-      const x = r.find((y) => y.found && y.found.name.endsWith(`/${c}/${user.uid}`));
-      if (x) { col = c; userData = lireChamps(x.found.fields); break; }
+        await fetch("https://firestore.googleapis.com/", { mode: "no-cors", cache: "no-store", signal: controle.signal });
+        signalerReseau(performance.now() - debut > 3500 ? "lent" : "ok");
+      } catch (e) {
+        signalerReseau(e.name === "AbortError" ? "lent" : "coupe");
+      } finally { clearTimeout(stop); }
     }
-    if (!userData) return false;
 
-    userRole = col === "acheteurs" ? "acheteur" : col;
-    userCollectionName = col;
-    const isVendeurOrVC = userRole !== "acheteur";
-
-    feedSeenProducts = { ...(userData.feedSeenProducts || {}), ...feedSeenProducts };
-    const addr = userData.address || {};
-    userCity = addr.city || userData.city || userData.ville || "";
-    userProvince = addr.province || userData.province || "";
-    userCountry = addr.country || userData.country || userData.pays || "";
-    userPreferencesCache = userData.preferences || [];
-    userFavorites = Array.isArray(userData.favoris) ? userData.favoris : [];
-    searchHistory = Array.isArray(userData.searchHistory) ? userData.searchHistory : [];
-
-    appliquerProfilUI({ city: userCity, role: userRole });
-    sauverProfilCache({ role: userRole, collection: col, city: userCity, province: userProvince, country: userCountry,
-      preferences: userPreferencesCache, favoris: userFavorites, searchHistory });
-
-    if (!localStorage.getItem("app_lang") && userData.langue) {
-      currentI18n = i18n[userData.langue] || i18n.fr;
-      localStorage.setItem("app_lang", userData.langue);
-      document.getElementById("searchInput").placeholder = currentI18n.search;
+    function surveillerReseau() {
+      window.addEventListener("online", testerReseau);
+      window.addEventListener("offline", () => signalerReseau("coupe"));
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") testerReseau(); });
+      setInterval(testerReseau, 20000);
+      testerReseau();
     }
-    if (!localStorage.getItem("app_theme") && userData.darkMode !== undefined) {
-      const themeName = userData.darkMode === true ? "dark" : "light";
-      document.documentElement.setAttribute("data-theme", themeName);
-      localStorage.setItem("app_theme", themeName);
-    }
-    const vipActif = userData.vip === true && !!userData.vipUntil && new Date(userData.vipUntil) > new Date();
-    const isUserBoosted = vipActif || userData.isBoosted || (userData.boostUntil && new Date(userData.boostUntil) > new Date());
-    if (isVendeurOrVC && !isUserBoosted) checkAndShowAd(userData);
 
-    chargerPhotoProfil(user, col);   // sans attendre
-    return true;
-  } catch (e) {
-    console.error("Erreur chargement profil:", e);
-    return false;
-  }
-}
-
-// Favoris, historique et articles vus : gardés quand on quitte la page
-function sauverEtatLocal() { sauverProfilCache({ favoris: userFavorites, searchHistory, feedSeenProducts }); }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") sauverEtatLocal(); });
-window.addEventListener("pagehide", sauverEtatLocal);
-
-// ---------- Fil enregistré sur l'appareil (comme Pinterest : on voit toujours quelque chose) ----------
-const CHAMPS_CACHE = ["id", "nom", "prix", "devise", "stock", "type", "image", "images", "vendeurId", "favoris", "vendu", "statut",
-  "isBoosted", "boostUntil", "createdAt", "shopName", "city", "province", "country", "premiumUntil", "vendeurIsPremium"];
-const enChaine = (v) => (typeof v === "string" || v == null) ? v : (v.toDate ? v.toDate().toISOString() : undefined);
-
-function sauverFilCache() {
-  try {
-    const items = currentFeedProducts.filter((p) => !p.isSold).slice(0, 60).map((p) => {
-      const o = {};
-      CHAMPS_CACHE.forEach((k) => {
-        if (p[k] === undefined) return;
-        o[k] = (k === "createdAt" || k === "boostUntil" || k === "premiumUntil") ? enChaine(p[k]) : p[k];
+    async function restFetch(url, corps) {
+      const headers = { "Content-Type": "application/json" };
+      if (currentUser) headers.Authorization = "Bearer " + await currentUser.getIdToken();
+      const r = await fetch(`${url}${url.includes("?") ? "&" : "?"}key=${firebaseConfig.apiKey}`, {
+        method: corps ? "POST" : "GET",
+        headers,
+        body: corps ? JSON.stringify(corps) : undefined
       });
-      return o;
-    });
-    localStorage.setItem("vea_feed_cache", JSON.stringify({ t: Date.now(), items }));
-  } catch (_) {}
-}
+      if (!r.ok) throw new Error("Firestore " + r.status);
+      return r.json();
+    }
 
-function reconstruireProduit(p) {
-  const now = Date.now();
-  p.isSold = p.vendu === true || p.statut === "vendu";
-  p.isItemBoosted = p.isBoosted === true && !!p.boostUntil && new Date(p.boostUntil).getTime() > now;
-  p.isAccountBoosted = p.vendeurIsPremium === true && !!p.premiumUntil && new Date(p.premiumUntil).getTime() > now;
-  p.hasBoostStyle = p.isItemBoosted || p.isAccountBoosted;
-  return p;
-}
+    const CLE_PROFIL = "vea_profil_cache";
+    const CHAMPS_PROFIL = ["feedSeenProducts", "address", "city", "ville", "province", "country", "pays", "preferences", "favoris", "searchHistory", "langue", "darkMode", "vip", "vipUntil", "isBoosted", "boostUntil", "lastAdShown"];
 
-function afficherFilDepuisCache() {
-  try {
-    const c = JSON.parse(localStorage.getItem("vea_feed_cache"));
-    if (!c || !Array.isArray(c.items) || !c.items.length) return;
-    const liste = c.items.map(reconstruireProduit);
-    rawProducts = [...liste]; allProducts = [...liste]; currentFeedProducts = liste;
-    renderProducts(currentFeedProducts);
-  } catch (_) {}
-}
+    function lireProfilCache() { try { return JSON.parse(localStorage.getItem(CLE_PROFIL)) || null; } catch (_) { return null; } }
+    function sauverProfilCache(partiel) {
+      try { localStorage.setItem(CLE_PROFIL, JSON.stringify({ ...(lireProfilCache() || {}), ...partiel })); } catch (_) {}
+    }
 
-let dernierScroll = 0;
-window.addEventListener("scroll", () => { dernierScroll = Date.now(); }, { passive: true });
-window.addEventListener("touchmove", () => { dernierScroll = Date.now(); }, { passive: true });
+    function appliquerProfilUI({ city, role, photo }) {
+      if (city !== undefined) document.getElementById("cityName").textContent = city || "--";
+      const profileBtn = document.getElementById("profileBtn");
+      const addBtn = document.getElementById("addProductBtn");
+      if (role) {
+        profileBtn.href = role === "acheteur" ? "compte-a.html" : "compte-v.html";
+        addBtn.style.display = role === "acheteur" ? "none" : "flex";
+      }
+      if (photo) {
+        profileBtn.innerHTML = `<img src="${esc(photo)}" alt="Profil"><span class="unread-badge" id="profileBadge" style="display: none;"></span>`;
+        majBadges();
+      }
+    }
 
-function appliquerFilFrais(force) {
-  const term = termeActif;
-  if (activeFilter !== "all" || term) { applyFilters(); return; }
-  const grid = document.getElementById("productsGrid");
-  if (force || (window.scrollY < 80 && Date.now() - dernierScroll > 1500) || !grid.querySelector(".product-card")) {
-    renderProducts(currentFeedProducts);
-  } else {
-    renderSource = currentFeedProducts; renderIndex = 0; remplirEcran();
-  }
-}
+    function appliquerProfilCache() {
+      const c = lireProfilCache();
+      if (!c) return;
+      userRole = c.role || userRole;
+      userCollectionName = c.collection || userCollectionName;
+      userCity = c.city || ""; userProvince = c.province || ""; userCountry = c.country || "";
+      userPreferencesCache = c.preferences || [];
+      userFavorites = c.favoris || [];
+      searchHistory = c.searchHistory || [];
+      feedSeenProducts = c.feedSeenProducts || {};
+      appliquerProfilUI({ city: c.city, role: c.role, photo: c.photo });
+    }
 
-// ---------- Démarrage : tout ce qui est enregistré s'affiche immédiatement ----------
-if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-const CLE_SCROLL = "vea_scroll_accueil";
-function sauverScroll() {
-  try { sessionStorage.setItem(CLE_SCROLL, JSON.stringify({ y: window.scrollY, t: Date.now() })); } catch (_) {}
-}
-window.addEventListener("pagehide", sauverScroll);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") sauverScroll(); });
+    function creerMiniature(src, taille = 96) {
+      return new Promise((ok) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            const c = document.createElement("canvas");
+            c.width = c.height = taille;
+            const s = Math.min(img.width, img.height);
+            c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, taille, taille);
+            ok(c.toDataURL("image/jpeg", 0.75));
+          } catch (_) { ok(src.startsWith("http") ? src : ""); }
+        };
+        img.onerror = () => ok(src.startsWith("http") ? src : "");
+        img.src = src;
+      });
+    }
 
-function restaurerScroll() {
-  try {
-    const s = JSON.parse(sessionStorage.getItem(CLE_SCROLL));
-    sessionStorage.removeItem(CLE_SCROLL);
-    if (!s || !s.y || Date.now() - s.t > 30 * 60 * 1000) return;
-    let garde = 0;
-    while (document.documentElement.scrollHeight < s.y + window.innerHeight
-           && renderIndex < renderSource.length && garde++ < 20) ajouterCartes();
-    window.scrollTo(0, s.y);
-  } catch (_) {}
-}
-appliquerProfilCache();
-afficherFilDepuisCache();
-restaurerScroll();
-surveillerReseau();
+    async function chargerPhotoProfil(user, col) {
+      const c = lireProfilCache();
+      if (c && c.photo && Date.now() - (c.photoT || 0) < 24 * 3600 * 1000) return;
+      try {
+        const d = await restFetch(`${REST_URL}/${col}/${user.uid}?mask.fieldPaths=photoUrl&mask.fieldPaths=photo`);
+        const f = lireChamps(d.fields);
+        const src = f.photoUrl || f.photo || "";
+        if (!src) return;
+        const mini = await creerMiniature(src);
+        if (mini) { appliquerProfilUI({ photo: mini }); sauverProfilCache({ photo: mini, photoT: Date.now() }); }
+      } catch (_) {}
+    }
+
+    async function chargerProfil(user) {
+      try {
+        const noms = ["vendeurs_clients", "vendeurs", "acheteurs"];
+        const r = await restFetch(`${REST_URL}:batchGet`, {
+          documents: noms.map((c) => `${DOC_ROOT}/${c}/${user.uid}`),
+          mask: { fieldPaths: CHAMPS_PROFIL }
+        });
+        let col = null, userData = null;
+        for (const c of noms) {
+          const x = r.find((y) => y.found && y.found.name.endsWith(`/${c}/${user.uid}`));
+          if (x) { col = c; userData = lireChamps(x.found.fields); break; }
+        }
+        if (!userData) return false;
+
+        userRole = col === "acheteurs" ? "acheteur" : col;
+        userCollectionName = col;
+        const isVendeurOrVC = userRole !== "acheteur";
+
+        feedSeenProducts = { ...(userData.feedSeenProducts || {}), ...feedSeenProducts };
+        const addr = userData.address || {};
+        userCity = addr.city || userData.city || userData.ville || "";
+        userProvince = addr.province || userData.province || "";
+        userCountry = addr.country || userData.country || userData.pays || "";
+        userPreferencesCache = userData.preferences || [];
+        userFavorites = Array.isArray(userData.favoris) ? userData.favoris : [];
+        searchHistory = Array.isArray(userData.searchHistory) ? userData.searchHistory : [];
+
+        appliquerProfilUI({ city: userCity, role: userRole });
+        sauverProfilCache({ role: userRole, collection: col, city: userCity, province: userProvince, country: userCountry,
+          preferences: userPreferencesCache, favoris: userFavorites, searchHistory });
+
+        if (!localStorage.getItem("app_lang") && userData.langue) {
+          currentI18n = i18n[userData.langue] || i18n.fr;
+          localStorage.setItem("app_lang", userData.langue);
+          window.appliquerLangue();
+          document.getElementById("searchInput").placeholder = currentI18n.search;
+        }
+        if (!localStorage.getItem("app_theme") && userData.darkMode !== undefined) {
+          const themeName = userData.darkMode === true ? "dark" : "light";
+          document.documentElement.setAttribute("data-theme", themeName);
+          localStorage.setItem("app_theme", themeName);
+        }
+        const vipActif = userData.vip === true && !!userData.vipUntil && new Date(userData.vipUntil) > new Date();
+        const isUserBoosted = vipActif || userData.isBoosted || (userData.boostUntil && new Date(userData.boostUntil) > new Date());
+        if (isVendeurOrVC && !isUserBoosted) checkAndShowAd(userData);
+
+        chargerPhotoProfil(user, col);
+        return true;
+      } catch (e) {
+        console.error("Erreur chargement profil:", e);
+        return false;
+      }
+    }
+
+    function sauverEtatLocal() { sauverProfilCache({ favoris: userFavorites, searchHistory, feedSeenProducts }); }
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") sauverEtatLocal(); });
+    window.addEventListener("pagehide", sauverEtatLocal);
+
+    const CHAMPS_CACHE = ["id", "nom", "prix", "devise", "stock", "type", "image", "images", "vendeurId", "favoris", "vendu", "statut",
+      "isBoosted", "boostUntil", "createdAt", "shopName", "city", "province", "country", "premiumUntil", "vendeurIsPremium"];
+    const enChaine = (v) => (typeof v === "string" || v == null) ? v : (v.toDate ? v.toDate().toISOString() : undefined);
+
+    function sauverFilCache() {
+      try {
+        const items = currentFeedProducts.filter((p) => !p.isSold).slice(0, 60).map((p) => {
+          const o = {};
+          CHAMPS_CACHE.forEach((k) => {
+            if (p[k] === undefined) return;
+            o[k] = (k === "createdAt" || k === "boostUntil" || k === "premiumUntil") ? enChaine(p[k]) : p[k];
+          });
+          return o;
+        });
+        localStorage.setItem("vea_feed_cache", JSON.stringify({ t: Date.now(), items }));
+      } catch (_) {}
+    }
+
+    function reconstruireProduit(p) {
+      const now = Date.now();
+      p.isSold = p.vendu === true || p.statut === "vendu";
+      p.isItemBoosted = p.isBoosted === true && !!p.boostUntil && new Date(p.boostUntil).getTime() > now;
+      p.isAccountBoosted = p.vendeurIsPremium === true && !!p.premiumUntil && new Date(p.premiumUntil).getTime() > now;
+      p.hasBoostStyle = p.isItemBoosted || p.isAccountBoosted;
+      return p;
+    }
+
+    function afficherFilDepuisCache() {
+      try {
+        const c = JSON.parse(localStorage.getItem("vea_feed_cache"));
+        if (!c || !Array.isArray(c.items) || !c.items.length) return;
+        const liste = c.items.map(reconstruireProduit);
+        rawProducts = [...liste]; allProducts = [...liste]; currentFeedProducts = liste;
+        renderProducts(currentFeedProducts);
+      } catch (_) {}
+    }
+
+    let dernierScroll = 0;
+    window.addEventListener("scroll", () => { dernierScroll = Date.now(); }, { passive: true });
+    window.addEventListener("touchmove", () => { dernierScroll = Date.now(); }, { passive: true });
+
+    // Quand le vrai fil arrive : il remplace le cache si tu n'as pas encore défilé,
+    // sinon il s'ajoute à la suite SANS effacer ce que tu regardes
+    function appliquerFilFrais(force) {
+      const term = termeActif;
+      if (activeFilter !== "all" || term) { applyFilters(); return; }
+      const grid = document.getElementById("productsGrid");
+      if (force || (window.scrollY < 80 && Date.now() - dernierScroll > 1500) || !grid.querySelector(".product-card")) {
+        renderProducts(currentFeedProducts);
+      } else {
+        renderSource = currentFeedProducts; renderIndex = 0; remplirEcran();
+      }
+    }
+
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    const CLE_SCROLL = "vea_scroll_accueil";
+    function sauverScroll() {
+      try { sessionStorage.setItem(CLE_SCROLL, JSON.stringify({ y: window.scrollY, t: Date.now() })); } catch (_) {}
+    }
+    window.addEventListener("pagehide", sauverScroll);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") sauverScroll(); });
+
+    function restaurerScroll() {
+      try {
+        const s = JSON.parse(sessionStorage.getItem(CLE_SCROLL));
+        sessionStorage.removeItem(CLE_SCROLL);
+        if (!s || !s.y || Date.now() - s.t > 30 * 60 * 1000) return;
+        let garde = 0;
+        while (document.documentElement.scrollHeight < s.y + window.innerHeight
+               && renderIndex < renderSource.length && garde++ < 20) ajouterCartes();
+        window.scrollTo(0, s.y);
+      } catch (_) {}
+    }
+
+    appliquerProfilCache();
+    afficherFilDepuisCache();
+    restaurerScroll();
+    surveillerReseau();
   </script>
-<script src="nav.js" defer></script>
+  <script src="nav.js" defer></script>
 </body>
 </html>
