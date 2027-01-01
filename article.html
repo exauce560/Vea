@@ -1388,13 +1388,7 @@ document.addEventListener("keydown", (e) => {
           showToast("Contact indisponible pour cette publicité.");
         }
       });
-brancherSignalement(card, {
-  db,
-  utilisateur: () => currentUser,
-  articleId: product.id,
-  vendeurId: product.vendeurId,
-  toast: showToast
-});
+
       return card;
     }
 
@@ -1716,6 +1710,14 @@ function lienPartage(id) {
           showToast("Lien de l'article copié dans le presse-papier !");
         });
         shareMenu.classList.remove("active");
+      });
+
+      brancherSignalement(card, {
+        db,
+        utilisateur: () => currentUser,
+        articleId: product.id,
+        vendeurId: product.vendeurId,
+        toast: showToast
       });
 
       return card;
