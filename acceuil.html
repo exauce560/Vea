@@ -15,7 +15,50 @@
       --border-color: rgba(226, 232, 240, 0.8);
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
     }
-
+.suspended-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .suspended-overlay[hidden] {
+      display: none;
+    }
+    .suspended-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-color, #ffffff);
+      color: var(--text-color, #0f172a);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border-color, #e2e8f0);
+      display: grid;
+      gap: 12px;
+      text-align: center;
+    }
+    .suspended-card h2 {
+      font-size: 1.2rem;
+      color: #dc2626;
+    }
+    .suspended-card p {
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: var(--text-muted, #64748b);
+    }
+    .suspended-motif {
+      background: rgba(220, 38, 38, 0.08);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+      color: var(--text-color, #0f172a);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 0.88rem;
+      text-align: left;
+    }
     [data-theme="dark"] {
       --bg-color: #0f172a;
       --text-color: #f8fafc;
@@ -986,7 +1029,9 @@
     .reseau-toast.warn::before { background: #f59e0b; }
     .reseau-toast.err::before  { background: #ef4444; }
     html[data-theme="dark"] body .reseau-toast { background: #f8fafc; color: #0f172a; }
+
   </style>
+  <script>document.documentElement.setAttribute("data-theme", localStorage.getItem("app_theme") || "light");</script>
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
@@ -1125,7 +1170,13 @@
       <line x1="5" y1="12" x2="19" y2="12"></line>
     </svg>
   </a>
-
+  <div class="suspended-overlay" id="suspendedOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="suspendedTitle">
+    <div class="suspended-card">
+      <h2 id="suspendedTitle">Compte suspendu</h2>
+      <p id="suspendedDuration"></p>
+      <div class="suspended-motif" id="suspendedReason"></div>
+    </div>
+  </div>
 <script>
 // ===== Traduction anglaise de l'accueil (suit app_lang) =====
 (function () {
@@ -1366,6 +1417,7 @@
         return;
       }
       currentUser = user;
+      verifierSuspension(user.uid)
       envoyerBienvenueDuJour(user);
 
       window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -1384,6 +1436,52 @@
       loadProducts(userPreferencesCache);
       chargerPubs();
     });
+function afficherCarteSuspension(data) {
+      const jours = Number(data?.jours);
+      const texteJours = Number.isFinite(jours) && jours > 0
+        ? `Votre compte est suspendu pendant ${jours} jour${jours > 1 ? "s" : ""}.`
+        : "Votre compte est actuellement suspendu.";
+
+      const motifTexte = (typeof data?.motif === "string" && data.motif.trim())
+        ? data.motif.trim()
+        : "motif indéterminé";
+
+      let finTexte = "";
+      const jusquaMs = data?.jusqua?.toMillis
+        ? data.jusqua.toMillis()
+        : (data?.jusqua ? new Date(data.jusqua).getTime() : 0);
+      if (jusquaMs > 0) {
+        finTexte = `<br><small>Fin prévue : ${new Date(jusquaMs).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })}</small>`;
+      }
+
+      document.getElementById("suspendedDuration").innerHTML = `${esc(texteJours)}${finTexte}`;
+      document.getElementById("suspendedReason").innerHTML = `<strong>Motif :</strong> ${esc(motifTexte)}`;
+      document.getElementById("suspendedOverlay").hidden = false;
+      document.body.style.overflow = "hidden";
+    }
+
+    async function verifierSuspension(uid) {
+      try {
+        const snap = await getDoc(doc(db, "suspensions", uid));
+        if (!snap.exists()) return false;
+        const data = snap.data() || {};
+        if (data.suspendu !== true) return false;
+
+        // Si une date "jusqua" est présente et déjà passée, on considère la suspension expirée
+        const jusquaMs = data.jusqua?.toMillis
+          ? data.jusqua.toMillis()
+          : (data.jusqua ? new Date(data.jusqua).getTime() : null);
+        if (jusquaMs !== null && !Number.isNaN(jusquaMs) && jusquaMs <= Date.now()) {
+          return false;
+        }
+
+        afficherCarteSuspension(data);
+        return true;
+      } catch (err) {
+        console.error("Erreur vérification suspension :", err);
+        return false;
+      }
+    }
 
     const MAX_VUS = 500;
     function purgerVus() {
@@ -1671,6 +1769,7 @@
     }
     const lireChamps = (f = {}) => Object.fromEntries(Object.entries(f).map(([k, x]) => [k, lireValeur(x)]));
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const enDate = (v) => v?.toDate ? v.toDate().toISOString() : v;
     const dateMs = (p) => !p.createdAt ? 0 : (p.createdAt.toDate ? p.createdAt.toDate().getTime() : new Date(p.createdAt).getTime());
 
     async function chargerVendeurs(ids) {
@@ -1710,8 +1809,10 @@
         ]);
         const idsPremium = [];
         [vV, vC].forEach((s) => s.docs.forEach((d) => {
-          const { photoUrl, photo, ...data } = d.data();
-          vendeurCache.set(d.id, data);
+          const data = d.data();
+          const utile = Object.fromEntries(CHAMPS_VENDEUR.filter((k) => data[k] !== undefined).map((k) => [k, data[k]]));
+          utile.vipUntil = enDate(data.vipUntil);
+          vendeurCache.set(d.id, utile);
           idsPremium.push(d.id);
         }));
 
@@ -1746,7 +1847,8 @@
       for (const d of docs) {
         if (idsCharges.has(d.id)) continue;
         idsCharges.add(d.id);
-        produits.push({ id: d.id, ...d.data() });
+        const data = d.data();
+        produits.push({ id: d.id, ...data, boostUntil: enDate(data.boostUntil) });
       }
       await chargerVendeurs([...new Set(produits.map((p) => p.vendeurId).filter(Boolean))]);
       const now = new Date();
@@ -2191,7 +2293,7 @@
       const flagContainer = card.querySelector(".vendor-flag");
       if (flagContainer && countryName) {
         const cleanCountry = countryName.toLowerCase().trim();
-        const isoCode = countryCodeMap[cleanCountry] || cleanCountry.substring(0, 2);
+        const isoCode = countryCodeMap[cleanCountry] || (cleanCountry.length === 2 ? cleanCountry : "");
         if (isoCode && isoCode.length === 2) {
           flagContainer.innerHTML = `<div class="country-flag-badge" title="${esc(countryName)}"><img src="https://flagcdn.com/w80/${esc(isoCode)}.png" alt="${esc(countryName)}"></div>`;
         }
@@ -2380,7 +2482,7 @@
     };
 
     function applyFilters() {
-      const term = termeActif;
+      const term = normGeo(termeActif);
       const now = new Date();
       if (activeFilter === "all" && !term) { renderProducts(currentFeedProducts); return; }
 
@@ -2404,13 +2506,8 @@
           return true;
         }
 
-        const nom = (p.nom || "").toLowerCase();
-        const type = (p.type || "").toLowerCase();
-        const shop = (p.shopName || "").toLowerCase();
-        const city = (p.city || "").toLowerCase();
-        const province = (p.province || "").toLowerCase();
-        const country = (p.country || "").toLowerCase();
-
+        const nom = normGeo(p.nom), type = normGeo(p.type), shop = normGeo(p.shopName);
+        const city = normGeo(p.city), province = normGeo(p.province), country = normGeo(p.country);
         const matchesTerm = !term || (
           nom.includes(term) ||
           type.includes(term) ||
@@ -2730,7 +2827,7 @@
           localStorage.setItem("app_theme", themeName);
         }
         const vipActif = userData.vip === true && !!userData.vipUntil && new Date(userData.vipUntil) > new Date();
-        const isUserBoosted = vipActif || userData.isBoosted || (userData.boostUntil && new Date(userData.boostUntil) > new Date());
+        const isUserBoosted = vipActif || (!!userData.boostUntil && new Date(userData.boostUntil) > new Date());
         if (isVendeurOrVC && !isUserBoosted) checkAndShowAd(userData);
 
         chargerPhotoProfil(user, col);
