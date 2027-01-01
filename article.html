@@ -828,6 +828,8 @@
   </div>
   <script type="module">
     import { partager, SITE_URL } from "./partage.js";
+    import { setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { brancherSignalement } from "./signaler.js";
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, doc, getDoc, collection, getDocs, query, orderBy, limit, startAfter, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -1386,7 +1388,13 @@ document.addEventListener("keydown", (e) => {
           showToast("Contact indisponible pour cette publicité.");
         }
       });
-
+brancherSignalement(card, {
+  db,
+  utilisateur: () => currentUser,
+  articleId: product.id,
+  vendeurId: product.vendeurId,
+  toast: showToast
+});
       return card;
     }
 
